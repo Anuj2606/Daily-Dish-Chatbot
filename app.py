@@ -3,375 +3,298 @@
 # ============================================================
 
 """
-============================================================
 PROJECT OVERVIEW
-============================================================
+----------------
+FAQ chatbot using semantic search (embeddings + FAISS).
 
-This chatbot uses an Advanced Multi-Agent RAG Architecture.
+AGENT 1 - Query Understanding : cleans the user query
+AGENT 2 - Document Retrieval  : finds the closest FAQ with FAISS
+AGENT 3 - Memory              : stores the conversation + metadata
+AGENT 4 - Response Generation : formats the answer / handles low confidence
 
-------------------------------------------------------------
-AGENT 1 — QUERY UNDERSTANDING AGENT
-------------------------------------------------------------
-Responsibilities:
-- Cleans user query
-- Processes text
-- Extracts keywords
-- Normalizes input
-
-------------------------------------------------------------
-AGENT 2 — DOCUMENT RETRIEVAL AGENT
-------------------------------------------------------------
-Responsibilities:
-- Uses semantic embeddings
-- Uses FAISS vector database
-- Searches FAQ PDF intelligently
-- Retrieves exact FAQ answer
-
-------------------------------------------------------------
-AGENT 3 — MEMORY AGENT
-------------------------------------------------------------
-Responsibilities:
-- Stores conversation history
-- Maintains chatbot memory
-
-------------------------------------------------------------
-AGENT 4 — RESPONSE GENERATION AGENT
-------------------------------------------------------------
-Responsibilities:
-- Generates final chatbot response
-- Formats chatbot output
-- Handles low-confidence queries
-
-============================================================
-TECHNOLOGIES USED
-============================================================
-
-- Python
-- Streamlit
-- Sentence Transformers
-- FAISS Vector Database
-- PyPDF2
-- NLP
-- Semantic Search
-- RAG Architecture
-- Multi-Agent Workflow
+LEVEL 1 UPGRADES (this version)
+-------------------------------
+1. Caching                  -> model + FAISS index are built only once
+2. Confidence + source      -> every answer shows a match score and its FAQ
+3. Suggested question buttons -> one-click common questions
+4. Thumbs up/down feedback  -> saved to feedback_log.csv for later analysis
 """
 
-# ============================================================
-# IMPORT LIBRARIES
-# ============================================================
-
+import csv
+import os
 import re
+from datetime import datetime
+
 import faiss
 import numpy as np
 import streamlit as st
-
 from PyPDF2 import PdfReader
-
 from sentence_transformers import SentenceTransformer
 
-# ============================================================
-# LOAD EMBEDDING MODEL
-# ============================================================
+FAQ_PDF_PATH = "The-Daily-Dish-FAQ.pdf"
+FEEDBACK_FILE = "feedback_log.csv"
+DISTANCE_THRESHOLD = 0.9  # L2 distance above this = "I don't know"
 
-model = SentenceTransformer(
-    'all-MiniLM-L6-v2'
-)
+SUGGESTED_QUESTIONS = [
+    "What are your opening hours?",
+    "Do you offer home delivery?",
+    "Can I reserve a table?",
+    "Do you have vegan options?",
+]
 
 st.set_page_config(
     page_title="Daily Dish AI Chatbot",
     page_icon="🍽️",
-    layout="centered"
+    layout="centered",
 )
 
-st.title("🍽️ The Daily Dish AI Chatbot")
-
-st.write(
-    """
-    Welcome to The Daily Dish AI Chatbot!
-
-    Ask questions about:
-    - Reservations
-    - Delivery
-    - Menu
-    - Timings
-    - Events
-    - Restaurant information
-    """
-)
-
-faq_pdf_path = "The-Daily-Dish-FAQ.pdf"
-
-reader = PdfReader(faq_pdf_path)
-
-full_text = ""
-
-for page in reader.pages:
-
-    text = page.extract_text()
-
-    if text:
-        full_text += text + "\n"
 
 # ============================================================
-# CLEAN TEXT FUNCTION
+# TEXT HELPERS
 # ============================================================
 
 def clean_text(text):
-
     text = text.lower()
-
-    text = re.sub(r'\s+', ' ', text)
-
+    text = re.sub(r"\s+", " ", text)
     return text
 
-cleaned_text = clean_text(full_text)
+
+def split_question_answer(faq_text):
+    """Split one FAQ chunk like '3. q ... a: ...' into (question, answer)."""
+    match = re.search(r"\d+\.\s*(q.*?)\s*a:\s*(.*)", faq_text, re.DOTALL)
+    if match:
+        question = re.sub(r"\s+", " ", match.group(1)).strip()
+        question = re.sub(r"^q[:.]?\s*", "", question).capitalize()
+        answer = re.sub(r"\s+", " ", match.group(2)).strip()
+        return question, answer
+    return "", re.sub(r"\s+", " ", faq_text).strip()
+
 
 # ============================================================
-# CREATE FAQ QUESTION-ANSWER PAIRS
+# UPGRADE 1 — CACHING
 # ============================================================
+# WHY: Streamlit re-runs this whole file on EVERY click/message.
+# Without caching we would reload the model, re-read the PDF and
+# re-embed all FAQs each time (slow!). @st.cache_resource runs the
+# function once, keeps the result in memory, and reuses it.
 
-faq_pairs = []
+@st.cache_resource
+def load_model():
+    return SentenceTransformer("all-MiniLM-L6-v2")
 
-pattern = r'(\d+\.\s*q.*?a:.*?)(?=\d+\.\s*q|$)'
 
-matches = re.findall(
-    pattern,
-    cleaned_text,
-    re.DOTALL
-)
+@st.cache_resource
+def build_knowledge_base():
+    """Read PDF -> split into FAQ pairs -> embed -> build FAISS index."""
+    reader = PdfReader(FAQ_PDF_PATH)
 
-for match in matches:
+    full_text = ""
+    for page in reader.pages:
+        text = page.extract_text()
+        if text:
+            full_text += text + "\n"
 
-    faq_pairs.append(match.strip())
+    cleaned = clean_text(full_text)
 
-print("Total FAQ Pairs:", len(faq_pairs))
+    pattern = r"(\d+\.\s*q.*?a:.*?)(?=\d+\.\s*q|$)"
+    faq_pairs = [m.strip() for m in re.findall(pattern, cleaned, re.DOTALL)]
+
+    # Fail with a clear message instead of a confusing numpy error
+    if not faq_pairs:
+        raise ValueError(
+            "No FAQ pairs found. Check the PDF format "
+            "(expected '1. Q ... A: ...')."
+        )
+
+    model = load_model()
+    embeddings = np.array(model.encode(faq_pairs)).astype("float32")
+
+    index = faiss.IndexFlatL2(embeddings.shape[1])
+    index.add(embeddings)
+
+    return faq_pairs, embeddings, index
+
+
+model = load_model()
+faq_pairs, faq_embeddings, index = build_knowledge_base()
+
 
 # ============================================================
-# EMBEDDINGS
-# ============================================================
-
-faq_embeddings = model.encode(
-    faq_pairs
-)
-
-faq_embeddings = np.array(
-    faq_embeddings
-).astype('float32')
-
-# ============================================================
-# CREATE FAISS VECTOR DATABASE
-# ============================================================
-
-dimension = faq_embeddings.shape[1]
-
-index = faiss.IndexFlatL2(dimension)
-
-index.add(faq_embeddings)
-
-# ============================================================
-# AGENT 1 — QUERY UNDERSTANDING AGENT
+# AGENT 1 — QUERY UNDERSTANDING
 # ============================================================
 
 def query_understanding_agent(user_query):
-
-    """
-    Responsibilities:
-    - Cleans user query
-    - Extracts keywords
-    - Normalizes input
-    """
-
     cleaned_query = clean_text(user_query)
-
-    keywords = cleaned_query.split()
-
     return {
         "cleaned_query": cleaned_query,
-        "keywords": keywords
+        "keywords": cleaned_query.split(),
     }
 
+
 # ============================================================
-# AGENT 2 — DOCUMENT RETRIEVAL AGENT
+# AGENT 2 — DOCUMENT RETRIEVAL
 # ============================================================
 
 def retrieval_agent(processed_query):
-
-    """
-    Responsibilities:
-    - Converts query into embeddings
-    - Searches vector database
-    - Retrieves exact FAQ answer
-    """
-
-    query_embedding = model.encode(
-        [processed_query["cleaned_query"]]
-    )
-
     query_embedding = np.array(
-        query_embedding
-    ).astype('float32')
+        model.encode([processed_query["cleaned_query"]])
+    ).astype("float32")
 
-    distances, indices = index.search(
-        query_embedding,
-        1
-    )
+    distances, indices = index.search(query_embedding, 1)
+    best_idx = int(indices[0][0])
+    best_distance = float(distances[0][0])
 
-    best_match_index = indices[0][0]
-
-    best_distance = distances[0][0]
-
-    retrieved_faq = faq_pairs[
-        best_match_index
-    ]
+    # UPGRADE 2 — CONFIDENCE
+    # WHY: L2 distance is hard for humans to read. Cosine similarity
+    # measures the ANGLE between two vectors (1.0 = same meaning,
+    # 0 = unrelated), so we turn it into a 0-100% "match score".
+    q = query_embedding[0]
+    d = faq_embeddings[best_idx]
+    cosine = float(np.dot(q, d) / (np.linalg.norm(q) * np.linalg.norm(d)))
+    confidence = max(0.0, min(1.0, cosine))
 
     return {
-        "answer": retrieved_faq,
-        "distance": best_distance
+        "answer": faq_pairs[best_idx],
+        "distance": best_distance,
+        "confidence": confidence,
+        "faq_number": best_idx + 1,
     }
 
-# ============================================================
-# AGENT 3 — MEMORY AGENT
-# ============================================================
-
-if "messages" not in st.session_state:
-
-    st.session_state.messages = []
-
-def memory_agent(user_query, bot_response):
-
-    """
-    Responsibilities:
-    - Stores conversation history
-    - Maintains chatbot memory
-    """
-
-    st.session_state.messages.append({
-        "role": "user",
-        "content": user_query
-    })
-
-    st.session_state.messages.append({
-        "role": "assistant",
-        "content": bot_response
-    })
 
 # ============================================================
-# AGENT 4 — RESPONSE GENERATION AGENT
+# AGENT 4 — RESPONSE GENERATION
 # ============================================================
 
 def response_generation_agent(retrieved_data):
+    """Returns a dict: text + (confidence, source) when an answer is found."""
+    if retrieved_data["distance"] > DISTANCE_THRESHOLD:
+        return {
+            "text": (
+                "Sorry, I couldn't find relevant information "
+                "related to your question."
+            ),
+            "confidence": None,
+            "source": None,
+        }
 
-    """
-    Responsibilities:
-    - Generates final chatbot response
-    - Formats chatbot output
-    - Handles irrelevant questions
-    """
+    question, answer = split_question_answer(retrieved_data["answer"])
 
-    distance = retrieved_data["distance"]
+    return {
+        "text": answer.capitalize(),
+        "confidence": retrieved_data["confidence"],
+        "source": f"FAQ #{retrieved_data['faq_number']}: {question}".strip(": "),
+    }
 
-    # Lower distance = better match
-    if distance > 0.9:
 
-        return (
-            "Sorry, I couldn't find relevant "
-            "information related to your question."
-        )
+# ============================================================
+# AGENT 3 — MEMORY
+# ============================================================
 
-    answer = retrieved_data["answer"]
+if "messages" not in st.session_state:
+    st.session_state.messages = []
 
-    # Extract only answer part
-    answer_match = re.search(
-        r'a:\s*(.*)',
-        answer,
-        re.DOTALL
-    )
 
-    if answer_match:
+def memory_agent(user_query, response):
+    # Store the extra info too (confidence/source) so the chat history
+    # can re-draw it on every Streamlit re-run.
+    st.session_state.messages.append({"role": "user", "content": user_query})
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": response["text"],
+        "confidence": response["confidence"],
+        "source": response["source"],
+        "question": user_query,
+    })
 
-        final_answer = answer_match.group(1)
 
-    else:
+# ============================================================
+# UPGRADE 4 — FEEDBACK LOGGING
+# ============================================================
+# WHY: Feedback is DATA. Later you can see which questions get 👎,
+# add missing FAQs, or tune the threshold. Real ML systems improve
+# from this kind of signal.
 
-        final_answer = answer
+def save_feedback(msg_index):
+    value = st.session_state.get(f"feedback_{msg_index}")
+    if value is None:
+        return
 
-    final_answer = re.sub(
-        r'\s+',
-        ' ',
-        final_answer
-    )
+    msg = st.session_state.messages[msg_index]
+    is_new_file = not os.path.exists(FEEDBACK_FILE)
 
-    final_answer = final_answer.strip()
+    with open(FEEDBACK_FILE, "a", newline="", encoding="utf-8") as f:
+        writer = csv.writer(f)
+        if is_new_file:
+            writer.writerow(
+                ["timestamp", "question", "answer", "confidence", "feedback"]
+            )
+        writer.writerow([
+            datetime.now().isoformat(timespec="seconds"),
+            msg.get("question", ""),
+            msg["content"],
+            "" if msg.get("confidence") is None else round(msg["confidence"], 3),
+            "thumbs_up" if value == 1 else "thumbs_down",
+        ])
 
-    return final_answer.capitalize()
+
+# ============================================================
+# PAGE HEADER
+# ============================================================
+
+st.title("🍽️ The Daily Dish AI Chatbot")
+st.write(
+    "Welcome! Ask about reservations, delivery, menu, timings, "
+    "events and restaurant information."
+)
+
+# ============================================================
+# UPGRADE 3 — SUGGESTED QUESTION BUTTONS
+# ============================================================
+# WHY: Many users don't know what to ask. Buttons remove the
+# "blank page" problem and show what the bot is good at.
+# A clicked button simply becomes the user's query.
+
+clicked_question = None
+
+if not st.session_state.messages:
+    st.caption("Try one of these:")
+    cols = st.columns(2)
+    for i, question in enumerate(SUGGESTED_QUESTIONS):
+        if cols[i % 2].button(question, key=f"suggest_{i}", use_container_width=True):
+            clicked_question = question
+
+typed_question = st.chat_input("Ask your question here...")
+user_query = typed_question or clicked_question
+
+# ============================================================
+# MAIN WORKFLOW
+# ============================================================
+# We process the new message BEFORE drawing the history, so the
+# answer (and its feedback buttons) appear in the same run.
+
+if user_query:
+    processed = query_understanding_agent(user_query)
+    retrieved = retrieval_agent(processed)
+    response = response_generation_agent(retrieved)
+    memory_agent(user_query, response)
 
 # ============================================================
 # DISPLAY CHAT HISTORY
 # ============================================================
 
-for message in st.session_state.messages:
-
+for i, message in enumerate(st.session_state.messages):
     with st.chat_message(message["role"]):
-
         st.markdown(message["content"])
 
-# ============================================================
-# USER INPUT
-# ============================================================
-
-user_query = st.chat_input(
-    "Ask your question here..."
-)
-
-# ============================================================
-# MAIN MULTI-AGENT WORKFLOW
-# ============================================================
-
-if user_query:
-
-    # Display user message
-    with st.chat_message("user"):
-
-        st.markdown(user_query)
-
-    # ========================================================
-    # AGENT 1 — QUERY UNDERSTANDING
-    # ========================================================
-
-    processed_query = query_understanding_agent(
-        user_query
-    )
-
-    # ========================================================
-    # AGENT 2 — DOCUMENT RETRIEVAL
-    # ========================================================
-
-    retrieved_data = retrieval_agent(
-        processed_query
-    )
-
-    # ========================================================
-    # AGENT 4 — RESPONSE GENERATION
-    # ========================================================
-
-    final_response = response_generation_agent(
-        retrieved_data
-    )
-
-    # ========================================================
-    # AGENT 3 — MEMORY STORAGE
-    # ========================================================
-
-    memory_agent(
-        user_query,
-        final_response
-    )
-
-    # ========================================================
-    # DISPLAY FINAL RESPONSE
-    # ========================================================
-
-    with st.chat_message("assistant"):
-
-        st.markdown(final_response)
+        if message["role"] == "assistant":
+            if message.get("confidence") is not None:
+                st.caption(
+                    f"🎯 Match confidence: {message['confidence']:.0%}  \n"
+                    f"📄 Source — {message['source']}"
+                )
+            st.feedback(
+                "thumbs",
+                key=f"feedback_{i}",
+                on_change=save_feedback,
+                args=(i,),
+            )
