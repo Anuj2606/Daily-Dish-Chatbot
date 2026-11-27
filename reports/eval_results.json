@@ -123,12 +123,12 @@
     }
   },
   "menu_filters_exact": 0.9777777777777777,
-  "end_to_end_success": 0.6451612903225806,
+  "end_to_end_success": 0.6774193548387096,
   "routing_fates": {
-    "ideal": 74,
-    "dead end": 20,
-    "acceptable": 27,
-    "wrong feature": 3
+    "ideal": 99,
+    "dead end": 4,
+    "acceptable": 19,
+    "wrong feature": 2
   },
   "menu_ranking_mrr": {
     "tfidf": 0.7405483405483405,

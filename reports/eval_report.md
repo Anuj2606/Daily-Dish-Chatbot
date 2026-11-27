@@ -144,17 +144,17 @@ Queries where the best retriever (hybrid 0.7*bge-small-en-v1.5 + 0.3*tfidf) miss
 
 ## 4. End-to-end: intent router + FAQ search (as the app runs them)
 
-The 124 answerable FAQ queries, sent through the intent classifier and then the production FAQ retrieval (MiniLM, Q+A text, cosine >= 0.43). Nothing here was tuned on these queries, so all splits are pooled.
+The 124 answerable FAQ queries, sent through the intent classifier and then the production FAQ retrieval (MiniLM, Q+A text, cosine >= 0.43), using the same routing function as the app (classifier + FAQ override >= 0.525). The override threshold was chosen on the dev half of these queries, so treat this section as optimistic; see reports/routing_holdout.md for a clean check.
 
 | where the router sent the question | queries | share |
 |---|---|---|
-| ideal | 74 | 60% |
-| acceptable | 27 | 22% |
-| wrong feature | 3 | 2% |
-| dead end | 20 | 16% |
+| ideal | 99 | 80% |
+| acceptable | 19 | 15% |
+| wrong feature | 2 | 2% |
+| dead end | 4 | 3% |
 
-* Retrieval alone, **given** the question reached the FAQ search: 0.72 [0.61–0.81] answered correctly.
-* **End-to-end success** (served by an acceptable feature, or FAQ answered correctly): **0.65 [0.56–0.73]**
+* Retrieval alone, **given** the question reached the FAQ search: 0.66 [0.57–0.75] answered correctly.
+* **End-to-end success** (served by an acceptable feature, or FAQ answered correctly): **0.68 [0.59–0.76]**
 * 'acceptable' assumes the booking/menu feature serves that question well (e.g. 'How can I make a reservation?' starting a booking); that assumption is not measured here.
 
 Questions that hit a dead end or the wrong feature:
@@ -163,27 +163,10 @@ Questions that hit a dead end or the wrong feature:
 |---|---|---|---|
 | how do I get to the restaurant | paraphrase | out_of_scope | dead end |
 | whre are you loctaed | typo | smalltalk | dead end |
-| where can I park my car | paraphrase | out_of_scope | dead end |
-| can I just walk in without booking | paraphrase | unsure | dead end |
-| up to how many days ahead can i reserve | paraphrase | out_of_scope | dead end |
-| i will be late will my table be kept | paraphrase | complaint | dead end |
-| what if i arrive after my booking time | paraphrase | out_of_scope | dead end |
-| kaun sa khana milta hai yaha | hinglish | complaint | dead end |
-| veg aur non veg alag banta hai kya | hinglish | menu | wrong feature |
 | is it safe for strict vegetarians | paraphrase | menu | wrong feature |
-| can you make the food less spicy | paraphrase | unsure | dead end |
-| mirchi kam kar sakte ho kya | hinglish | unsure | dead end |
 | i like it extra hot can you do that | paraphrase | smalltalk | dead end |
-| where can i check the prices before coming | paraphrase | out_of_scope | dead end |
-| can I order food to my home | paraphrase | complaint | dead end |
-| can I pay using google pay | paraphrase | out_of_scope | dead end |
-| what taxes are added to the bill | paraphrase | complaint | dead end |
-| is there internet for guests | paraphrase | unsure | dead end |
 | can i buy a gift card for a friend | paraphrase | out_of_scope | dead end |
-| i have only 30 minutes for lunch | paraphrase | unsure | dead end |
-| can i wear shorts to dinner | paraphrase | out_of_scope | dead end |
 | i need food for 50 people for an event | paraphrase | booking | wrong feature |
-| party order for 30 guests | paraphrase | unsure | dead end |
 
 ## 5. Caveats
 

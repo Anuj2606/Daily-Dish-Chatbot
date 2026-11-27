@@ -1,0 +1,64 @@
+query,relevant_faqs,kind,split
+does the kitchen stay open late at night,1,paraphrase,holdout
+kab band hota hai restaurant,1,hinglish,holdout
+which part of pune are you in,2,paraphrase,holdout
+adress of the restaurent,2,paraphrase,holdout
+need your telephone number for a query,3,paraphrase,holdout
+aapka phone number dena,3,hinglish,holdout
+is it easy to find a place for my car nearby,4,paraphrase,holdout
+meri gaadi kaha khadi karu,4,hinglish,holdout
+is it fine to arrive without telling you first,5|6,paraphrase,holdout
+weekend pe table milna mushkil hota hai kya booking karni padegi,5|6,hinglish,holdout
+i would like to know how to secure a table,6|5,paraphrase,holdout
+reserve karne ka tarika batao,6|5,hinglish,holdout
+what is the maximum number of people at one table,7|10,paraphrase,holdout
+20 log ek saath aa sakte hai kya,7|10,hinglish,holdout
+can we sit in the courtyard,8,paraphrase,holdout
+garden mein baith sakte hai kya,8,hinglish,holdout
+how many minutes will you wait for us if we are late,9,paraphrase,holdout
+agar 15 minute late hue toh table rahega,9,hinglish,holdout
+we want to celebrate our wedding anniversary there,10|7,paraphrase,holdout
+kitty party ke liye jagah milegi,10|7,hinglish,holdout
+is the restaurant indian or continental,11,paraphrase,holdout
+which regions food do you cook,11,paraphrase,holdout
+which dishes do people love most here,12,paraphrase,holdout
+can vegetarians eat well at your place,13|15,paraphrase,holdout
+is veg food made away from meat dishes,14,paraphrase,holdout
+veg aur nonveg ek hi kitchen mein banta hai kya,14,hinglish,holdout
+my family follows jain rules can we eat there,15|13,paraphrase,holdout
+pyaaz lehsun ke bina khana milega,15|13,hinglish,holdout
+can i eat there if i avoid wheat,16,paraphrase,holdout
+can i ask the cook for a milder version,17,paraphrase,holdout
+thoda kam teekha banwa sakte hai kya,17,hinglish,holdout
+any food for toddlers,18,paraphrase,holdout
+kids ke liye alag menu hai kya,18,hinglish,holdout
+can i browse your dishes on the internet before coming,19,paraphrase,holdout
+menu online dekh sakte hai kya,19,hinglish,holdout
+can i get the food dropped at my place,20,paraphrase,holdout
+zomato par milta hai kya,20,hinglish,holdout
+can we order wine with dinner,21,paraphrase,holdout
+beer milti hai kya,21,hinglish,holdout
+will paytm work at the counter,22,paraphrase,holdout
+kya card machine hai,22,hinglish,holdout
+do prices include tax,23,paraphrase,holdout
+bill pe kitna tax hota hai,23,hinglish,holdout
+do you provide internet access to customers,24,paraphrase,holdout
+wifi free hai kya,24,hinglish,holdout
+is the place suitable for someone who uses a wheelchair,25,paraphrase,holdout
+i want to gift a meal to my sister,26,paraphrase,holdout
+kisi ko dinner gift karna hai,26,hinglish,holdout
+is there a special menu of the day,27,paraphrase,holdout
+chef ka aaj ka khaas pakwan konsa hai,27,hinglish,holdout
+quick lunch deals for office workers,28,paraphrase,holdout
+working professionals ke liye fast lunch hai kya,28,hinglish,holdout
+may i carry a cake from a bakery for my wifes birthday,29,paraphrase,holdout
+cake bahar se laye toh charge lagega kya,29,hinglish,holdout
+should we dress up for dinner,30,paraphrase,holdout
+kya shorts allowed hai,30,hinglish,holdout
+can you prepare food for a function with 40 people,31,paraphrase,holdout
+shaadi function ke liye catering kar doge,31,hinglish,holdout
+do you have a live cooking counter,,unanswerable,holdout
+is there a jukebox,,unanswerable,holdout
+can i smoke on the patio,,unanswerable,holdout
+do you give discounts to senior citizens,,unanswerable,holdout
+is there a prayer room,,unanswerable,holdout

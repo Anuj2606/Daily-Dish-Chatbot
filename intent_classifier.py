@@ -226,6 +226,49 @@ class IntentClassifier:
 
 
 # ============================================================
+# TRAINING RECIPE (shared by scripts/train_intent.py and the experiments)
+# ============================================================
+
+C_GRID = [1, 3, 10, 30, 100]
+
+
+def fit_intent_model(X, y, seed=42, c_grid=C_GRID):
+    """
+    Pick C by 5-fold stratified cross-validation, choose the confidence
+    threshold on out-of-fold probabilities, then fit on ALL the data.
+    Returns (IntentClassifier, info dict).
+    """
+    from sklearn.model_selection import (
+        GridSearchCV,
+        StratifiedKFold,
+        cross_val_predict,
+    )
+
+    cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=seed)
+    search = GridSearchCV(build_tfidf_pipeline(), {"clf__C": c_grid},
+                          scoring="f1_macro", cv=cv, n_jobs=1).fit(X, y)
+    best_c, cv_f1 = search.best_params_["clf__C"], search.best_score_
+    proba = cross_val_predict(build_tfidf_pipeline(best_c), X, y, cv=cv, method="predict_proba")
+    threshold, coverage, acc_answered, acc_abstained = choose_threshold(y, proba, sorted(set(y)))
+    pipeline = build_tfidf_pipeline(best_c).fit(X, y)
+    info = {"C": best_c, "cv_macro_f1": cv_f1, "threshold": threshold, "coverage": coverage,
+            "accuracy_answered": acc_answered, "accuracy_abstained": acc_abstained, "n_train": len(X)}
+    model = IntentClassifier(pipeline, threshold, meta={
+        "model": "tfidf+logreg", "C": best_c, "cv_macro_f1": round(float(cv_f1), 4), "n_train": len(X)})
+    return model, info
+
+
+def load_datasets(*paths):
+    """Concatenate several text,label CSVs (e.g. the base set plus an extra set)."""
+    texts, labels = [], []
+    for path in paths:
+        t, l = load_dataset(path)
+        texts += t
+        labels += l
+    return texts, labels
+
+
+# ============================================================
 # BASELINE: the old keyword router, expressed as a classifier
 # ============================================================
 

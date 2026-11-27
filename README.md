@@ -94,16 +94,20 @@ Biggest findings so far: the original `L2 ≤ 0.9` threshold refused ~70% of val
 
 ---
 
-## 🧠 Intent classifier (trained model)
+## 🧠 Intent classifier (trained model) and routing
 
-Every message is first classified into one of six intents: `faq`, `menu`, `booking`, `complaint`, `smalltalk`, `out_of_scope`.
+Every message is classified into one of six intents: `faq`, `menu`, `booking`, `complaint`, `smalltalk`, `out_of_scope`.
 
 * Model: TF-IDF (word + character n-grams, so Hinglish and typos work) + logistic regression
-* Data: `data/intents_train.csv` (355 messages) and a separate `data/intents_test.csv` (150, used once, never for tuning)
-* On the held-out test set: **macro-F1 0.88** vs **0.33** for the old regex router (see `reports/intent_report.md` for the confusion matrix and every mistake)
+* Data: `data/intents_train.csv` + `data/intents_train_extra.csv` (457 messages: more FAQ phrasings plus hard negatives) and a separate `data/intents_test.csv` (150, never used for tuning); macro-F1 **0.87** vs 0.33 for the old regex router (`reports/intent_report.md`)
 * If the model is unsure (confidence below a threshold chosen with a cost model) the bot asks the user to clarify instead of guessing
-* Retrain: `python scripts/train_intent.py` (add `--embeddings` to also compare sentence embeddings)
+* **Retrieval override** (`routing.py`): if the classifier says "dead end" but the FAQ search matches strongly (cosine ≥ 0.525), trust the FAQ search
+* Retrain: `python scripts/train_intent.py` (`--no-extra` for the original data, `--embeddings` to compare sentence embeddings)
 * If `models/intent_clf.joblib` is missing or incompatible, the app falls back to the old keyword rules
+
+**The dead-end fix** (`reports/routing_experiment.md`, `reports/routing_holdout.md`): FAQ questions sent to a dead end ("I can only help with...") dropped from 36% to 16% on a never-seen holdout (95% CI for the reduction +9 to +33 points). Most of the gain came from the extra training data; the override adds a small safety net. Lesson: adding data created a spurious feature ("restaurant" → FAQ), fixed with hard negatives; and the first metric turned out to be flawed, which was found by comparing per-query outcomes.
+
+Re-run the experiments: `python scripts/experiment_routing.py`, `python scripts/holdout_routing.py`.
 
 ---
 
@@ -159,6 +163,7 @@ Daily-Dish-Chatbot/
 ├── reservation.py
 ├── intent_classifier.py / canned_replies.py
 ├── faq_retrieval.py / eval_harness.py
+├── routing.py
 ├── data/ models/ reports/
 ├── faq_loader.py
 ├── scripts/build_faq_pdf.py

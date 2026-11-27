@@ -104,3 +104,17 @@ def test_filter_eval_is_well_formed():
     # both positive and negative (no filter expected) cases are present
     assert any(not any(e.values()) for _, e in rows)
     assert any(any(e.values()) for _, e in rows)
+
+
+def test_holdout_files_are_well_formed_and_unseen():
+    holdout = load_faq_eval(ROOT / "data" / "holdout_faq.csv")
+    assert len(holdout) >= 50 and {q.split for q in holdout} == {"holdout"}
+    for q in holdout:
+        assert q.relevant <= set(FAQ_KEYWORDS)
+    assert {q.kind for q in holdout} >= {"paraphrase", "hinglish", "unanswerable"}
+    texts = {q.query.lower() for q in holdout}
+    texts |= {t.lower() for t in load_dataset(ROOT / "data" / "holdout_harm.csv")[0]}
+    seen = {q.query.lower() for q in load_faq_eval(ROOT / "data" / "eval_faq.csv")}
+    for f in ("intents_train.csv", "intents_train_extra.csv", "intents_test.csv"):
+        seen |= {t.lower() for t in load_dataset(ROOT / "data" / f)[0]}
+    assert not texts & seen

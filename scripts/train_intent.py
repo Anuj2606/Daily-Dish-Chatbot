@@ -7,7 +7,8 @@ Train and evaluate the intent classifier.
 
 Experiment design (the part that makes this "real" ML, not a demo)
 ------------------------------------------------------------------
-  data/intents_train.csv   used for training AND model selection (cross-validation)
+  data/intents_train.csv + data/intents_train_extra.csv
+                           used for training AND model selection (cross-validation)
   data/intents_test.csv    touched only at the very end; never used to tune anything
 
 Steps
@@ -45,10 +46,12 @@ from intent_classifier import (  # noqa: E402
     confusion_table,
     evaluate,
     load_dataset,
+    load_datasets,
     rule_based_intent,
 )
 
 TRAIN_CSV = ROOT / "data" / "intents_train.csv"
+EXTRA_CSV = ROOT / "data" / "intents_train_extra.csv"   # more FAQ phrasings + hard negatives (see reports/routing_experiment.md)
 TEST_CSV = ROOT / "data" / "intents_test.csv"
 MODEL_PATH = ROOT / "models" / "intent_clf.joblib"
 REPORT_PATH = ROOT / "reports" / "intent_report.md"
@@ -78,11 +81,13 @@ def tune(pipeline_factory, X, y, cv):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument("--no-extra", action="store_true",
+                        help="train on intents_train.csv only (the original v1 data)")
     parser.add_argument("--embeddings", action="store_true",
                         help="also evaluate sentence-embedding features (needs the model download)")
     args = parser.parse_args()
 
-    X_train, y_train = load_dataset(TRAIN_CSV)
+    X_train, y_train = load_datasets(*([TRAIN_CSV] if args.no_extra else [TRAIN_CSV, EXTRA_CSV]))
     X_test, y_test = load_dataset(TEST_CSV)
     cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=SEED)
 

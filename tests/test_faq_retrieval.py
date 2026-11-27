@@ -216,9 +216,44 @@ def test_gate_end_to_end(minilm_runs):
     for r in minilm_runs:
         if not r.q.answerable:
             continue
-        p = intent_model.predict(r.q.query)
-        fate = routing_fate(r.q.relevant, p.label if p.accepted else "unsure")
+        from routing import FAQ_OVERRIDE_COSINE, decide_route
+        d = decide_route(intent_model.predict(r.q.query), r.top_score, FAQ_OVERRIDE_COSINE)
+        route = {"reservation": "booking", "clarify": "unsure"}.get(d.route, d.route)
+        fate = routing_fate(r.q.relevant, route)
         outcomes.append(end_to_end_success(fate, bool(r.hit1) and r.top_score >= FAQ_MIN_COSINE))
     lo = bootstrap_ci(outcomes)[1]
-    assert np.mean(outcomes) >= 0.55  # observed 0.65; see reports/eval_report.md section 4
+    assert np.mean(outcomes) >= 0.60  # see reports/eval_report.md section 4 for the observed value
     assert lo > 0.40
+
+
+def test_gate_routing_on_the_holdout(minilm):
+    """The shipped router must keep generalising to messages nobody tuned it on."""
+    from collections import Counter
+
+    from eval_harness import load_faq_eval
+    from faq_retrieval import DenseRetriever, faq_documents
+    from intent_classifier import load_dataset
+    from routing import FAQ_OVERRIDE_COSINE, decide_route
+
+    try:
+        model = IntentClassifier.load(ROOT / "models" / "intent_clf.joblib")
+    except Exception:
+        pytest.skip("intent model not loadable")
+    pairs = load_faq_pairs(str(ROOT / "The-Daily-Dish-FAQ.pdf"))
+    retriever = DenseRetriever(minilm, faq_documents(pairs, "qa"))
+    holdout = load_faq_eval(ROOT / "data" / "holdout_faq.csv")
+    answerable = [r for r in run_faq_retriever(retriever, holdout, clean_text) if r.q.answerable]
+
+    fates = Counter()
+    for r in answerable:
+        d = decide_route(model.predict(r.q.query), r.top_score, FAQ_OVERRIDE_COSINE)
+        route = {"reservation": "booking", "clarify": "unsure"}.get(d.route, d.route)
+        fates[routing_fate(r.q.relevant, route)] += 1
+    misroute = (fates["dead end"] + fates["wrong feature"]) / len(answerable)
+    assert misroute <= 0.25  # observed 0.155 (the previous router: 0.36)
+
+    harm_texts, _ = load_dataset(ROOT / "data" / "holdout_harm.csv")
+    hijacked = sum(
+        decide_route(model.predict(t), retriever.scores(clean_text(t)).max(), FAQ_OVERRIDE_COSINE).route == "faq"
+        for t in harm_texts)
+    assert hijacked / len(harm_texts) <= 0.10  # observed 0.045

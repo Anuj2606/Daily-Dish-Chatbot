@@ -52,6 +52,7 @@ from faq_retrieval import (  # noqa: E402
     faq_documents,
 )
 from intent_classifier import IntentClassifier  # noqa: E402
+from routing import FAQ_OVERRIDE_COSINE, decide_route  # noqa: E402
 from menu_search import load_menu, menu_item_text, parse_filters  # noqa: E402
 
 FAQ_PDF = ROOT / "The-Daily-Dish-FAQ.pdf"
@@ -185,8 +186,8 @@ def main():
         for r in runs[app_key]:
             if not r.q.answerable:
                 continue
-            p = intent_model.predict(r.q.query)
-            route = p.label if p.accepted else "unsure"
+            decision = decide_route(intent_model.predict(r.q.query), r.top_score, FAQ_OVERRIDE_COSINE)
+            route = {"reservation": "booking", "clarify": "unsure"}.get(decision.route, decision.route)
             fate = routing_fate(r.q.relevant, route)
             answered_ok = bool(r.hit1) and r.top_score >= FAQ_MIN_COSINE
             per_query.append((r, route, fate, end_to_end_success(fate, answered_ok), answered_ok))
@@ -292,8 +293,9 @@ def main():
         n = e2e["n"]
         L += ["", "## 4. End-to-end: intent router + FAQ search (as the app runs them)", "",
               f"The {n} answerable FAQ queries, sent through the intent classifier and then the production FAQ "
-              f"retrieval (MiniLM, Q+A text, cosine >= {FAQ_MIN_COSINE}). Nothing here was tuned on these queries, "
-              "so all splits are pooled.", "",
+              f"retrieval (MiniLM, Q+A text, cosine >= {FAQ_MIN_COSINE}), using the same routing function as the app "
+              f"(classifier + FAQ override >= {FAQ_OVERRIDE_COSINE}). The override threshold was chosen on the dev half "
+              "of these queries, so treat this section as optimistic; see reports/routing_holdout.md for a clean check.", "",
               "| where the router sent the question | queries | share |", "|---|---|---|"]
         for fate in ("ideal", "acceptable", "wrong feature", "dead end"):
             c = e2e["fates"].get(fate, 0)

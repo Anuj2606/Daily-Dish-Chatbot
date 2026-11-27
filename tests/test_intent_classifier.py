@@ -20,17 +20,19 @@ from intent_classifier import (  # noqa: E402
     choose_threshold,
     evaluate,
     load_dataset,
+    load_datasets,
     rule_based_intent,
 )
 
 TRAIN_CSV = ROOT / "data" / "intents_train.csv"
+EXTRA_CSV = ROOT / "data" / "intents_train_extra.csv"
 TEST_CSV = ROOT / "data" / "intents_test.csv"
 MODEL_PATH = ROOT / "models" / "intent_clf.joblib"
 
 
 @pytest.fixture(scope="module")
 def data():
-    X_train, y_train = load_dataset(TRAIN_CSV)
+    X_train, y_train = load_datasets(TRAIN_CSV, EXTRA_CSV)
     X_test, y_test = load_dataset(TEST_CSV)
     return X_train, y_train, X_test, y_test
 
@@ -38,7 +40,7 @@ def data():
 @pytest.fixture(scope="module")
 def trained(data):
     X_train, y_train, _, _ = data
-    return build_tfidf_pipeline(C=100).fit(X_train, y_train)
+    return build_tfidf_pipeline(C=10).fit(X_train, y_train)  # the shipped recipe (see models/intent_clf.joblib meta)
 
 
 # ---------- data quality ----------
@@ -53,6 +55,26 @@ def test_every_label_has_enough_examples(data):
 def test_no_leakage_between_train_and_test(data):
     X_train, _, X_test, _ = data
     assert not {t.lower() for t in X_train} & {t.lower() for t in X_test}
+
+
+def test_extra_training_data_does_not_leak_into_any_evaluation_set():
+    """Training data must share no message with the intent test set or the FAQ eval/holdout sets."""
+    extra = {t.lower() for t in load_dataset(EXTRA_CSV)[0]}
+    base = {t.lower() for t in load_dataset(TRAIN_CSV)[0]}
+    assert not extra & base
+    others = {t.lower() for t in load_dataset(TEST_CSV)[0]}
+    from eval_harness import load_faq_eval
+    for name in ("eval_faq.csv", "holdout_faq.csv"):
+        others |= {q.query.lower() for q in load_faq_eval(ROOT / "data" / name)}
+    others |= {t.lower() for t in load_dataset(ROOT / "data" / "holdout_harm.csv")[0]}
+    assert not (extra | base) & others
+
+
+def test_extra_data_contains_hard_negatives(data):
+    """Non-FAQ messages that share words with FAQ phrasings (e.g. 'restaurant', 'call')."""
+    X, y = load_dataset(EXTRA_CSV)
+    hard = [t for t, l in zip(X, y) if l != "faq"]
+    assert len(hard) >= 20 and any("restaurant" in t for t in hard)
 
 
 def test_no_duplicates_or_empty_rows(data):
@@ -88,6 +110,9 @@ def test_no_intent_collapses(data, trained):
         ("hello", "smalltalk"),
         ("book a flight to delhi", "out_of_scope"),  # has "book", is not a table
         ("do you accept upi", "faq"),
+        # hard negatives: share words with FAQ phrasings but are NOT FAQ questions
+        ("there was a cockroach in the restaurant", "complaint"),
+        ("call me a taxi", "out_of_scope"),
     ],
 )
 def test_sanity_predictions(trained, text, expected):
@@ -122,6 +147,7 @@ def test_committed_model_artifact_loads():
         pytest.skip(f"retrain the model (python scripts/train_intent.py): {error}")
     assert model.predict("table for 4 tomorrow").label == "booking"
     assert 0.2 < model.threshold < 0.9
+    assert model.meta.get("n_train", 0) >= 450  # trained on base + extra data
 
 
 # ---------- confidence threshold ----------

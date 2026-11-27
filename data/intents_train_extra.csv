@@ -1,0 +1,103 @@
+text,label
+closing time for dinner service,faq
+are you open on public holidays,faq
+restaurant kab tak khula rehta hai,faq
+which area is the restaurant in,faq
+can you send me the location,faq
+restaurant kahan par hai,faq
+give me your landline number,faq
+is there a number i can ring for enquiries,faq
+call karne ke liye number do,faq
+is there a parking lot at the restaurant,faq
+can i drive there and park,faq
+parking milegi kya,faq
+should i book ahead or can i walk in,faq
+will i get a table without a reservation,faq
+bina booking ke aa sakte hai kya,faq
+how do i book a table with you,faq
+what are the ways to reserve a table,faq
+reservation kaise karte hai,faq
+what is the biggest group you can seat,faq
+can you handle a group of twelve,faq
+zyada se zyada kitne log baith sakte hai,faq
+do you have a terrace,faq
+any open seating outside,faq
+open air seating hai kya,faq
+how long is the table kept if i am delayed,faq
+is there a grace period for reservations,faq
+late ho gaya toh table milega kya,faq
+can we host a farewell party there,faq
+do you arrange celebrations,faq
+party hall milega kya,faq
+what style of food is the restaurant known for,faq
+is it a north indian restaurant,faq
+yaha konsi cuisine milti hai,faq
+is the veg food cooked in a separate kitchen,faq
+do you use the same utensils for veg and non veg,faq
+veg khana alag bartan me banta hai kya,faq
+will the chef tone down the heat if asked,faq
+do you adjust the spice for guests,faq
+teekha kam zyada kar sakte ho kya,faq
+is there a digital menu,faq
+where can i read the menu before visiting,faq
+menu website par hai kya,faq
+do you send food to homes,faq
+can i get my order delivered,faq
+home delivery available hai kya,faq
+which food apps can i order from,faq
+can i get a beer there,faq
+do you have a licence to serve liquor,faq
+is there a bar or any alcoholic drinks,faq
+phonepe or paytm accepted at the counter,faq
+can i swipe my card,faq
+cash ya upi chalega kya,faq
+are digital payments accepted,faq
+is tax added on top of the menu price,faq
+will the final bill have any extra charges,faq
+bill mein gst alag se hota hai kya,faq
+is there free wifi at the restaurant,faq
+can i connect to your internet,faq
+do you provide a wireless connection to diners,faq
+step free access for disabled guests,faq
+do you have a ramp,faq
+wheelchair ke liye suvidha hai kya,faq
+can i purchase a gift card,faq
+do you have vouchers for gifting,faq
+presenting someone with a dining voucher possible,faq
+do you run any specials during the week,faq
+is there a special lunch thali on weekdays,faq
+is there a discounted midday combo,faq
+any deals for lunch time,faq
+can i get an outside cake for my birthday,faq
+is cake cutting charged,faq
+birthday cake ghar se la sakte hai kya,faq
+is there any dress code to follow,faq
+can i come in casual clothes,faq
+kaise kapde pehen sakte hai,faq
+do you provide catering for functions,faq
+can you cater for a large party order,faq
+bulk order le sakte ho kya,faq
+the restaurant smelled awful and the floor was sticky,complaint
+service at your restaurant was shocking,complaint
+the restaurant staff were extremely rude to my parents,complaint
+your restaurant gave me food poisoning,complaint
+found a bug on my plate at the restaurant,complaint
+the restaurant was freezing and nobody fixed the aircon,complaint
+i regret coming to this restaurant,complaint
+restaurant ka maahaul gandha tha aur staff bhi kharab tha,complaint
+we were shouted at by the restaurant manager,complaint
+i love this restaurant,smalltalk
+your restaurant is really nice,smalltalk
+this restaurant is great,smalltalk
+what a lovely restaurant,smalltalk
+best restaurants in delhi,out_of_scope
+suggest a restaurant in mumbai,out_of_scope
+restaurant near the airport,out_of_scope
+how do i open a restaurant of my own,out_of_scope
+please get me an auto rickshaw,out_of_scope
+can you call my friend for me,out_of_scope
+ring my mother,out_of_scope
+phone my driver,out_of_scope
+send an email to my boss,out_of_scope
+text my brother for me,out_of_scope
+what is the number of the police,out_of_scope

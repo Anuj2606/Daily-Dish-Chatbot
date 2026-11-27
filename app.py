@@ -32,6 +32,7 @@ from canned_replies import canned_reply
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
 from faq_retrieval import FAQ_MIN_COSINE, FaissRetriever, faq_documents
 from intent_classifier import IntentClassifier
+from routing import FAQ_OVERRIDE_COSINE, ROUTE_OF_LABEL, decide_route
 from menu_search import (
     build_menu_embeddings,
     describe_filters,
@@ -150,16 +151,6 @@ def _is_other_question(text):
     return "?" in text or is_menu_query(text)
 
 
-INTENT_TO_ROUTE = {
-    "booking": "reservation",
-    "menu": "menu",
-    "faq": "faq",
-    "complaint": "complaint",
-    "smalltalk": "smalltalk",
-    "out_of_scope": "out_of_scope",
-}
-
-
 def rule_based_route(user_query, filters):
     """Old keyword router: only used if the trained model is unavailable."""
     if is_reservation_query(user_query):
@@ -174,6 +165,9 @@ def query_understanding_agent(user_query):
     1. A booking in progress always wins (it is a multi-turn conversation).
     2. Otherwise the TRAINED CLASSIFIER predicts the intent. If it is not
        confident enough (below its threshold) we ask the user to clarify.
+    2b. Retrieval override: if the classifier says "dead end" (complaint /
+       small talk / out-of-scope / unsure) but the FAQ search matches very
+       confidently, trust the FAQ search (see routing.py).
     3. No model file -> the old keyword rules (degraded mode).
     """
     cleaned_query = clean_text(user_query)
@@ -181,12 +175,13 @@ def query_understanding_agent(user_query):
     booking_active = st.session_state.reservation.stage != "idle"
 
     prediction = intent_model.predict(user_query) if intent_model else None
+    faq_score = faq_retriever.search(cleaned_query, 1)[0].score
 
     # where to go if a message in the middle of a booking is a side question:
     # the most likely intent that is NOT "booking"
     if prediction:
         others = {k: v for k, v in prediction.probabilities.items() if k != "booking"}
-        fallback_intent = INTENT_TO_ROUTE[max(others, key=others.get)]
+        fallback_intent = ROUTE_OF_LABEL[max(others, key=others.get)]
     else:
         fallback_intent = "menu" if is_menu_query(user_query, filters) else "faq"
 
@@ -195,12 +190,15 @@ def query_understanding_agent(user_query):
     elif prediction is None:
         intent = rule_based_route(user_query, filters)
         intent_label = f"{intent} (keyword rules)"
-    elif not prediction.accepted:
-        intent = "clarify"
-        intent_label = f"unsure ({prediction.label} {prediction.confidence:.0%})"
     else:
-        intent = INTENT_TO_ROUTE[prediction.label]
-        intent_label = f"{prediction.label} ({prediction.confidence:.0%})"
+        decision = decide_route(prediction, faq_score, FAQ_OVERRIDE_COSINE)
+        intent = decision.route
+        if decision.reason == "faq-override":
+            intent_label = f"faq (override: classifier said {decision.label}, FAQ match {faq_score:.0%})"
+        elif decision.reason == "unsure":
+            intent_label = f"unsure ({prediction.label} {prediction.confidence:.0%})"
+        else:
+            intent_label = f"{prediction.label} ({prediction.confidence:.0%})"
 
     return {
         "original_query": user_query,
