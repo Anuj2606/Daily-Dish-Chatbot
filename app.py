@@ -31,15 +31,32 @@ import streamlit as st
 from PyPDF2 import PdfReader
 from sentence_transformers import SentenceTransformer
 
+from menu_search import (
+    build_menu_embeddings,
+    describe_filters,
+    format_results,
+    has_filters,
+    is_menu_query,
+    load_menu,
+    parse_filters,
+    search_menu,
+)
+
 FAQ_PDF_PATH = "The-Daily-Dish-FAQ.pdf"
+MENU_FILE = "menu.csv"
 FEEDBACK_FILE = "feedback_log.csv"
 DISTANCE_THRESHOLD = 0.9  # L2 distance above this = "I don't know"
+MENU_MIN_SCORE = 0.25     # cosine below this (no filters) = "no good match"
+MENU_TOP_K = 3            # dishes shown for open-ended requests
+MENU_TOP_K_FILTERED = 5   # dishes shown when the user gave hard filters
 
 SUGGESTED_QUESTIONS = [
     "What are your opening hours?",
     "Do you offer home delivery?",
     "Can I reserve a table?",
-    "Do you have vegan options?",
+    "Show me vegan dishes under $15",
+    "Recommend something spicy",
+    "Any gluten-free desserts?",
 ]
 
 st.set_page_config(
@@ -115,27 +132,65 @@ def build_knowledge_base():
     return faq_pairs, embeddings, index
 
 
+@st.cache_resource
+def build_menu():
+    """Load menu.csv and embed every dish (cached like the FAQ index)."""
+    menu_df = load_menu(MENU_FILE)
+    return menu_df, build_menu_embeddings(load_model(), menu_df)
+
+
 model = load_model()
 faq_pairs, faq_embeddings, index = build_knowledge_base()
+menu_df, menu_embeddings = build_menu()
 
 
 # ============================================================
-# AGENT 1 — QUERY UNDERSTANDING
+# AGENT 1 — QUERY UNDERSTANDING (now also an intent router)
 # ============================================================
+# NEW: decides whether the question is about the MENU or the FAQ,
+# and extracts hard constraints (diet, price, spice...) for the menu.
 
 def query_understanding_agent(user_query):
     cleaned_query = clean_text(user_query)
+    filters = parse_filters(user_query)  # original text: keeps "$15"
+    intent = "menu" if is_menu_query(user_query, filters) else "faq"
     return {
+        "original_query": user_query,
         "cleaned_query": cleaned_query,
         "keywords": cleaned_query.split(),
+        "intent": intent,
+        "filters": filters,
     }
 
 
 # ============================================================
-# AGENT 2 — DOCUMENT RETRIEVAL
+# AGENT 2 — DOCUMENT RETRIEVAL (FAQ search or menu search)
 # ============================================================
 
+def menu_retrieval(processed_query):
+    filters = processed_query["filters"]
+    top_k = MENU_TOP_K_FILTERED if has_filters(filters) else MENU_TOP_K
+
+    results, n_matching = search_menu(
+        model,
+        menu_df,
+        menu_embeddings,
+        processed_query["original_query"],
+        filters,
+        top_k=top_k,
+    )
+    return {
+        "type": "menu",
+        "results": results,
+        "n_matching": n_matching,
+        "filters": filters,
+    }
+
+
 def retrieval_agent(processed_query):
+    if processed_query["intent"] == "menu":
+        return menu_retrieval(processed_query)
+
     query_embedding = np.array(
         model.encode([processed_query["cleaned_query"]])
     ).astype("float32")
@@ -154,6 +209,7 @@ def retrieval_agent(processed_query):
     confidence = max(0.0, min(1.0, cosine))
 
     return {
+        "type": "faq",
         "answer": faq_pairs[best_idx],
         "distance": best_distance,
         "confidence": confidence,
@@ -165,8 +221,53 @@ def retrieval_agent(processed_query):
 # AGENT 4 — RESPONSE GENERATION
 # ============================================================
 
+def menu_response(retrieved_data):
+    results = retrieved_data["results"]
+    filters = retrieved_data["filters"]
+    filtered = has_filters(filters)
+    not_found = {
+        "text": (
+            "Sorry, I couldn't find a dish matching that. "
+            "Try different filters, e.g. *vegan dishes under $15*."
+        ),
+        "confidence": None,
+        "source": None,
+    }
+
+    if not results:
+        return not_found
+
+    top_score = results[0]["score"]
+
+    # With no hard filters we only have the semantic score to trust.
+    if not filtered and top_score < MENU_MIN_SCORE:
+        return not_found
+
+    if filtered:
+        header = f"Here's what I found ({', '.join(describe_filters(filters))}):"
+        # Match % is meaningless when filters did the work, so hide it.
+        confidence = None
+        source = (
+            f"Menu — {retrieved_data['n_matching']} dish(es) matched "
+            f"({', '.join(describe_filters(filters))})"
+        )
+    else:
+        header = "You might enjoy:"
+        confidence = max(0.0, min(1.0, top_score))
+        source = "Menu — semantic match"
+
+    return {
+        "text": f"{header}\n\n{format_results(results)}",
+        "confidence": confidence,
+        "source": source,
+    }
+
+
 def response_generation_agent(retrieved_data):
     """Returns a dict: text + (confidence, source) when an answer is found."""
+    if retrieved_data["type"] == "menu":
+        return menu_response(retrieved_data)
+
     if retrieved_data["distance"] > DISTANCE_THRESHOLD:
         return {
             "text": (
@@ -287,11 +388,12 @@ for i, message in enumerate(st.session_state.messages):
         st.markdown(message["content"])
 
         if message["role"] == "assistant":
-            if message.get("confidence") is not None:
-                st.caption(
-                    f"🎯 Match confidence: {message['confidence']:.0%}  \n"
-                    f"📄 Source — {message['source']}"
-                )
+            if message.get("source"):
+                lines = []
+                if message.get("confidence") is not None:
+                    lines.append(f"🎯 Match confidence: {message['confidence']:.0%}")
+                lines.append(f"📄 Source — {message['source']}")
+                st.caption("  \n".join(lines))
             st.feedback(
                 "thumbs",
                 key=f"feedback_{i}",

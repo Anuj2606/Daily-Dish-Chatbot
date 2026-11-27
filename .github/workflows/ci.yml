@@ -27,3 +27,8 @@ jobs:
       - name: Verify Python Syntax
         run: |
           python -m py_compile app.py
+
+      - name: Run Unit Tests
+        run: |
+          pip install pytest
+          python -m pytest -q

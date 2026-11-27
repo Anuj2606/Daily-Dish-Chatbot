@@ -1,0 +1,32 @@
+name,category,description,price,diet,spice,gluten_free
+Crispy Brussels Sprouts,Starters,"Flash-fried sprouts with a maple-sriracha glaze and toasted almonds",9.50,vegan,medium,yes
+Burrata & Heirloom Tomato,Starters,"Creamy burrata with seasonal heirloom tomatoes, basil oil and balsamic pearls",12.00,vegetarian,mild,yes
+Buffalo Cauliflower Bites,Starters,"Crispy cauliflower tossed in fiery buffalo sauce with vegan ranch",10.00,vegan,hot,no
+Tuna Tartare,Starters,"Fresh ahi tuna, avocado, sesame and ponzu served on wonton crisps",15.00,non-vegetarian,mild,no
+Roasted Tomato Soup,Starters,"Slow-roasted tomato soup with fresh basil and a drizzle of olive oil",8.00,vegan,mild,yes
+Spicy Chorizo & Manchego Flatbread,Flatbreads,"Smoky chorizo, aged manchego, roasted peppers and chili honey on a crisp flatbread",14.50,non-vegetarian,hot,no
+Wild Mushroom Flatbread,Flatbreads,"Roasted wild mushrooms, thyme, caramelized onion and truffle oil on a crisp flatbread",13.00,vegetarian,mild,no
+Harvest Kale Salad,Salads,"Kale with roasted squash, dried cranberries, pepitas and apple-cider vinaigrette",11.50,vegan,mild,yes
+Classic Caesar Salad,Salads,"Crisp romaine, shaved parmesan, garlic croutons and creamy Caesar dressing",10.50,vegetarian,mild,no
+Grilled Chicken Cobb Salad,Salads,"Grilled chicken, bacon, avocado, egg, tomato and blue cheese over mixed greens",13.50,non-vegetarian,mild,yes
+Chef's Signature Salmon with Lemon-Dill Risotto,Mains,"Pan-seared salmon over creamy lemon-dill risotto with asparagus",26.00,non-vegetarian,mild,yes
+Herb-Crusted Chicken,Mains,"Roasted herb-crusted chicken breast with garlic mashed potatoes and seasonal vegetables",21.00,non-vegetarian,mild,no
+Grass-Fed Burger,Mains,"Half-pound beef patty with aged cheddar, caramelized onions, brioche bun and fries",17.50,non-vegetarian,mild,no
+Spicy Thai Basil Stir-Fry,Mains,"Wok-tossed vegetables and tofu with Thai basil and chilies over jasmine rice",16.00,vegan,hot,yes
+Gluten-Free Wild Mushroom Penne,Mains,"Gluten-free penne in a creamy mushroom and parmesan sauce",18.00,vegetarian,mild,yes
+Vegan Buddha Bowl,Mains,"Quinoa, roasted chickpeas, avocado, sweet potato and creamy tahini dressing",15.50,vegan,mild,yes
+Harissa-Rubbed Lamb Chops,Mains,"Grilled lamb chops with spicy harissa, roasted vegetables and mint yogurt",28.00,non-vegetarian,medium,yes
+Slow-Braised Short Rib,Mains,"Red-wine braised beef short rib with creamy polenta and roasted carrots",27.00,non-vegetarian,mild,yes
+Eggplant Parmesan,Mains,"Crispy eggplant layered with marinara and melted mozzarella over spaghetti",17.00,vegetarian,mild,no
+Jerk Chicken Rice Bowl,Mains,"Caribbean jerk-spiced chicken with coconut rice and fresh mango salsa",18.50,non-vegetarian,hot,yes
+Shrimp Scampi Linguine,Mains,"Garlic butter shrimp tossed with linguine, white wine, lemon and chili flakes",22.00,non-vegetarian,medium,no
+Flourless Chocolate Torte,Desserts,"Rich dark chocolate torte with raspberry coulis",9.00,vegetarian,mild,yes
+Classic Creme Brulee,Desserts,"Vanilla bean custard with a caramelized sugar crust",8.50,vegetarian,mild,yes
+Vegan Coconut Panna Cotta,Desserts,"Silky coconut cream with a tangy passion-fruit sauce",8.00,vegan,mild,yes
+Warm Apple Crisp,Desserts,"Cinnamon-baked apples with oat crumble and vanilla ice cream",8.50,vegetarian,mild,no
+Fresh Mint Lemonade,Drinks,"House-made lemonade with fresh mint, light and refreshing",4.50,vegan,mild,yes
+Spiced Apple Cider,Drinks,"Warm apple cider with cinnamon, clove and star anise",5.00,vegan,mild,yes
+Cold Brew Coffee,Drinks,"Smooth slow-steeped cold brew served over ice",4.50,vegan,mild,yes
+Kids Mac & Cheese,Kids,"Creamy cheddar macaroni, a kid-friendly classic",7.50,vegetarian,mild,no
+Kids Chicken Tenders,Kids,"Crispy chicken tenders with fries and ketchup",8.00,non-vegetarian,mild,no
+Kids Mini Cheese Flatbread,Kids,"Small flatbread with tomato sauce and melted mozzarella",7.00,vegetarian,mild,no
