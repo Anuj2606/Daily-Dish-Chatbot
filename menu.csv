@@ -1,32 +1,49 @@
-name,category,description,price,diet,spice,gluten_free
-Crispy Brussels Sprouts,Starters,"Flash-fried sprouts with a maple-sriracha glaze and toasted almonds",9.50,vegan,medium,yes
-Burrata & Heirloom Tomato,Starters,"Creamy burrata with seasonal heirloom tomatoes, basil oil and balsamic pearls",12.00,vegetarian,mild,yes
-Buffalo Cauliflower Bites,Starters,"Crispy cauliflower tossed in fiery buffalo sauce with vegan ranch",10.00,vegan,hot,no
-Tuna Tartare,Starters,"Fresh ahi tuna, avocado, sesame and ponzu served on wonton crisps",15.00,non-vegetarian,mild,no
-Roasted Tomato Soup,Starters,"Slow-roasted tomato soup with fresh basil and a drizzle of olive oil",8.00,vegan,mild,yes
-Spicy Chorizo & Manchego Flatbread,Flatbreads,"Smoky chorizo, aged manchego, roasted peppers and chili honey on a crisp flatbread",14.50,non-vegetarian,hot,no
-Wild Mushroom Flatbread,Flatbreads,"Roasted wild mushrooms, thyme, caramelized onion and truffle oil on a crisp flatbread",13.00,vegetarian,mild,no
-Harvest Kale Salad,Salads,"Kale with roasted squash, dried cranberries, pepitas and apple-cider vinaigrette",11.50,vegan,mild,yes
-Classic Caesar Salad,Salads,"Crisp romaine, shaved parmesan, garlic croutons and creamy Caesar dressing",10.50,vegetarian,mild,no
-Grilled Chicken Cobb Salad,Salads,"Grilled chicken, bacon, avocado, egg, tomato and blue cheese over mixed greens",13.50,non-vegetarian,mild,yes
-Chef's Signature Salmon with Lemon-Dill Risotto,Mains,"Pan-seared salmon over creamy lemon-dill risotto with asparagus",26.00,non-vegetarian,mild,yes
-Herb-Crusted Chicken,Mains,"Roasted herb-crusted chicken breast with garlic mashed potatoes and seasonal vegetables",21.00,non-vegetarian,mild,no
-Grass-Fed Burger,Mains,"Half-pound beef patty with aged cheddar, caramelized onions, brioche bun and fries",17.50,non-vegetarian,mild,no
-Spicy Thai Basil Stir-Fry,Mains,"Wok-tossed vegetables and tofu with Thai basil and chilies over jasmine rice",16.00,vegan,hot,yes
-Gluten-Free Wild Mushroom Penne,Mains,"Gluten-free penne in a creamy mushroom and parmesan sauce",18.00,vegetarian,mild,yes
-Vegan Buddha Bowl,Mains,"Quinoa, roasted chickpeas, avocado, sweet potato and creamy tahini dressing",15.50,vegan,mild,yes
-Harissa-Rubbed Lamb Chops,Mains,"Grilled lamb chops with spicy harissa, roasted vegetables and mint yogurt",28.00,non-vegetarian,medium,yes
-Slow-Braised Short Rib,Mains,"Red-wine braised beef short rib with creamy polenta and roasted carrots",27.00,non-vegetarian,mild,yes
-Eggplant Parmesan,Mains,"Crispy eggplant layered with marinara and melted mozzarella over spaghetti",17.00,vegetarian,mild,no
-Jerk Chicken Rice Bowl,Mains,"Caribbean jerk-spiced chicken with coconut rice and fresh mango salsa",18.50,non-vegetarian,hot,yes
-Shrimp Scampi Linguine,Mains,"Garlic butter shrimp tossed with linguine, white wine, lemon and chili flakes",22.00,non-vegetarian,medium,no
-Flourless Chocolate Torte,Desserts,"Rich dark chocolate torte with raspberry coulis",9.00,vegetarian,mild,yes
-Classic Creme Brulee,Desserts,"Vanilla bean custard with a caramelized sugar crust",8.50,vegetarian,mild,yes
-Vegan Coconut Panna Cotta,Desserts,"Silky coconut cream with a tangy passion-fruit sauce",8.00,vegan,mild,yes
-Warm Apple Crisp,Desserts,"Cinnamon-baked apples with oat crumble and vanilla ice cream",8.50,vegetarian,mild,no
-Fresh Mint Lemonade,Drinks,"House-made lemonade with fresh mint, light and refreshing",4.50,vegan,mild,yes
-Spiced Apple Cider,Drinks,"Warm apple cider with cinnamon, clove and star anise",5.00,vegan,mild,yes
-Cold Brew Coffee,Drinks,"Smooth slow-steeped cold brew served over ice",4.50,vegan,mild,yes
-Kids Mac & Cheese,Kids,"Creamy cheddar macaroni, a kid-friendly classic",7.50,vegetarian,mild,no
-Kids Chicken Tenders,Kids,"Crispy chicken tenders with fries and ketchup",8.00,non-vegetarian,mild,no
-Kids Mini Cheese Flatbread,Kids,"Small flatbread with tomato sauce and melted mozzarella",7.00,vegetarian,mild,no
+name,category,description,price,diet,spice,gluten_free,jain
+Paneer Tikka,Starters,"Cottage cheese cubes marinated in yogurt and spices, charred in the tandoor",320,vegetarian,medium,yes,no
+Hara Bhara Kebab,Starters,"Spinach, green peas and potato patties pan-seared and served with mint chutney",260,vegetarian,mild,no,no
+Samosa Chaat,Starters,"Crushed samosas topped with chickpeas, yogurt, tamarind and mint chutney",180,vegetarian,medium,no,no
+Dahi Papdi Chaat,Starters,"Crisp papdi with chilled yogurt, sweet tamarind chutney and sev",170,vegetarian,mild,no,yes
+Chilli Crispy Corn,Starters,"Golden corn kernels tossed with bell peppers, spring onion and green chilli",240,vegan,medium,no,no
+Tomato Shorba,Starters,"Slow-cooked tomato soup with cumin and fresh coriander",150,vegan,mild,yes,yes
+Chicken Tikka,Starters,"Boneless chicken marinated in yogurt, ginger-garlic and spices, grilled in the tandoor",360,non-vegetarian,medium,yes,no
+Amritsari Fish Fry,Starters,"Crisp gram-flour battered fish with ajwain and tangy chaat masala",420,non-vegetarian,medium,yes,no
+Mutton Seekh Kebab,Starters,"Minced mutton skewers with green chilli and fresh herbs, cooked in the tandoor",400,non-vegetarian,hot,yes,no
+Paneer Butter Masala,Mains,"Soft paneer in a rich, creamy tomato and butter gravy",340,vegetarian,mild,yes,no
+Dal Makhani,Mains,"Black lentils and kidney beans slow-cooked overnight with butter and cream",300,vegetarian,mild,yes,no
+Dal Tadka,Mains,"Yellow lentils tempered with garlic, cumin and ghee",240,vegetarian,mild,yes,no
+Chana Masala,Mains,"Chickpeas simmered in a tangy onion and tomato masala",250,vegan,medium,yes,no
+Palak Paneer,Mains,"Cottage cheese in a smooth spiced spinach gravy",320,vegetarian,mild,yes,no
+Jain Paneer Lababdar,Mains,"Paneer in a creamy tomato gravy made without onion or garlic",330,vegetarian,mild,yes,yes
+Baingan Bharta,Mains,"Smoky roasted eggplant mashed with tomatoes, onion and spices",270,vegan,medium,yes,no
+Aloo Gobi,Mains,"Potato and cauliflower dry-cooked with turmeric, cumin and ginger",230,vegan,mild,yes,no
+Malai Kofta,Mains,"Soft paneer and potato dumplings in a mild creamy cashew gravy",320,vegetarian,mild,no,no
+Butter Chicken,Mains,"Tandoori chicken in a velvety tomato and butter gravy",420,non-vegetarian,mild,yes,no
+Chicken Chettinad,Mains,"South Indian chicken curry with freshly ground black pepper and roasted coconut",400,non-vegetarian,hot,yes,no
+Mutton Rogan Josh,Mains,"Kashmiri-style mutton curry with aromatic spices and a deep red gravy",520,non-vegetarian,medium,yes,no
+Goan Fish Curry,Mains,"Fresh fish simmered in coconut, tamarind and red chilli",460,non-vegetarian,hot,yes,no
+Kerala Prawn Curry,Mains,"Prawns cooked in a tangy raw-mango and coconut milk curry with curry leaves",520,non-vegetarian,hot,yes,no
+Hyderabadi Chicken Dum Biryani,Rice,"Fragrant basmati layered with spiced chicken and slow-cooked on dum",420,non-vegetarian,medium,yes,no
+Mutton Dum Biryani,Rice,"Basmati rice and tender mutton slow-cooked with saffron and whole spices",520,non-vegetarian,medium,yes,no
+Vegetable Dum Biryani,Rice,"Seasonal vegetables and basmati rice cooked on dum with saffron and mint",320,vegetarian,medium,yes,no
+Jeera Rice,Rice,"Fluffy basmati rice tempered with cumin",160,vegan,mild,yes,yes
+Butter Naan,Breads,"Soft leavened bread baked in the tandoor and brushed with butter",70,vegetarian,mild,no,yes
+Garlic Naan,Breads,"Tandoor-baked naan topped with garlic and fresh coriander",80,vegetarian,mild,no,no
+Tandoori Roti,Breads,"Whole wheat flatbread baked in the tandoor",40,vegan,mild,no,yes
+Lachha Paratha,Breads,"Flaky layered whole wheat paratha cooked on the tawa",70,vegetarian,mild,no,yes
+Veg Thali,Thalis,"Dal, two sabzis, paneer, rice, roti, raita, salad and a sweet",380,vegetarian,mild,no,no
+Non-Veg Thali,Thalis,"Butter chicken, dal, rice, roti, raita, salad and a sweet",480,non-vegetarian,medium,no,no
+Jain Thali,Thalis,"Complete thali made without onion, garlic or root vegetables",400,vegetarian,mild,no,yes
+Gulab Jamun,Desserts,"Warm milk-solid dumplings soaked in cardamom sugar syrup",140,vegetarian,mild,no,yes
+Rasmalai,Desserts,"Soft cottage cheese discs in chilled saffron and cardamom milk",160,vegetarian,mild,yes,yes
+Gajar Ka Halwa,Desserts,"Slow-cooked carrot pudding with ghee, khoya and dry fruits",170,vegetarian,mild,yes,no
+Pistachio Kulfi,Desserts,"Traditional dense Indian ice cream with pistachios and cardamom",150,vegetarian,mild,yes,yes
+Nariyal Ladoo,Desserts,"Coconut and jaggery ladoo made with coconut milk, a vegan sweet",120,vegan,mild,yes,yes
+Sweet Lassi,Drinks,"Thick chilled yogurt drink, lightly sweetened",120,vegetarian,mild,yes,yes
+Mango Lassi,Drinks,"Creamy yogurt drink blended with ripe Alphonso mango",140,vegetarian,mild,yes,yes
+Masala Chaas,Drinks,"Spiced buttermilk with roasted cumin and fresh mint, light and cooling",90,vegetarian,mild,yes,yes
+Masala Chai,Drinks,"Ginger and cardamom tea simmered with milk",70,vegetarian,mild,yes,no
+Fresh Lime Soda,Drinks,"Fresh lime with soda, sweet or salted, light and refreshing",90,vegan,mild,yes,yes
+Jaljeera,Drinks,"Cooling cumin, mint and tamarind drink",80,vegan,mild,yes,yes
+Kids Mini Butter Chicken Bowl,Kids,"Mild butter chicken with steamed rice, a kid-friendly favourite",260,non-vegetarian,mild,yes,no
+Kids Paneer Kathi Roll,Kids,"Soft paneer wrapped in a paratha with a mild sauce",220,vegetarian,mild,no,no
+Kids Cheese Naan,Kids,"Soft naan stuffed with melted cheese",180,vegetarian,mild,no,no

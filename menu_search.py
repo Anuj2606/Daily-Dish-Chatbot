@@ -7,7 +7,7 @@ How a menu question is answered
 -------------------------------
 1. ROUTE   : is this a menu question or an FAQ question?   (is_menu_query)
 2. PARSE   : pull hard constraints out of the text          (parse_filters)
-             "vegan dishes under $15" -> {diet: vegan, max_price: 15}
+             "vegan dishes under ₹300" -> {diet: vegan, max_price: 15}
 3. FILTER  : drop every dish that breaks a constraint       (filter_menu)
 4. RANK    : order the survivors by meaning (embeddings)    (search_menu)
 
@@ -32,6 +32,7 @@ def load_menu(path="menu.csv"):
     df = pd.read_csv(path)
     df["price"] = df["price"].astype(float)
     df["gluten_free"] = df["gluten_free"].str.lower().eq("yes")
+    df["jain"] = df["jain"].str.lower().eq("yes")
     return df.reset_index(drop=True)
 
 
@@ -61,41 +62,58 @@ def build_menu_embeddings(model, df):
 
 # Words that map to a menu category in menu.csv
 CATEGORY_WORDS = {
-    "Starters": ["starter", "starters", "appetizer", "appetizers", "appetiser", "appetisers"],
-    "Salads": ["salad", "salads"],
-    "Flatbreads": ["flatbread", "flatbreads", "pizza", "pizzas"],
-    "Mains": ["main", "mains", "entree", "entrees", "main course"],
-    "Desserts": ["dessert", "desserts", "sweet", "sweets"],
-    "Drinks": ["drink", "drinks", "beverage", "beverages"],
+    "Starters": ["starter", "starters", "appetizer", "appetizers", "appetiser", "appetisers", "snack", "snacks"],
+    "Mains": ["main", "mains", "main course", "entree", "entrees", "curry", "curries", "sabzi", "sabji", "gravy"],
+    "Rice": ["biryani", "biryanis", "rice", "pulao"],
+    "Breads": ["bread", "breads", "naan", "naans", "roti", "rotis", "paratha", "parathas", "kulcha"],
+    "Thalis": ["thali", "thalis"],
+    "Desserts": ["dessert", "desserts", "sweet", "sweets", "mithai", "meetha"],
+    "Drinks": ["drink", "drinks", "beverage", "beverages", "lassi", "chaas", "chai"],
     "Kids": ["kid", "kids", "child", "children"],
 }
 
-# "under $15", "below 20", "less than $12.50", "cheaper than 18"
+# Prices are in rupees. People write: "under 300", "below Rs 250",
+# "under ₹300", "300 se kam", "within 400 rupees", "₹300 tak".
+_CUR = r"(?:₹|rs\.?|inr)"
+_NUMBER = r"(\d+(?:\.\d+)?)"
+
+# "under 300", "below ₹250", "less than rs. 400", "cheaper than 350"
 _PRICE_STRONG = re.compile(
-    r"(?:under|below|less than|cheaper than)\s*\$?\s*(\d+(?:\.\d+)?)"
+    rf"(?:under|below|less than|cheaper than)\s*{_CUR}?\s*{_NUMBER}"
 )
-# "up to $15", "within $15", "max $15" -> need a $ sign, otherwise
-# "up to 12 guests" would be mistaken for a price.
+# "up to ₹300", "within rs 400", "max inr 500": need a currency marker,
+# otherwise "up to 12 guests" would be mistaken for a price.
 _PRICE_WEAK = re.compile(
-    r"(?:up to|within|max(?:imum)?)\s*\$\s*(\d+(?:\.\d+)?)"
+    rf"(?:up to|upto|within|max(?:imum)?)\s*{_CUR}\s*{_NUMBER}"
 )
-# "$15 or less"
+_PRICE_WEAK_SUFFIX = re.compile(
+    rf"(?:up to|upto|within|max(?:imum)?)\s*{_NUMBER}\s*(?:rupees?|rs\b|inr)"
+)
+# "₹300 or less", "300 rupees or under", Hinglish: "300 se kam", "300 tak",
+# "300 ke andar"
 _PRICE_OR_LESS = re.compile(
-    r"\$\s*(\d+(?:\.\d+)?)\s*(?:or less|or under|or below)"
+    rf"{_CUR}?\s*{_NUMBER}\s*(?:rupees?|rs\.?|inr)?\s*"
+    r"(?:or less|or under|or below|se kam|tak|ke andar|ke ander)"
 )
 
-_NON_VEG = re.compile(r"\bnon[- ]?veg(?:etarian)?\b")
-_VEGETARIAN = re.compile(r"\b(?:vegetarian|veggie|veg)\b")
+_NON_VEG = re.compile(r"\b(?:non[- ]?veg(?:etarian)?|maansahari|mansahari)\b")
+_VEGETARIAN = re.compile(r"\b(?:vegetarian|veggie|veg|shakahari)\b")
 _VEGAN = re.compile(r"\bvegan\b")
 
-_MILD = re.compile(r"\b(?:not spicy|non[- ]spicy|not too spicy|mild|no spice)\b")
-_SPICY = re.compile(r"\b(?:spicy|spice|hot|fiery|chili|chilli)\b")
+_MILD = re.compile(
+    r"\b(?:not spicy|non[- ]spicy|not too spicy|less spicy|mild|no spice|"
+    r"kam teekha|kam tikha|na teekha)\b"
+)
+_SPICY = re.compile(
+    r"\b(?:spicy|spice|hot|fiery|chili|chilli|teekha|tikha|masaledar|chatpata)\b"
+)
 
 _GLUTEN = re.compile(r"\bgluten\b")
+_JAIN = re.compile(r"\bjain\b|no onion|without onion|no garlic|without garlic")
 
 # Phrases that mean "I want a dish recommendation" even with no filter
 _RECOMMEND = re.compile(
-    r"\b(?:recommend|recommendation|suggest|suggestion|something|show me|"
+    r"\b(?:recommend|recommendation|suggest|suggestion|something|kuch|show me|"
     r"in the mood|craving|what should i (?:eat|order|get|have))\b"
 )
 
@@ -105,14 +123,14 @@ def parse_filters(query):
     Extract hard constraints from a free-text query.
 
     Returns a dict. Missing constraints are None / False, e.g.
-    {'max_price': 15.0, 'diet': 'vegan', 'spice': None,
-     'gluten_free': False, 'category': None}
+    {'max_price': 300.0, 'diet': 'vegan', 'spice': None,
+     'gluten_free': False, 'jain': False, 'category': None}
     """
     q = query.lower()
 
     # --- price ---
     max_price = None
-    for pattern in (_PRICE_STRONG, _PRICE_WEAK, _PRICE_OR_LESS):
+    for pattern in (_PRICE_STRONG, _PRICE_WEAK, _PRICE_WEAK_SUFFIX, _PRICE_OR_LESS):
         match = pattern.search(q)
         if match:
             max_price = float(match.group(1))
@@ -136,6 +154,7 @@ def parse_filters(query):
 
     # --- gluten-free ---
     gluten_free = bool(_GLUTEN.search(q))
+    jain = bool(_JAIN.search(q))
 
     # --- category ---
     category = None
@@ -149,6 +168,7 @@ def parse_filters(query):
         "diet": diet,
         "spice": spice,
         "gluten_free": gluten_free,
+        "jain": jain,
         "category": category,
     }
 
@@ -160,6 +180,7 @@ def has_filters(filters):
             filters["diet"],
             filters["spice"],
             filters["gluten_free"],
+            filters["jain"],
             filters["category"],
         ]
     )
@@ -210,6 +231,9 @@ def filter_menu(df, filters):
     if filters["gluten_free"]:
         mask &= df["gluten_free"]
 
+    if filters["jain"]:
+        mask &= df["jain"]
+
     if filters["category"]:
         mask &= df["category"] == filters["category"]
 
@@ -250,7 +274,7 @@ def search_menu(model, df, embeddings, query, filters, top_k=3):
 # ------------------------------------------------------------
 
 def describe_filters(filters):
-    """Human-readable list, e.g. ['vegan', 'under $15']."""
+    """Human-readable list, e.g. ['vegan', 'under ₹300']."""
     parts = []
     if filters["diet"]:
         parts.append(filters["diet"])
@@ -258,24 +282,32 @@ def describe_filters(filters):
         parts.append(filters["spice"] if filters["spice"] == "mild" else "spicy")
     if filters["gluten_free"]:
         parts.append("gluten-free")
+    if filters["jain"]:
+        parts.append("Jain")
     if filters["category"]:
         parts.append(filters["category"].lower())
     if filters["max_price"] is not None:
-        parts.append(f"under ${filters['max_price']:g}")
+        parts.append(f"under ₹{filters['max_price']:g}")
     return parts
+
+
+# Indian menus say Veg / Non-veg
+DIET_LABELS = {"vegetarian": "Veg", "non-vegetarian": "Non-veg", "vegan": "Vegan"}
 
 
 def format_results(results):
     """Markdown list of dishes."""
     lines = []
     for item in results:
-        tags = [item["diet"]]
+        tags = [DIET_LABELS.get(item["diet"], item["diet"])]
         if item["spice"] != "mild":
             tags.append(f"{item['spice']} spice")
         if item["gluten_free"]:
             tags.append("gluten-free")
+        if item["jain"]:
+            tags.append("Jain")
         lines.append(
-            f"- **{item['name']}** — ${item['price']:.2f}  \n"
+            f"- **{item['name']}** — ₹{item['price']:,.0f}  \n"
             f"  _{', '.join(tags)}_ · {item['description']}"
         )
     return "\n".join(lines)

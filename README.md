@@ -80,6 +80,16 @@ Final Response
 
 ---
 
+## 🍽️ Menu & FAQ content (Indian restaurant)
+
+* `menu.csv`: 48 dishes with ₹ prices, Veg / Non-veg / Vegan labels, spice level, gluten-free and **Jain** flags
+* Menu search understands `veg starters under ₹250`, `kuch teekha 400 se kam`, `jain options`, `biryani`, `naan`
+* `The-Daily-Dish-FAQ.pdf` is generated from `scripts/build_faq_pdf.py`. Edit the FAQ text there, then run `pip install reportlab && python scripts/build_faq_pdf.py`
+* The address, phone number and policies (alcohol, GST, cake fee) are **sample data**: replace them with the real restaurant's details
+* `tests/test_faq_pdf.py` fails if the FAQ opening hours stop matching the booking rules in `reservation.py`
+
+---
+
 ## 🍛 Table Reservations (Indian restaurant style)
 
 Type *"Book a table for 4 kal raat 8 baje"* and the bot fills the booking details from your message, asks only for what is missing, validates, and confirms.
@@ -118,6 +128,11 @@ Run the tests with `python -m pytest -q`.
 Daily-Dish-Chatbot/
 │
 ├── app.py
+├── menu_search.py / menu.csv
+├── reservation.py
+├── faq_loader.py
+├── scripts/build_faq_pdf.py
+├── tests/
 ├── requirements.txt
 ├── README.md
 ├── .gitignore

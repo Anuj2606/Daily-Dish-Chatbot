@@ -22,15 +22,14 @@ LEVEL 1 UPGRADES (this version)
 
 import csv
 import os
-import re
 from datetime import datetime
 
 import faiss
 import numpy as np
 import streamlit as st
-from PyPDF2 import PdfReader
 from sentence_transformers import SentenceTransformer
 
+from faq_loader import clean_text, load_faq_pairs, split_question_answer
 from menu_search import (
     build_menu_embeddings,
     describe_filters,
@@ -59,10 +58,10 @@ MENU_TOP_K_FILTERED = 5   # dishes shown when the user gave hard filters
 SUGGESTED_QUESTIONS = [
     "What are your opening hours?",
     "Do you offer home delivery?",
-    "Book a table for 4 tomorrow at 8 pm",
-    "Show me vegan dishes under $15",
+    "Book a table for 4 kal raat 8 baje",
+    "Show me veg starters under ₹250",
     "Recommend something spicy",
-    "Any gluten-free desserts?",
+    "Any Jain options?",
 ]
 
 st.set_page_config(
@@ -70,27 +69,6 @@ st.set_page_config(
     page_icon="🍽️",
     layout="centered",
 )
-
-
-# ============================================================
-# TEXT HELPERS
-# ============================================================
-
-def clean_text(text):
-    text = text.lower()
-    text = re.sub(r"\s+", " ", text)
-    return text
-
-
-def split_question_answer(faq_text):
-    """Split one FAQ chunk like '3. q ... a: ...' into (question, answer)."""
-    match = re.search(r"\d+\.\s*(q.*?)\s*a:\s*(.*)", faq_text, re.DOTALL)
-    if match:
-        question = re.sub(r"\s+", " ", match.group(1)).strip()
-        question = re.sub(r"^q[:.]?\s*", "", question).capitalize()
-        answer = re.sub(r"\s+", " ", match.group(2)).strip()
-        return question, answer
-    return "", re.sub(r"\s+", " ", faq_text).strip()
 
 
 # ============================================================
@@ -109,24 +87,13 @@ def load_model():
 @st.cache_resource
 def build_knowledge_base():
     """Read PDF -> split into FAQ pairs -> embed -> build FAISS index."""
-    reader = PdfReader(FAQ_PDF_PATH)
-
-    full_text = ""
-    for page in reader.pages:
-        text = page.extract_text()
-        if text:
-            full_text += text + "\n"
-
-    cleaned = clean_text(full_text)
-
-    pattern = r"(\d+\.\s*q.*?a:.*?)(?=\d+\.\s*q|$)"
-    faq_pairs = [m.strip() for m in re.findall(pattern, cleaned, re.DOTALL)]
+    faq_pairs = load_faq_pairs(FAQ_PDF_PATH)
 
     # Fail with a clear message instead of a confusing numpy error
     if not faq_pairs:
         raise ValueError(
             "No FAQ pairs found. Check the PDF format "
-            "(expected '1. Q ... A: ...')."
+            "(expected '1. Q: ... A: ...')."
         )
 
     model = load_model()
@@ -168,7 +135,7 @@ def _is_other_question(text):
 
 def query_understanding_agent(user_query):
     cleaned_query = clean_text(user_query)
-    filters = parse_filters(user_query)  # original text: keeps "$15"
+    filters = parse_filters(user_query)  # original text: keeps "₹250"
     fallback_intent = "menu" if is_menu_query(user_query, filters) else "faq"
 
     booking_active = (
@@ -263,7 +230,7 @@ def menu_response(retrieved_data):
     not_found = {
         "text": (
             "Sorry, I couldn't find a dish matching that. "
-            "Try different filters, e.g. *vegan dishes under $15*."
+            "Try different filters, e.g. *veg starters under ₹250*."
         ),
         "confidence": None,
         "source": None,
@@ -386,8 +353,8 @@ def save_feedback(msg_index):
 
 st.title("🍽️ The Daily Dish AI Chatbot")
 st.write(
-    "Welcome! Ask about reservations, delivery, menu, timings, "
-    "events and restaurant information."
+    "Namaste! 🙏 Ask about our menu, book a table, or ask about timings, "
+    "delivery, Jain / vegan options and more."
 )
 
 # ============================================================

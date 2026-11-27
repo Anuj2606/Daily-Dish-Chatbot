@@ -51,7 +51,7 @@ def test_booking_intent(text):
         "What are your opening hours?",
         "Do you have parking available?",
         "What is the largest party size?",
-        "Show me vegan dishes under $15",
+        "Show me veg starters under ₹250",
     ],
 )
 def test_not_booking_intent(text):
