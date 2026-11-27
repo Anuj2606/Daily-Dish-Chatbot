@@ -796,7 +796,7 @@ def handle_message(state, text, now=None, path=RESERVATIONS_FILE,
     if state.asked == "notes":
         if _SKIP.fullmatch(low):
             found = {}
-        elif other_question(text):
+        elif "?" in text:  # a statement like "jain food please" IS the note
             return None
         else:
             found = extract_extras(text.lower())

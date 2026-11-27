@@ -29,10 +29,13 @@ import numpy as np
 import streamlit as st
 from sentence_transformers import SentenceTransformer
 
+from canned_replies import canned_reply
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
+from intent_classifier import IntentClassifier
 from menu_search import (
     build_menu_embeddings,
     describe_filters,
+    find_named_dishes,
     format_results,
     has_filters,
     is_menu_query,
@@ -49,6 +52,7 @@ from reservation import (
 
 FAQ_PDF_PATH = "The-Daily-Dish-FAQ.pdf"
 MENU_FILE = "menu.csv"
+INTENT_MODEL_FILE = "models/intent_clf.joblib"
 FEEDBACK_FILE = "feedback_log.csv"
 DISTANCE_THRESHOLD = 0.9  # L2 distance above this = "I don't know"
 MENU_MIN_SCORE = 0.25     # cosine below this (no filters) = "no good match"
@@ -106,6 +110,17 @@ def build_knowledge_base():
 
 
 @st.cache_resource
+def load_intent_model():
+    """Trained intent classifier. None if the file is missing/incompatible
+    (the app then falls back to the old keyword rules)."""
+    try:
+        return IntentClassifier.load(INTENT_MODEL_FILE)
+    except Exception as error:
+        print(f"[intent model unavailable, using keyword rules] {error}")
+        return None
+
+
+@st.cache_resource
 def build_menu():
     """Load menu.csv and embed every dish (cached like the FAQ index)."""
     menu_df = load_menu(MENU_FILE)
@@ -115,12 +130,13 @@ def build_menu():
 model = load_model()
 faq_pairs, faq_embeddings, index = build_knowledge_base()
 menu_df, menu_embeddings = build_menu()
+intent_model = load_intent_model()
 
 
 # ============================================================
 # AGENT 1 — QUERY UNDERSTANDING (now also an intent router)
 # ============================================================
-# Decides what the message is about: a TABLE BOOKING, the MENU or the FAQ.
+# Decides what the message is about (booking, menu, FAQ, complaint, small talk...)
 # A booking is a multi-turn conversation, so while one is in progress
 # every message goes to the reservation assistant first.
 
@@ -129,24 +145,71 @@ if "reservation" not in st.session_state:
 
 
 def _is_other_question(text):
-    """Used mid-booking: is the user asking something unrelated?"""
+    """Used mid-booking: is this message about something other than the booking?"""
+    if intent_model:
+        prediction = intent_model.predict(text)
+        return prediction.accepted and prediction.label != "booking"
     return "?" in text or is_menu_query(text)
 
 
+INTENT_TO_ROUTE = {
+    "booking": "reservation",
+    "menu": "menu",
+    "faq": "faq",
+    "complaint": "complaint",
+    "smalltalk": "smalltalk",
+    "out_of_scope": "out_of_scope",
+}
+
+
+def rule_based_route(user_query, filters):
+    """Old keyword router: only used if the trained model is unavailable."""
+    if is_reservation_query(user_query):
+        return "reservation"
+    return "menu" if is_menu_query(user_query, filters) else "faq"
+
+
 def query_understanding_agent(user_query):
+    """
+    Decides what the message is about.
+
+    1. A booking in progress always wins (it is a multi-turn conversation).
+    2. Otherwise the TRAINED CLASSIFIER predicts the intent. If it is not
+       confident enough (below its threshold) we ask the user to clarify.
+    3. No model file -> the old keyword rules (degraded mode).
+    """
     cleaned_query = clean_text(user_query)
     filters = parse_filters(user_query)  # original text: keeps "₹250"
-    fallback_intent = "menu" if is_menu_query(user_query, filters) else "faq"
+    booking_active = st.session_state.reservation.stage != "idle"
 
-    booking_active = (
-        st.session_state.reservation.stage != "idle"
-        or is_reservation_query(user_query)
-    )
+    prediction = intent_model.predict(user_query) if intent_model else None
+
+    # where to go if a message in the middle of a booking is a side question:
+    # the most likely intent that is NOT "booking"
+    if prediction:
+        others = {k: v for k, v in prediction.probabilities.items() if k != "booking"}
+        fallback_intent = INTENT_TO_ROUTE[max(others, key=others.get)]
+    else:
+        fallback_intent = "menu" if is_menu_query(user_query, filters) else "faq"
+
+    if booking_active:
+        intent, intent_label = "reservation", "booking in progress"
+    elif prediction is None:
+        intent = rule_based_route(user_query, filters)
+        intent_label = f"{intent} (keyword rules)"
+    elif not prediction.accepted:
+        intent = "clarify"
+        intent_label = f"unsure ({prediction.label} {prediction.confidence:.0%})"
+    else:
+        intent = INTENT_TO_ROUTE[prediction.label]
+        intent_label = f"{prediction.label} ({prediction.confidence:.0%})"
+
     return {
         "original_query": user_query,
         "cleaned_query": cleaned_query,
         "keywords": cleaned_query.split(),
-        "intent": "reservation" if booking_active else fallback_intent,
+        "intent": intent,
+        "intent_label": intent_label,
         "fallback_intent": fallback_intent,
         "filters": filters,
     }
@@ -160,6 +223,13 @@ def menu_retrieval(processed_query):
     filters = processed_query["filters"]
     top_k = MENU_TOP_K_FILTERED if has_filters(filters) else MENU_TOP_K
 
+    named = find_named_dishes(menu_df, processed_query["original_query"])
+
+    if named and not has_filters(filters):
+        # "price of butter chicken": show exactly that dish
+        return {"type": "menu", "results": named, "n_matching": len(named),
+                "filters": filters, "named": True}
+
     results, n_matching = search_menu(
         model,
         menu_df,
@@ -168,11 +238,15 @@ def menu_retrieval(processed_query):
         filters,
         top_k=top_k,
     )
+    if named:  # named dish(es) first, then whatever the filters found
+        names = {d["name"] for d in named}
+        results = (named + [r for r in results if r["name"] not in names])[:MENU_TOP_K_FILTERED]
     return {
         "type": "menu",
         "results": results,
         "n_matching": n_matching,
         "filters": filters,
+        "named": bool(named),
     }
 
 
@@ -189,6 +263,12 @@ def retrieval_agent(processed_query):
         # normally, then remind the user their booking is still open.
         processed_query["intent"] = processed_query["fallback_intent"]
         processed_query["resume"] = True
+
+    if processed_query["intent"] in ("complaint", "smalltalk", "out_of_scope", "clarify"):
+        return {
+            "type": "canned",
+            "text": canned_reply(processed_query["intent"], processed_query["original_query"]),
+        }
 
     if processed_query["intent"] == "menu":
         return menu_retrieval(processed_query)
@@ -242,10 +322,14 @@ def menu_response(retrieved_data):
     top_score = results[0]["score"]
 
     # With no hard filters we only have the semantic score to trust.
-    if not filtered and top_score < MENU_MIN_SCORE:
+    if not filtered and not retrieved_data.get("named") and top_score < MENU_MIN_SCORE:
         return not_found
 
-    if filtered:
+    if retrieved_data.get("named"):
+        header = "Here's what I found:"
+        confidence = None
+        source = "Menu — matched by dish name"
+    elif filtered:
         header = f"Here's what I found ({', '.join(describe_filters(filters))}):"
         # Match % is meaningless when filters did the work, so hide it.
         confidence = None
@@ -274,6 +358,9 @@ def response_generation_agent(retrieved_data):
             "source": "Booking assistant",
         }
 
+    if retrieved_data["type"] == "canned":
+        return {"text": retrieved_data["text"], "confidence": None, "source": None}
+
     if retrieved_data["type"] == "menu":
         return menu_response(retrieved_data)
 
@@ -290,7 +377,7 @@ def response_generation_agent(retrieved_data):
     question, answer = split_question_answer(retrieved_data["answer"])
 
     return {
-        "text": answer.capitalize(),
+        "text": answer,
         "confidence": retrieved_data["confidence"],
         "source": f"FAQ #{retrieved_data['faq_number']}: {question}".strip(": "),
     }
@@ -313,6 +400,7 @@ def memory_agent(user_query, response):
         "content": response["text"],
         "confidence": response["confidence"],
         "source": response["source"],
+        "intent": response.get("intent"),
         "question": user_query,
     })
 
@@ -391,6 +479,7 @@ if user_query:
             "\n\n---\n📌 *Your table booking is still in progress.* "
             + current_prompt(st.session_state.reservation)
         )
+    response["intent"] = processed["intent_label"]
     memory_agent(user_query, response)
 
 # ============================================================
@@ -402,11 +491,14 @@ for i, message in enumerate(st.session_state.messages):
         st.markdown(message["content"])
 
         if message["role"] == "assistant":
-            if message.get("source"):
+            if message.get("source") or message.get("intent"):
                 lines = []
+                if message.get("intent"):
+                    lines.append(f"🧭 Intent: {message['intent']}")
                 if message.get("confidence") is not None:
                     lines.append(f"🎯 Match confidence: {message['confidence']:.0%}")
-                lines.append(f"📄 Source — {message['source']}")
+                if message.get("source"):
+                    lines.append(f"📄 Source — {message['source']}")
                 st.caption("  \n".join(lines))
             st.feedback(
                 "thumbs",

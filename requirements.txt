@@ -5,3 +5,5 @@ faiss-cpu
 numpy
 pandas
 tzdata
+scikit-learn
+joblib

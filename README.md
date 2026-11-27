@@ -80,6 +80,19 @@ Final Response
 
 ---
 
+## 🧠 Intent classifier (trained model)
+
+Every message is first classified into one of six intents: `faq`, `menu`, `booking`, `complaint`, `smalltalk`, `out_of_scope`.
+
+* Model: TF-IDF (word + character n-grams, so Hinglish and typos work) + logistic regression
+* Data: `data/intents_train.csv` (355 messages) and a separate `data/intents_test.csv` (150, used once, never for tuning)
+* On the held-out test set: **macro-F1 0.88** vs **0.33** for the old regex router (see `reports/intent_report.md` for the confusion matrix and every mistake)
+* If the model is unsure (confidence below a threshold chosen with a cost model) the bot asks the user to clarify instead of guessing
+* Retrain: `python scripts/train_intent.py` (add `--embeddings` to also compare sentence embeddings)
+* If `models/intent_clf.joblib` is missing or incompatible, the app falls back to the old keyword rules
+
+---
+
 ## 🍽️ Menu & FAQ content (Indian restaurant)
 
 * `menu.csv`: 48 dishes with ₹ prices, Veg / Non-veg / Vegan labels, spice level, gluten-free and **Jain** flags
@@ -130,6 +143,8 @@ Daily-Dish-Chatbot/
 ├── app.py
 ├── menu_search.py / menu.csv
 ├── reservation.py
+├── intent_classifier.py / canned_replies.py
+├── data/ models/ reports/
 ├── faq_loader.py
 ├── scripts/build_faq_pdf.py
 ├── tests/

@@ -269,6 +269,22 @@ def search_menu(model, df, embeddings, query, filters, top_k=3):
     return results, len(candidates)
 
 
+def find_named_dishes(df, query):
+    """
+    Dishes whose full name appears in the message ("price of butter chicken").
+    Lets a specific dish win over the broad category words in the same
+    sentence ("butter chicken with naan" is not a request for breads only).
+    """
+    q = query.lower()
+    hits = []
+    for _, row in df.iterrows():
+        if re.search(rf"\b{re.escape(row['name'].lower())}\b", q):
+            item = row.to_dict()
+            item["score"] = 1.0
+            hits.append(item)
+    return hits
+
+
 # ------------------------------------------------------------
 # DISPLAY HELPERS
 # ------------------------------------------------------------

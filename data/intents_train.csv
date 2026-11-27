@@ -1,0 +1,356 @@
+text,label
+what are your opening hours,faq
+when do you open,faq
+what time do you close,faq
+are you open on sunday,faq
+are you open today,faq
+restaurant timings please,faq
+kitne baje khulta hai restaurant,faq
+what time is lunch served,faq
+is dinner served till 11,faq
+where are you located,faq
+address please,faq
+how do i reach your restaurant,faq
+location kya hai,faq
+is there parking available,faq
+do you have valet parking,faq
+is the parking free,faq
+what is your contact number,faq
+phone number please,faq
+can i call you,faq
+do you have wifi,faq
+what is the wifi password,faq
+is the restaurant wheelchair accessible,faq
+do you accept upi,faq
+can i pay by card,faq
+do you take credit cards,faq
+what payment options do you have,faq
+is gst included in the price,faq
+do you charge service charge,faq
+do you deliver,faq
+do you deliver through swiggy,faq
+is zomato delivery available,faq
+do you have takeaway,faq
+can i place an order by phone,faq
+do you serve alcohol,faq
+is liquor available,faq
+do you have a bar,faq
+what is the dress code,faq
+do you sell gift vouchers,faq
+do you host birthday parties,faq
+can you arrange a kitty party,faq
+do you do corporate lunches,faq
+do you take bulk orders,faq
+do you do catering,faq
+how many people can you seat,faq
+what is the largest group you can accommodate,faq
+do i need a reservation,faq
+are reservations required on weekends,faq
+how far in advance can i book,faq
+how long do you hold the table,faq
+is there outdoor seating,faq
+do you have a garden area,faq
+is the restaurant air conditioned,faq
+can i bring my own cake,faq
+is there a cake cutting fee,faq
+do you have a lunch offer,faq
+are there any daily specials,faq
+is your kitchen pure veg,faq
+are veg and non veg cooked separately,faq
+can i choose the spice level,faq
+is the menu available online,faq
+what kind of cuisine do you serve,faq
+do you have high chairs for babies,faq
+are pets allowed,faq
+parking ki suvidha hai kya,faq
+delivery hoti hai kya,faq
+card se payment kar sakte hai,faq
+kya aap sunday ko open hote ho,faq
+show me vegan dishes under 300,menu
+recommend something spicy,menu
+what are your vegetarian starters,menu
+any jain options,menu
+do you have gluten free desserts,menu
+what is the price of butter chicken,menu
+how much is the veg biryani,menu
+is the dal makhani spicy,menu
+what goes well with paneer tikka,menu
+suggest a dessert,menu
+what is good for kids,menu
+do you have a kids menu,menu
+kuch teekha batao,menu
+koi veg starter batao,menu
+300 se kam mein kya milega,menu
+what is in the jain thali,menu
+what non veg dishes do you have,menu
+show me the menu,menu
+can i see the menu,menu
+what breads do you have,menu
+do you have garlic naan,menu
+which biryani is the best,menu
+what is your most popular dish,menu
+which dishes are under 200 rupees,menu
+any sweet dishes,menu
+any mild curries,menu
+do you have vegan options,menu
+is there anything without onion and garlic,menu
+what is the spiciest dish,menu
+what drinks do you have,menu
+do you have lassi,menu
+what is the chef's special dish,menu
+what should i order,menu
+best starter for vegetarians,menu
+is the paneer butter masala gluten free,menu
+what mutton dishes do you have,menu
+any seafood dishes,menu
+what thali options do you have,menu
+any healthy options,menu
+suggest something light to eat,menu
+what desserts are there,menu
+is there any dish with coconut,menu
+which curry is the least spicy,menu
+what is the cheapest dish,menu
+budget meal under 500 for two,menu
+chicken tikka kitne ka hai,menu
+veg thali mein kya kya milta hai,menu
+biryani mein kya options hai,menu
+tell me about the rogan josh,menu
+what is chettinad,menu
+veg dishes batao,menu
+kuch meetha chahiye,menu
+non veg mein kya hai,menu
+paneer ki koi dish,menu
+what vegetarian mains do you have,menu
+dishes under 250,menu
+something creamy and mild,menu
+do you have sugar free sweets,menu
+what is the price of the veg thali,menu
+list your tandoori items,menu
+book a table for 4,booking
+i want to reserve a table,booking
+can i reserve a table for tomorrow,booking
+table for 2 at 8 pm,booking
+reserve a table for dinner tonight,booking
+book table for 6 on saturday,booking
+kal raat ke liye table book karna hai,booking
+4 logon ke liye table chahiye,booking
+need a table for 5 people,booking
+i would like to make a reservation,booking
+can you book a table for me,booking
+table for two please,booking
+reserve for 8 baje,booking
+book for friday 9 pm,booking
+i want a table for 10 on 25 dec,booking
+book a table for my anniversary,booking
+reserve a table for lunch tomorrow,booking
+table book karo,booking
+3 log aa rahe hai kal table chahiye,booking
+book me a table at 7:30,booking
+can i get a table for 3 tonight,booking
+make a booking for parso,booking
+i need to book a table for a birthday party of 8,booking
+reservation for 2 on sunday,booking
+hey i want to reserve a table,booking
+can we get a table for 6 at 8:30 pm tomorrow,booking
+book a table under the name rahul,booking
+saturday ke liye 4 seats book kar do,booking
+table for 12 next friday,booking
+i would like to book dinner for 5,booking
+reserve a table for 4 this evening,booking
+aaj raat 9 baje table milega 2 logo ke liye,booking
+do you have a table for 4 tonight,booking
+is a table available tomorrow at 8 for 3,booking
+reserve a corner table for two,booking
+book an outdoor table for 4,booking
+reserve a table for a family dinner,booking
+book a table for lunch on sunday,booking
+i want to book a table for 7 people,booking
+table for 3 at 1 pm tomorrow,booking
+please reserve a table at 8 for 2,booking
+need to reserve for tonight,booking
+can i book for 15th december,booking
+booking for 6 people on friday night,booking
+reserve a table for kitty party of 10,booking
+i want a table tomorrow evening,booking
+hume kal ke liye table chahiye,booking
+shaam ko 7 baje table book karna hai,booking
+table reservation chahiye 5 logo ke liye,booking
+mujhe parso ke liye table book karwana hai,booking
+book a table for 2 on 5 dec at 8 pm,booking
+reserve me a table for 3 today,booking
+can i make a reservation for tonight,booking
+we need a table for 4 at 9,booking
+set up a reservation for tomorrow lunch,booking
+table for 8 on saturday night please,booking
+book a table,booking
+reserve a table,booking
+i want to book,booking
+can i book a table,booking
+the food was cold,complaint
+my order was late,complaint
+delivery took two hours,complaint
+the waiter was rude,complaint
+staff behaviour was very bad,complaint
+i found a hair in my food,complaint
+the biryani was stale,complaint
+wrong order was delivered,complaint
+you charged me extra,complaint
+the bill is wrong,complaint
+i was overcharged,complaint
+the food was too salty,complaint
+very disappointed with the service,complaint
+worst experience ever,complaint
+the table was dirty,complaint
+the washroom was not clean,complaint
+the paneer was raw,complaint
+i got sick after eating here,complaint
+i want a refund,complaint
+this is unacceptable,complaint
+i waited 45 minutes for my food,complaint
+khana thanda tha,complaint
+delivery late aayi,complaint
+service bahut kharab thi,complaint
+waiter ne bad tameez se baat ki,complaint
+mera order galat aaya,complaint
+paisa waste ho gaya,complaint
+food quality has gone down,complaint
+the staff ignored us,complaint
+i want to speak to the manager,complaint
+i want to complain,complaint
+i would like to file a complaint,complaint
+my dal was undercooked,complaint
+the naan was burnt,complaint
+they forgot my order,complaint
+not happy with the food,complaint
+the portion was tiny for the price,complaint
+swiggy order had missing items,complaint
+the chicken was not cooked properly,complaint
+the food was too oily,complaint
+the service was extremely slow,complaint
+there was a fly in my soup,complaint
+i am very unhappy with my meal,complaint
+the packaging was leaking,complaint
+they gave me the wrong bill,complaint
+the food tasted stale,complaint
+terrible service today,complaint
+khana bilkul bekar tha,complaint
+manager se baat karni hai,complaint
+meri complaint hai,complaint
+order mein cheezein missing thi,complaint
+the restaurant was very dirty,complaint
+you overcharged us for the drinks,complaint
+the biryani had no chicken pieces,complaint
+our table was not ready even after reservation,complaint
+the waiter was very impolite to us,complaint
+the curry was too spicy and nobody listened,complaint
+i am not satisfied with the quality,complaint
+this was a bad experience,complaint
+hi,smalltalk
+hello,smalltalk
+hey,smalltalk
+hii,smalltalk
+namaste,smalltalk
+good morning,smalltalk
+good evening,smalltalk
+good afternoon,smalltalk
+hello there,smalltalk
+hey bot,smalltalk
+thanks,smalltalk
+thank you,smalltalk
+thanks a lot,smalltalk
+dhanyavaad,smalltalk
+shukriya,smalltalk
+ok thanks,smalltalk
+great thanks,smalltalk
+bye,smalltalk
+goodbye,smalltalk
+see you,smalltalk
+good night,smalltalk
+who are you,smalltalk
+what can you do,smalltalk
+help,smalltalk
+how can you help me,smalltalk
+are you a bot,smalltalk
+what is your name,smalltalk
+how are you,smalltalk
+kaise ho,smalltalk
+kya haal hai,smalltalk
+nice,smalltalk
+awesome,smalltalk
+cool,smalltalk
+okay,smalltalk
+ok,smalltalk
+got it,smalltalk
+thank you so much,smalltalk
+you are helpful,smalltalk
+have a nice day,smalltalk
+hello i need some help,smalltalk
+hi there,smalltalk
+heyy,smalltalk
+hola,smalltalk
+good job,smalltalk
+thats great,smalltalk
+perfect thanks,smalltalk
+alright,smalltalk
+can you help me,smalltalk
+what do you do,smalltalk
+tell me about yourself,smalltalk
+are you a real person,smalltalk
+thank you for your help,smalltalk
+ok bye,smalltalk
+see you later,smalltalk
+take care,smalltalk
+what is the weather today,out_of_scope
+who won the cricket match,out_of_scope
+tell me a joke,out_of_scope
+what is the capital of france,out_of_scope
+what is 25 times 4,out_of_scope
+write python code to sort a list,out_of_scope
+who is the prime minister of india,out_of_scope
+what is the best movie to watch,out_of_scope
+suggest a good hotel nearby,out_of_scope
+where can i buy a phone,out_of_scope
+how do i lose weight,out_of_scope
+i have a headache what medicine should i take,out_of_scope
+tell me a story,out_of_scope
+what is the stock price of tcs,out_of_scope
+translate hello to french,out_of_scope
+what is the meaning of life,out_of_scope
+book a flight to delhi,out_of_scope
+book a cab to the airport,out_of_scope
+order a pizza from dominos,out_of_scope
+give me a swiggy promo code,out_of_scope
+do you know any good doctors,out_of_scope
+recommend a movie,out_of_scope
+what is the time in london,out_of_scope
+sing a song,out_of_scope
+latest news today,out_of_scope
+who is virat kohli,out_of_scope
+how to make butter chicken at home,out_of_scope
+give me a biryani recipe,out_of_scope
+where is the nearest petrol pump,out_of_scope
+hotel room booking in goa,out_of_scope
+book a train ticket,out_of_scope
+reserve a seat in the bus,out_of_scope
+how do i fix my laptop,out_of_scope
+what is machine learning,out_of_scope
+who is the president of america,out_of_scope
+how far is the moon,out_of_scope
+what is the price of gold today,out_of_scope
+open google,out_of_scope
+i want to learn guitar,out_of_scope
+tell me about the history of india,out_of_scope
+what is the exchange rate of dollar,out_of_scope
+can you do my homework,out_of_scope
+book a movie ticket,out_of_scope
+reserve a hotel room for me,out_of_scope
+how do i get a passport,out_of_scope
+best places to visit in jaipur,out_of_scope
+how to cook rice in a cooker,out_of_scope
+will it rain tomorrow,out_of_scope
+who is the best cricketer,out_of_scope
+how to start a business,out_of_scope
+what is the score of the match,out_of_scope
+recommend a good book to read,out_of_scope
+book an appointment with the dentist,out_of_scope
+how do i apply for a job,out_of_scope

@@ -1,0 +1,151 @@
+text,label
+till what time are you open on weekends,faq
+how can i get to your place,faq
+can i park my car there,faq
+what is the restaurant's landline number,faq
+do you accept paytm or google pay,faq
+is there a charge for service,faq
+can you deliver to my home,faq
+which delivery apps do you use,faq
+is takeout possible,faq
+do you allow outside cake for celebrations,faq
+what is the maximum party size for a table,faq
+do i have to book in advance,faq
+for how long will my reservation be held,faq
+do you have an open air seating area,faq
+is it a family restaurant,faq
+is your kitchen separate for veg food,faq
+can spice be adjusted,faq
+is your menu on the website,faq
+do you provide free wifi,faq
+timings kya hai,faq
+restaurant ka address batao,faq
+kya outside cake la sakte hai,faq
+payment upi se ho jayega kya,faq
+delivery kitne km tak hoti hai,faq
+what days are you closed,faq
+can you suggest a vegetarian dish for dinner,menu
+what is the price of mutton biryani,menu
+i want something sweet,menu
+which dishes are good for jain people,menu
+show me spicy non veg dishes,menu
+what would you recommend for a group of four,menu
+any gluten free options,menu
+what is the difference between naan and roti,menu
+is the butter chicken creamy,menu
+what desserts do you have under 150,menu
+which starters are vegan,menu
+tell me about the veg thali,menu
+do you have paneer dishes,menu
+what is the best dish for someone who doesnt like spice,menu
+how much does the jain thali cost,menu
+suggest a drink to go with biryani,menu
+which curries are non vegetarian,menu
+what can i eat for under 300,menu
+do you have chicken starters,menu
+koi teekha non veg dish batao,menu
+sabse sasta kya hai,menu
+veg biryani ka rate kya hai,menu
+what is kerala prawn curry,menu
+i want a light meal,menu
+what pairs well with dal tadka,menu
+could you please reserve a table for me tomorrow night,booking
+i am looking to book a table for six people,booking
+we want to have dinner at your place on saturday can you reserve,booking
+need a table by the window for two tonight at 8,booking
+please book a table for my parents anniversary on sunday,booking
+want to reserve seats for 4 at 1 pm,booking
+my friends and i want a table next friday at 9,booking
+can you hold a table for 5 at half past 7 tonight,booking
+reserve us a table for lunch tomorrow,booking
+a table for 3 on the 20th please,booking
+dinner reservation for tonight,booking
+i want to book a table for diwali dinner,booking
+kal ke dinner ke liye table reserve kar do,booking
+do chahiye table for 2 aaj raat,booking
+table for 6 tomorrow 8 baje,booking
+please arrange a table for 9 people on sunday,booking
+i need seating for a group of 8 this saturday,booking
+book a table for father's day lunch,booking
+make me a reservation at 8 pm,booking
+can i get a booking for tomorrow,booking
+5 logo ka table kal book karna hai,booking
+need a table urgently for tonight,booking
+looking to reserve a table for two on valentine's day,booking
+please put me down for a table of 4 on friday,booking
+i want to book a table,booking
+my food arrived freezing cold,complaint
+why was the order so delayed,complaint
+the delivery guy was very rude,complaint
+there was a cockroach in the restaurant,complaint
+i was served the wrong dish,complaint
+you people overcharged me again,complaint
+the service here has become awful,complaint
+i want my money back,complaint
+the curry tasted burnt and bitter,complaint
+i have a problem with my order,complaint
+waited more than an hour for a table i had reserved,complaint
+the staff didnt listen to us,complaint
+very bad experience at your restaurant,complaint
+the food was not fresh,complaint
+the soup was lukewarm,complaint
+the food made my family sick,complaint
+i am extremely dissatisfied,complaint
+you messed up my order,complaint
+khana kharab tha,complaint
+staff bahut rude tha,complaint
+mera refund do,complaint
+bill mein galat charge lagaya,complaint
+dirty plates were given to us,complaint
+very poor quality of food today,complaint
+delivery boy ne order kharab kar diya,complaint
+hello there bot,smalltalk
+hey whats up,smalltalk
+good morning to you,smalltalk
+thanks for the help,smalltalk
+many thanks,smalltalk
+thank u,smalltalk
+bye bye,smalltalk
+catch you later,smalltalk
+who made you,smalltalk
+what can i ask you,smalltalk
+are you human,smalltalk
+hi can you assist me,smalltalk
+namaskar,smalltalk
+pleasure talking to you,smalltalk
+thats all thanks,smalltalk
+nice to meet you,smalltalk
+you are awesome,smalltalk
+ok great,smalltalk
+cheers,smalltalk
+what should i call you,smalltalk
+howdy,smalltalk
+yo,smalltalk
+sup,smalltalk
+alright thanks a lot,smalltalk
+see ya,smalltalk
+what is the temperature outside,out_of_scope
+who will win the world cup,out_of_scope
+make me laugh with a joke,out_of_scope
+what is the population of india,out_of_scope
+solve this equation for me,out_of_scope
+write me a poem about love,out_of_scope
+how to bake a chocolate cake,out_of_scope
+book me a flight ticket to mumbai,out_of_scope
+reserve a cab for tomorrow morning,out_of_scope
+order groceries from bigbasket,out_of_scope
+recommend a good phone under 20000,out_of_scope
+which team won yesterday,out_of_scope
+what are the symptoms of fever,out_of_scope
+translate thank you into hindi,out_of_scope
+tell me the latest bollywood news,out_of_scope
+how do i reset my wifi router,out_of_scope
+what is the capital of australia,out_of_scope
+find me a plumber,out_of_scope
+hotel booking in manali,out_of_scope
+how to make paneer at home,out_of_scope
+call me a taxi,out_of_scope
+what is bitcoin,out_of_scope
+who wrote ramayana,out_of_scope
+suggest a good gym nearby,out_of_scope
+how tall is mount everest,out_of_scope

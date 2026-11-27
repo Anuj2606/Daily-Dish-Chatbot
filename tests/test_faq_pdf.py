@@ -34,8 +34,8 @@ def test_parser_handles_numbers_followed_by_q_words():
     )
     pairs = parse_faq_pairs(text)
     assert len(pairs) == 2
-    assert "quick payment is fine." in pairs[0]
-    assert "section:" not in pairs[0]  # the heading is not glued to the answer
+    assert "Quick payment is fine." in pairs[0]  # original case kept
+    assert "section:" not in pairs[0].lower()  # heading is not glued to the answer
 
 
 # ---------- the real PDF ----------
@@ -48,7 +48,7 @@ def test_all_faqs_found(faqs):
 
 
 def test_no_section_headings_inside_answers(faqs):
-    assert all("section:" not in a for _, a in faqs)
+    assert all("section:" not in a.lower() for _, a in faqs)
     assert all(a.rstrip().endswith((".", "!")) for _, a in faqs)
 
 
