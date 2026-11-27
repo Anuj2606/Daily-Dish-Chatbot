@@ -24,13 +24,13 @@ import csv
 import os
 from datetime import datetime
 
-import faiss
 import numpy as np
 import streamlit as st
 from sentence_transformers import SentenceTransformer
 
 from canned_replies import canned_reply
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
+from faq_retrieval import FAQ_MIN_COSINE, FaissRetriever, faq_documents
 from intent_classifier import IntentClassifier
 from menu_search import (
     build_menu_embeddings,
@@ -54,7 +54,8 @@ FAQ_PDF_PATH = "The-Daily-Dish-FAQ.pdf"
 MENU_FILE = "menu.csv"
 INTENT_MODEL_FILE = "models/intent_clf.joblib"
 FEEDBACK_FILE = "feedback_log.csv"
-DISTANCE_THRESHOLD = 0.9  # L2 distance above this = "I don't know"
+# FAQ answers need cosine similarity >= FAQ_MIN_COSINE (see faq_retrieval.py
+# for how it was chosen and measured); otherwise "I don't know".
 MENU_MIN_SCORE = 0.25     # cosine below this (no filters) = "no good match"
 MENU_TOP_K = 3            # dishes shown for open-ended requests
 MENU_TOP_K_FILTERED = 5   # dishes shown when the user gave hard filters
@@ -100,13 +101,10 @@ def build_knowledge_base():
             "(expected '1. Q: ... A: ...')."
         )
 
-    model = load_model()
-    embeddings = np.array(model.encode(faq_pairs)).astype("float32")
-
-    index = faiss.IndexFlatL2(embeddings.shape[1])
-    index.add(embeddings)
-
-    return faq_pairs, embeddings, index
+    # The SAME retriever class the evaluation harness measures
+    # (question + answer text, cosine similarity, FAISS inner-product index).
+    retriever = FaissRetriever(load_model(), faq_documents(faq_pairs, "qa"))
+    return faq_pairs, retriever
 
 
 @st.cache_resource
@@ -128,7 +126,7 @@ def build_menu():
 
 
 model = load_model()
-faq_pairs, faq_embeddings, index = build_knowledge_base()
+faq_pairs, faq_retriever = build_knowledge_base()
 menu_df, menu_embeddings = build_menu()
 intent_model = load_intent_model()
 
@@ -273,29 +271,14 @@ def retrieval_agent(processed_query):
     if processed_query["intent"] == "menu":
         return menu_retrieval(processed_query)
 
-    query_embedding = np.array(
-        model.encode([processed_query["cleaned_query"]])
-    ).astype("float32")
-
-    distances, indices = index.search(query_embedding, 1)
-    best_idx = int(indices[0][0])
-    best_distance = float(distances[0][0])
-
-    # UPGRADE 2 — CONFIDENCE
-    # WHY: L2 distance is hard for humans to read. Cosine similarity
-    # measures the ANGLE between two vectors (1.0 = same meaning,
-    # 0 = unrelated), so we turn it into a 0-100% "match score".
-    q = query_embedding[0]
-    d = faq_embeddings[best_idx]
-    cosine = float(np.dot(q, d) / (np.linalg.norm(q) * np.linalg.norm(d)))
-    confidence = max(0.0, min(1.0, cosine))
+    hit = faq_retriever.search(processed_query["cleaned_query"], 1)[0]
 
     return {
         "type": "faq",
-        "answer": faq_pairs[best_idx],
-        "distance": best_distance,
-        "confidence": confidence,
-        "faq_number": best_idx + 1,
+        "answer": faq_pairs[hit.index],
+        "score": hit.score,  # cosine similarity: 1.0 = same meaning
+        "confidence": max(0.0, min(1.0, hit.score)),
+        "faq_number": hit.index + 1,
     }
 
 
@@ -364,7 +347,7 @@ def response_generation_agent(retrieved_data):
     if retrieved_data["type"] == "menu":
         return menu_response(retrieved_data)
 
-    if retrieved_data["distance"] > DISTANCE_THRESHOLD:
+    if retrieved_data["score"] < FAQ_MIN_COSINE:
         return {
             "text": (
                 "Sorry, I couldn't find relevant information "

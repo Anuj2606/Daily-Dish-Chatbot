@@ -1,0 +1,355 @@
+"""
+Evaluation harness: measure retrieval quality instead of eyeballing it.
+
+Three questions it answers
+--------------------------
+  1. FAQ search: for a user question, is the right FAQ ranked first?
+     (Hit@1, Hit@3, MRR) and does the bot correctly stay silent when no FAQ
+     applies? (unanswerable queries + a confidence threshold)
+  2. Menu filter parsing: does "veg starters under ₹250" become the right
+     constraints?
+  3. Menu ranking: for "something creamy and mild", are the right dishes near
+     the top? (Recall@k, MRR, nDCG@k)
+
+Good evaluation habits built in
+-------------------------------
+  * dev / test split: settings (e.g. the abstain threshold) are chosen on
+    `dev` only; `test` is reported once.
+  * bootstrap confidence intervals: with ~40 queries a 3-point difference may
+    just be luck, so every metric comes with an uncertainty range.
+  * paired comparison: two systems are compared on the SAME queries.
+  * breakdown by query kind (exact / paraphrase / hinglish / typo).
+
+Metric intuition
+----------------
+  Hit@k : was a correct answer in the top k?           (1 or 0 per query)
+  MRR   : 1 / rank of the first correct answer          (1, 0.5, 0.33, ...)
+  nDCG@k: like Hit@k but rewards putting MANY relevant items EARLY,
+          discounted by log2(rank + 1)
+  AUROC : probability that a random answerable query gets a higher top-score
+          than a random unanswerable one (1.0 = perfectly separable,
+          0.5 = coin flip)
+"""
+
+import csv
+import math
+from collections import defaultdict
+from dataclasses import dataclass, field
+
+import numpy as np
+from sklearn.metrics import roc_auc_score
+
+# ============================================================
+# METRICS (per query)
+# ============================================================
+
+def hit_at_k(ranked, relevant, k):
+    return float(any(i in relevant for i in ranked[:k]))
+
+
+def reciprocal_rank(ranked, relevant):
+    for rank, i in enumerate(ranked, start=1):
+        if i in relevant:
+            return 1.0 / rank
+    return 0.0
+
+
+def recall_at_k(ranked, relevant, k):
+    if not relevant:
+        return 0.0
+    return len(set(ranked[:k]) & set(relevant)) / len(relevant)
+
+
+def ndcg_at_k(ranked, relevant, k):
+    """Binary-relevance nDCG: DCG = sum 1/log2(rank+1) over relevant hits."""
+    dcg = sum(1.0 / math.log2(r + 1) for r, i in enumerate(ranked[:k], start=1) if i in relevant)
+    ideal = sum(1.0 / math.log2(r + 1) for r in range(1, min(len(relevant), k) + 1))
+    return dcg / ideal if ideal else 0.0
+
+
+# ============================================================
+# UNCERTAINTY
+# ============================================================
+
+def bootstrap_ci(values, n_boot=2000, seed=0, alpha=0.05):
+    """Mean and 95% percentile bootstrap interval (resample queries with replacement)."""
+    values = np.asarray(values, dtype=float)
+    if len(values) == 0:
+        return float("nan"), float("nan"), float("nan")
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(values), size=(n_boot, len(values)))
+    means = values[idx].mean(axis=1)
+    return (float(values.mean()),
+            float(np.quantile(means, alpha / 2)),
+            float(np.quantile(means, 1 - alpha / 2)))
+
+
+def paired_bootstrap_diff(a, b, n_boot=2000, seed=0):
+    """
+    Compare two systems on the SAME queries (a[i], b[i] = score on query i).
+    Returns (mean difference a-b, ci_low, ci_high, share of resamples where a <= b).
+    If the interval contains 0, the difference could be luck.
+    """
+    d = np.asarray(a, dtype=float) - np.asarray(b, dtype=float)
+    rng = np.random.default_rng(seed)
+    idx = rng.integers(0, len(d), size=(n_boot, len(d)))
+    means = d[idx].mean(axis=1)
+    return (float(d.mean()), float(np.quantile(means, 0.025)),
+            float(np.quantile(means, 0.975)), float((means <= 0).mean()))
+
+
+# ============================================================
+# DATASETS
+# ============================================================
+
+@dataclass
+class FaqQuery:
+    query: str
+    relevant: frozenset      # acceptable FAQ numbers (1-based); empty = unanswerable
+    kind: str                # exact | paraphrase | hinglish | typo | unanswerable | offtopic
+    split: str               # dev | test
+
+    @property
+    def answerable(self):
+        return bool(self.relevant)
+
+
+def load_faq_eval(path):
+    out = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            rel = frozenset(int(x) for x in row["relevant_faqs"].split("|") if x)
+            out.append(FaqQuery(row["query"], rel, row["kind"], row["split"]))
+    return out
+
+
+FILTER_FIELDS = ["max_price", "diet", "spice", "gluten_free", "jain", "category"]
+
+
+def load_filter_eval(path):
+    """Rows of (query, expected_filters dict) with the same shape parse_filters returns."""
+    out = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            expected = {
+                "max_price": float(row["max_price"]) if row["max_price"] else None,
+                "diet": row["diet"] or None,
+                "spice": row["spice"] or None,
+                "gluten_free": row["gluten_free"].lower() == "true",
+                "jain": row["jain"].lower() == "true",
+                "category": row["category"] or None,
+            }
+            out.append((row["query"], expected))
+    return out
+
+
+def load_menu_search_eval(path):
+    out = []
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            out.append((row["query"], frozenset(row["relevant_dishes"].split("|"))))
+    return out
+
+
+# ============================================================
+# FAQ RETRIEVAL EVALUATION
+# ============================================================
+
+@dataclass
+class QueryResult:
+    q: FaqQuery
+    ranked: list              # document indices (0-based), best first
+    top_score: float
+    top3: list = field(default_factory=list)  # [(index, score), ...]
+
+    @property
+    def hit1(self):
+        return hit_at_k([i + 1 for i in self.ranked], self.q.relevant, 1) if self.q.answerable else None
+
+
+def run_faq_retriever(retriever, queries, preprocess=lambda s: s):
+    """Run one retriever over all queries; keep ranking + top score for analysis."""
+    results = []
+    for q in queries:
+        s = retriever.scores(preprocess(q.query))
+        order = np.argsort(-s, kind="stable")
+        results.append(QueryResult(
+            q, [int(i) for i in order], float(s[order[0]]),
+            [(int(i), float(s[i])) for i in order[:3]],
+        ))
+    return results
+
+
+def faq_metrics(results, split=None, kinds=None):
+    """Per-query metric arrays for the ANSWERABLE queries (for CIs / paired tests)."""
+    sel = [r for r in results
+           if r.q.answerable
+           and (split is None or r.q.split == split)
+           and (kinds is None or r.q.kind in kinds)]
+    rel = lambda r: r.q.relevant  # noqa: E731
+    one_based = lambda r: [i + 1 for i in r.ranked]  # noqa: E731
+    return {
+        "n": len(sel),
+        "hit1": [hit_at_k(one_based(r), rel(r), 1) for r in sel],
+        "hit3": [hit_at_k(one_based(r), rel(r), 3) for r in sel],
+        "mrr": [reciprocal_rank(one_based(r), rel(r)) for r in sel],
+    }
+
+
+def faq_auroc(results, split=None):
+    """How well does the top score separate answerable from unanswerable queries?"""
+    sel = [r for r in results if split is None or r.q.split == split]
+    y = [int(r.q.answerable) for r in sel]
+    if len(set(y)) < 2:
+        return float("nan")
+    return float(roc_auc_score(y, [r.top_score for r in sel]))
+
+
+# ============================================================
+# ABSTENTION: "answer, or say I don't know?"
+# ============================================================
+
+def decision_outcomes(results, threshold, split=None):
+    """
+    Apply "answer iff top_score >= threshold" and count what happens.
+
+        correct_answer  : answerable, answered, right FAQ
+        wrong_answer    : answerable, answered, wrong FAQ   (bad: confident and wrong)
+        missed          : answerable but refused            (user told "I don't know")
+        false_accept    : unanswerable but answered anyway  (bad: made-up relevance)
+        correct_refusal : unanswerable and refused          (good)
+    """
+    c = defaultdict(int)
+    for r in results:
+        if split is not None and r.q.split != split:
+            continue
+        answered = r.top_score >= threshold
+        if r.q.answerable:
+            if not answered:
+                c["missed"] += 1
+            elif r.hit1:
+                c["correct_answer"] += 1
+            else:
+                c["wrong_answer"] += 1
+        else:
+            c["false_accept" if answered else "correct_refusal"] += 1
+    return dict(c)
+
+
+def utility(outcomes, wrong_cost=1.0, miss_cost=0.3, false_accept_cost=1.0):
+    """
+    Single number to compare thresholds (costs are assumptions, same style as Level 3):
+        right answer +1, wrong answer -1, refusing an answerable query -0.3,
+        answering an unanswerable query -1, correctly refusing 0.
+    Returned per query so different sample sizes are comparable.
+    """
+    total = sum(outcomes.values())
+    if not total:
+        return 0.0
+    score = (outcomes.get("correct_answer", 0)
+             - wrong_cost * outcomes.get("wrong_answer", 0)
+             - miss_cost * outcomes.get("missed", 0)
+             - false_accept_cost * outcomes.get("false_accept", 0))
+    return score / total
+
+
+def choose_faq_threshold(results, split="dev", grid=None):
+    """Pick the threshold with the best utility on `split` (use dev, never test)."""
+    scores = sorted({round(r.top_score, 3) for r in results})
+    grid = grid if grid is not None else [0.0] + scores
+    best_t, best_u = 0.0, -1e9
+    for t in grid:
+        u = utility(decision_outcomes(results, t, split))
+        if u > best_u + 1e-9:
+            best_t, best_u = float(t), u
+    return best_t, best_u
+
+
+# ============================================================
+# MENU: FILTER PARSING
+# ============================================================
+
+def evaluate_filter_parsing(parse_fn, rows):
+    """
+    Compare parse_fn(query) with the expected filters.
+    Returns exact-match rate, per-field accuracy and the list of failures.
+    """
+    per_field = defaultdict(list)
+    exact, failures = [], []
+    for query, expected in rows:
+        got = parse_fn(query)
+        ok_all = True
+        for f in FILTER_FIELDS:
+            if f == "max_price":
+                ok = got.get(f) == expected[f]
+            elif f in ("gluten_free", "jain"):
+                ok = bool(got.get(f)) == bool(expected[f])
+            else:
+                ok = (got.get(f) or None) == (expected[f] or None)
+            per_field[f].append(float(ok))
+            ok_all &= ok
+        exact.append(float(ok_all))
+        if not ok_all:
+            failures.append((query, {k: v for k, v in expected.items() if v},
+                             {k: v for k, v in got.items() if v}))
+    return {
+        "exact": exact,
+        "per_field": {f: float(np.mean(v)) for f, v in per_field.items()},
+        "failures": failures,
+    }
+
+
+# ============================================================
+# MENU: SEMANTIC RANKING
+# ============================================================
+
+def evaluate_menu_ranking(retriever, dish_names, rows, k=3):
+    """Per-query Recall@k, MRR and nDCG@(k+2) for one retriever (no hard filters)."""
+    out = {"recall": [], "mrr": [], "ndcg": [], "hit1": [], "misses": []}
+    for query, relevant in rows:
+        s = retriever.scores(query)
+        ranked = [dish_names[i] for i in np.argsort(-s, kind="stable")]
+        out["recall"].append(recall_at_k(ranked, relevant, k))
+        out["mrr"].append(reciprocal_rank(ranked, relevant))
+        out["ndcg"].append(ndcg_at_k(ranked, relevant, k + 2))
+        out["hit1"].append(hit_at_k(ranked, relevant, 1))
+        if not hit_at_k(ranked, relevant, 1):
+            out["misses"].append((query, ranked[:3], sorted(relevant)))
+    return out
+
+
+# ============================================================
+# END-TO-END: does the user actually get a good outcome?
+# ============================================================
+# Component metrics hide system failures. Retrieval can be 85% accurate and
+# still disappoint users if the intent router never sends the question there.
+
+# FAQs the bot can ALSO serve through another feature, so routing there is fine
+BOOKING_FAQS = {5, 6, 7, 8, 9, 10}               # reservations, party size, seating, events
+MENU_FAQS = {11, 12, 13, 15, 16, 17, 18, 19, 27, 28}   # cuisine, dishes, diets, spice, kids, specials
+
+
+def routing_fate(relevant, route):
+    """
+    What happens to an ANSWERABLE FAQ question given where the router sent it?
+
+        ideal          sent to the FAQ search
+        acceptable     sent to booking/menu, and that feature can serve this question
+        wrong feature  sent to booking/menu but it cannot (user gets an irrelevant flow)
+        dead end       complaint / small talk / out-of-scope / unsure: user is told
+                       "I can only help with..." or asked to clarify
+    """
+    if route == "faq":
+        return "ideal"
+    if route == "booking" and set(relevant) & BOOKING_FAQS:
+        return "acceptable"
+    if route == "menu" and set(relevant) & MENU_FAQS:
+        return "acceptable"
+    if route in ("booking", "menu"):
+        return "wrong feature"
+    return "dead end"
+
+
+def end_to_end_success(fate, retrieval_correct_and_answered):
+    """Success = served by an acceptable feature, or FAQ search answered correctly."""
+    return fate == "acceptable" or (fate == "ideal" and retrieval_correct_and_answered)

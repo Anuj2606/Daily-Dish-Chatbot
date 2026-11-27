@@ -1,0 +1,156 @@
+query,relevant_faqs,kind,split
+What are your hours of operation?,1,exact,test
+till what time are you open tonight,1,paraphrase,dev
+kya timing hai aapka restaurant ka,1,hinglish,test
+opning houres please,1,typo,dev
+Where are you located?,2,exact,dev
+how do I get to the restaurant,2,paraphrase,test
+address batao,2,hinglish,dev
+whre are you loctaed,2,typo,test
+What is your phone number?,3,exact,test
+can I get a number to call you on,3,paraphrase,dev
+contact number kya hai,3,hinglish,test
+phne numbr please,3,typo,dev
+Do you have parking available?,4,exact,dev
+where can I park my car,4,paraphrase,test
+gaadi park karne ki jagah hai kya,4,hinglish,dev
+is parkin avilable,4,typo,test
+Do I need a reservation?,5,exact,test
+can I just walk in without booking,5|6,paraphrase,dev
+booking zaroori hai kya,5|6,hinglish,test
+do i need a reservaton on weekends,5|6,typo,dev
+How can I make a reservation?,6,exact,dev
+what is the process to book a table,6|5,paraphrase,test
+table kaise book karu,6|5,hinglish,dev
+up to how many days ahead can i reserve,6|5,paraphrase,test
+What is the largest party size you can accommodate?,7,exact,test
+can you seat 15 people together,7|10,paraphrase,dev
+kitne logon ka group aa sakta hai,7|10,hinglish,test
+maximum guests for one booking,7|10,paraphrase,dev
+Do you have outdoor seating?,8,exact,dev
+is there a garden or open air area,8,paraphrase,test
+bahar baithne ki jagah hai kya,8,hinglish,dev
+is the indoor dining area air conditioned,8,paraphrase,test
+How long will you hold my table?,9,exact,test
+i will be late will my table be kept,9,paraphrase,dev
+table kitni der tak rakhte ho,9,hinglish,test
+what if i arrive after my booking time,9,paraphrase,dev
+Do you host birthdays and private events?,10,exact,dev
+can I celebrate a kitty party at your restaurant,10|7,paraphrase,test
+birthday party arrange kar sakte ho kya,10|7,hinglish,dev
+do you do anniversary decorations,10|7,paraphrase,test
+What type of cuisine do you offer?,11,exact,test
+what kind of food do you serve,11,paraphrase,dev
+kaun sa khana milta hai yaha,11,hinglish,test
+do you serve south indian food,11,paraphrase,dev
+What is your most popular dish?,12,exact,dev
+what should i try first,12,paraphrase,test
+sabse famous dish konsi hai,12,hinglish,dev
+which is your bestseller,12,paraphrase,test
+Do you have vegetarian or vegan options?,13,exact,test
+i am vegan what can i eat here,13|15,paraphrase,dev
+veg khana milega kya,13|15,hinglish,test
+any plant based dishes,13|15,paraphrase,dev
+Is your kitchen pure vegetarian?,14,exact,dev
+are veg dishes cooked separately from non veg,14,paraphrase,test
+veg aur non veg alag banta hai kya,14,hinglish,dev
+is it safe for strict vegetarians,14,paraphrase,test
+Can you accommodate Jain diets?,15,exact,test
+do you have food without onion and garlic,15|13,paraphrase,dev
+jain khana milta hai kya,15|13,hinglish,test
+i do not eat root vegetables,15|13,paraphrase,dev
+Do you have gluten-free options?,16,exact,dev
+i am gluten intolerant what can i eat,16,paraphrase,test
+gluten free khana hai kya,16,hinglish,dev
+gluttn free options,16,typo,test
+Can I choose the spice level?,17,exact,test
+can you make the food less spicy,17,paraphrase,dev
+mirchi kam kar sakte ho kya,17,hinglish,test
+i like it extra hot can you do that,17,paraphrase,dev
+Do you have a kids' menu?,18,exact,dev
+what can my young children eat,18,paraphrase,test
+bachon ke liye kuch hai kya,18,hinglish,dev
+do you hav a kids menu,18,typo,test
+Is your menu available online?,19,exact,test
+can I see the menu with prices on your website,19,paraphrase,dev
+menu card online mil jayega kya,19,hinglish,test
+where can i check the prices before coming,19,paraphrase,dev
+Do you offer takeout or delivery?,20,exact,dev
+can I order food to my home,20,paraphrase,test
+ghar pe delivery hoti hai kya,20,hinglish,dev
+are you on swiggy or zomato,20,paraphrase,test
+Do you serve alcohol?,21,exact,test
+is beer or wine available,21,paraphrase,dev
+liquor milti hai kya,21,hinglish,test
+do you serve alchohol,21,typo,dev
+What payment methods do you accept?,22,exact,dev
+can I pay using google pay,22,paraphrase,test
+card se payment ho jayega kya,22,hinglish,dev
+wat payment do u accept,22,typo,test
+Are the menu prices inclusive of GST?,23,exact,test
+is there any service charge on the bill,23,paraphrase,dev
+gst alag se lagta hai kya,23,hinglish,test
+what taxes are added to the bill,23,paraphrase,dev
+Do you have Wi-Fi?,24,exact,dev
+is there internet for guests,24,paraphrase,test
+wifi ka password milega kya,24,hinglish,dev
+do you hav wifi,24,typo,test
+Are you wheelchair accessible?,25,exact,test
+can an elderly person in a wheelchair visit,25,paraphrase,dev
+wheelchair se andar aa sakte hai kya,25,hinglish,test
+wheelchar access,25,typo,dev
+Do you sell gift vouchers?,26,exact,dev
+can i buy a gift card for a friend,26,paraphrase,test
+gift voucher milta hai kya,26,hinglish,dev
+gift vochers,26,typo,test
+Do you have any daily specials?,27,exact,test
+what is the special dish today,27,paraphrase,dev
+aaj ka special kya hai,27,hinglish,test
+do you have any weekend specials,27,paraphrase,dev
+Do you have a lunch offer?,28,exact,dev
+is there a quick thali for lunch,28,paraphrase,test
+lunch mein koi offer hai kya,28,hinglish,dev
+i have only 30 minutes for lunch,28,paraphrase,test
+Can I bring my own cake for a celebration?,29,exact,test
+is there a fee for cutting an outside cake,29,paraphrase,dev
+bahar se cake la sakte hai kya,29,hinglish,test
+i want to bring a birthday cake,29,paraphrase,dev
+What is the dress code?,30,exact,dev
+do I need to dress formally,30,paraphrase,test
+kya pehen ke aana hai,30,hinglish,dev
+can i wear shorts to dinner,30,paraphrase,test
+Do you take bulk or catering orders?,31,exact,test
+i need food for 50 people for an event,31,paraphrase,dev
+catering karte ho kya,31,hinglish,test
+party order for 30 guests,31,paraphrase,dev
+do you have live music,,unanswerable,dev
+is smoking allowed inside,,unanswerable,test
+is there a play area for kids,,unanswerable,dev
+what is your cancellation policy,,unanswerable,test
+do you have a loyalty program,,unanswerable,dev
+is there rooftop seating,,unanswerable,test
+who is the owner of the restaurant,,unanswerable,dev
+are you hiring waiters,,unanswerable,test
+do you have a sunday buffet,,unanswerable,dev
+is there a lift in the building,,unanswerable,test
+do you have a mobile app,,unanswerable,dev
+what is your instagram handle,,unanswerable,test
+are you halal certified,,unanswerable,dev
+do you allow pets,,unanswerable,test
+is there a baby changing room,,unanswerable,dev
+what are the allergens in the biryani,,unanswerable,test
+do you have a bakery counter,,unanswerable,dev
+do you serve breakfast,,unanswerable,test
+how many tables do you have,,unanswerable,dev
+what is the chef's name,,unanswerable,test
+is there a dance floor,,unanswerable,dev
+can i get a student discount,,unanswerable,test
+do you have a loyalty card for regular customers,,unanswerable,dev
+is it going to rain this evening,,offtopic,dev
+who won the match yesterday,,offtopic,test
+how to make biryani at home,,offtopic,dev
+who is the prime minister of japan,,offtopic,test
+say something funny,,offtopic,dev
+i need a plane ticket to bangalore,,offtopic,test
+calculate 17 plus 38,,offtopic,dev
+which laptop should i buy,,offtopic,test

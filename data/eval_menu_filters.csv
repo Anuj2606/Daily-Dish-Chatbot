@@ -1,0 +1,46 @@
+query,max_price,diet,spice,gluten_free,jain,category
+veg dishes below rs 200,200,vegetarian,,,,
+jain starters,,,,,True,Starters
+non veg biryani under 450,450,non-vegetarian,,,,Rice
+kuch meetha 150 tak,150,,,,,Desserts
+gluten free vegan mains,,vegan,,True,,Mains
+spicy chicken starters,,,spicy,,,Starters
+mild veg curry,,vegetarian,mild,,,Mains
+drinks under 100,100,,,,,Drinks
+vegan ₹200 ke andar,200,vegan,,,,
+shakahari thali,,vegetarian,,,,Thalis
+teekha maansahari,,non-vegetarian,spicy,,,
+what breads do you have,,,,,,Breads
+something for the kids,,,,,,Kids
+thali under 500 rupees,500,,,,,Thalis
+desserts within ₹150,150,,,,,Desserts
+do you have vegan options,,vegan,,,,
+any gluten free dessert,,,,True,,Desserts
+jain food please,,,,,True,
+no onion no garlic dishes,,,,,True,
+rice dishes below 300,300,,,,,Rice
+hot and spicy mutton,,,spicy,,,
+not too spicy please,,,mild,,,
+kam teekha khana,,,mild,,,
+veg starters under inr 250,250,vegetarian,,,,Starters
+cheapest drinks within rs. 100,100,,,,,Drinks
+300 se kam mein kya milega,300,,,,,
+naan or roti,,,,,,Breads
+sweets for diwali,,,,,,Desserts
+lassi or chaas,,,,,,Drinks
+non-vegetarian curries,,non-vegetarian,,,,Mains
+recommend something creamy,,,,,,
+what do you suggest for dinner,,,,,,
+how much is butter chicken,,,,,,
+hello,,,,,,
+do you have parking,,,,,,
+table for 4 tomorrow,,,,,,
+can you seat up to 12 guests,,,,,,
+kal 8 baje tak aa jayenge,,,,,,
+what time do you close,,,,,,
+tell me about the chef,,,,,,
+i am hungry,,,,,,
+what is the chettinad style,,,,,,
+do you take bulk orders for 50 people,,,,,,
+my order was late,,,,,,
+i have 2 kids and 3 adults,,,,,,

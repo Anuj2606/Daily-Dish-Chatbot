@@ -80,6 +80,20 @@ Final Response
 
 ---
 
+## 📏 Evaluation harness
+
+Retrieval quality is measured, not eyeballed. Run `python scripts/run_eval.py` → `reports/eval_report.md`.
+
+* `data/eval_faq.csv`: 155 hand-labelled queries (exact / paraphrase / Hinglish / typo / unanswerable / off-topic), split **dev** (choose settings) and **test** (report)
+* Compares TF-IDF, BM25, three embedding models, hybrids and RRF, with bootstrap 95% confidence intervals and paired comparisons
+* Measures the "I don't know" decision (threshold chosen on dev, applied to test) and an **end-to-end** number: intent router + FAQ search together
+* Also scores menu filter parsing (45 cases) and semantic menu ranking (28 queries)
+* `tests/` turns the findings into regression gates (quality floors, and "the app's threshold still matches what the harness chooses")
+
+Biggest findings so far: the original `L2 ≤ 0.9` threshold refused ~70% of valid questions (fixed: cosine ≥ 0.43, test utility 0.05 → 0.31); end-to-end success is 0.65 because the intent router sends ~15% of FAQ paraphrases to dead ends.
+
+---
+
 ## 🧠 Intent classifier (trained model)
 
 Every message is first classified into one of six intents: `faq`, `menu`, `booking`, `complaint`, `smalltalk`, `out_of_scope`.
@@ -144,6 +158,7 @@ Daily-Dish-Chatbot/
 ├── menu_search.py / menu.csv
 ├── reservation.py
 ├── intent_classifier.py / canned_replies.py
+├── faq_retrieval.py / eval_harness.py
 ├── data/ models/ reports/
 ├── faq_loader.py
 ├── scripts/build_faq_pdf.py

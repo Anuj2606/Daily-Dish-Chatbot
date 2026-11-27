@@ -1,0 +1,224 @@
+"""Retriever unit tests (fake encoder) + quality gates (real model, skipped if unavailable)."""
+
+import hashlib
+import re
+import sys
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+
+from eval_harness import (  # noqa: E402
+    bootstrap_ci,
+    choose_faq_threshold,
+    decision_outcomes,
+    end_to_end_success,
+    evaluate_filter_parsing,
+    evaluate_menu_ranking,
+    faq_auroc,
+    faq_metrics,
+    load_faq_eval,
+    load_filter_eval,
+    load_menu_search_eval,
+    routing_fate,
+    run_faq_retriever,
+    utility,
+)
+from faq_loader import clean_text, load_faq_pairs  # noqa: E402
+from faq_retrieval import (  # noqa: E402
+    FAQ_MIN_COSINE,
+    Bm25Retriever,
+    DenseRetriever,
+    FaissRetriever,
+    LinearHybridRetriever,
+    RrfHybridRetriever,
+    TfidfRetriever,
+    faq_documents,
+)
+from intent_classifier import IntentClassifier  # noqa: E402
+from menu_search import load_menu, menu_item_text, parse_filters  # noqa: E402
+
+OLD_PRODUCTION_THRESHOLD = 1 - 0.9 ** 2 / 2  # the previous "L2 distance <= 0.9" rule as cosine
+
+
+class FakeEncoder:
+    """Word-hashing bag-of-words embedder: same API as SentenceTransformer, no download."""
+
+    def encode(self, texts):
+        out = []
+        for text in texts:
+            vec = np.zeros(256)
+            for word in re.findall(r"[a-z0-9]+", text.lower()):
+                vec[int(hashlib.md5(word.encode()).hexdigest(), 16) % 256] += 1
+            out.append(vec)
+        return np.array(out)
+
+
+DOCS = [
+    "what are your opening hours we open at noon",
+    "do you have parking valet parking is free",
+    "do you accept upi google pay and cards",
+    "is there wifi for guests",
+]
+
+
+# ---------- retriever units ----------
+
+def test_bm25_prefers_rare_matching_terms_and_ignores_unknown_words():
+    r = Bm25Retriever(DOCS)
+    assert r.search("parking", 1)[0].index == 1
+    assert r.search("upi", 1)[0].index == 2
+    assert r.scores("zzzz qqqq").sum() == 0
+
+
+def test_bm25_length_normalisation():
+    short, long_ = "parking", "parking " + "filler " * 30
+    r = Bm25Retriever([short, long_, "other words here"])
+    s = r.scores("parking")
+    assert s[0] > s[1] > s[2]
+
+
+def test_tfidf_handles_typos_through_char_ngrams():
+    r = TfidfRetriever(DOCS)
+    assert r.search("is parkin avilable", 1)[0].index == 1
+
+
+def test_dense_scores_are_cosine_and_ranked():
+    r = DenseRetriever(FakeEncoder(), DOCS)
+    hits = r.search("wifi for guests", 2)
+    assert hits[0].index == 3 and hits[0].score >= hits[1].score
+    assert all(-1.0001 <= h.score <= 1.0001 for h in hits)
+    assert r.scores("wifi for guests")[3] == pytest.approx(hits[0].score)
+
+
+def test_faiss_retriever_ranks_identically_to_plain_dense():
+    plain = DenseRetriever(FakeEncoder(), DOCS)
+    faiss_r = FaissRetriever(FakeEncoder(), DOCS)
+    for q in ("opening hours", "pay with cards", "valet", "internet wifi"):
+        a, b = plain.search(q, 4), faiss_r.search(q, 4)
+        # same scores in the same order; documents with EXACTLY tied scores may
+        # legitimately come back in a different order from FAISS
+        assert [h.score for h in a] == pytest.approx([h.score for h in b], abs=1e-5)
+        if a[0].score - a[1].score > 1e-6:
+            assert a[0].index == b[0].index
+
+
+def test_hybrid_and_rrf_rank_sensibly():
+    dense, lexical = DenseRetriever(FakeEncoder(), DOCS), TfidfRetriever(DOCS)
+    linear = LinearHybridRetriever(dense, lexical, alpha=0.5)
+    expected = 0.5 * dense.scores("upi cards") + 0.5 * lexical.scores("upi cards")
+    assert linear.scores("upi cards") == pytest.approx(expected)
+    rrf = RrfHybridRetriever([dense, Bm25Retriever(DOCS)])
+    assert rrf.search("upi cards", 1)[0].index == 2
+    assert rrf.scores("upi cards").max() <= 2 / 61 + 1e-9  # two lists, best rank 1 each
+
+
+def test_faq_documents_modes():
+    pairs = ["1. Q: Do you have Wi-Fi? A: Yes, ask for the password."]
+    assert faq_documents(pairs, "q") == ["Do you have Wi-Fi?"]
+    assert faq_documents(pairs, "qa") == ["Do you have Wi-Fi? Yes, ask for the password."]
+
+
+# ---------- fixtures ----------
+
+@pytest.fixture(scope="module")
+def pairs():
+    return load_faq_pairs(str(ROOT / "The-Daily-Dish-FAQ.pdf"))
+
+
+@pytest.fixture(scope="module")
+def queries():
+    return load_faq_eval(ROOT / "data" / "eval_faq.csv")
+
+
+@pytest.fixture(scope="module")
+def minilm():
+    try:
+        from sentence_transformers import SentenceTransformer
+        return SentenceTransformer("all-MiniLM-L6-v2")
+    except Exception as error:
+        pytest.skip(f"embedding model not available: {type(error).__name__}")
+
+
+@pytest.fixture(scope="module")
+def minilm_runs(minilm, pairs, queries):
+    retriever = DenseRetriever(minilm, faq_documents(pairs, "qa"))
+    return run_faq_retriever(retriever, queries, clean_text)
+
+
+# ---------- quality gates: no model needed ----------
+
+def test_gate_lexical_baseline(pairs, queries):
+    runs = run_faq_retriever(TfidfRetriever(faq_documents(pairs, "qa")), queries, clean_text)
+    hit1 = np.mean(faq_metrics(runs, "test")["hit1"])
+    assert hit1 >= 0.65  # observed 0.81
+
+
+def test_gate_menu_filter_parsing():
+    rows = load_filter_eval(ROOT / "data" / "eval_menu_filters.csv")
+    result = evaluate_filter_parsing(parse_filters, rows)
+    assert np.mean(result["exact"]) >= 0.90  # observed 0.98
+    assert result["per_field"]["max_price"] == 1.0
+
+
+def test_gate_menu_ranking_lexical():
+    menu = load_menu(ROOT / "menu.csv")
+    texts = [menu_item_text(r) for _, r in menu.iterrows()]
+    rows = load_menu_search_eval(ROOT / "data" / "eval_menu_search.csv")
+    result = evaluate_menu_ranking(TfidfRetriever(texts), menu["name"].tolist(), rows)
+    assert np.mean(result["mrr"]) >= 0.6  # observed 0.74
+
+
+# ---------- quality gates: real embedding model ----------
+
+def test_gate_dense_ranking_quality(minilm_runs):
+    test = faq_metrics(minilm_runs, "test")
+    assert np.mean(test["hit1"]) >= 0.65          # observed 0.76
+    assert np.mean(test["hit3"]) >= 0.80          # observed 0.89
+    assert np.mean(faq_metrics(minilm_runs, "test", {"exact"})["hit1"]) >= 0.90
+    assert faq_auroc(minilm_runs, "test") >= 0.75  # observed 0.85
+
+
+def test_app_threshold_matches_what_the_harness_chooses_on_dev(minilm_runs):
+    """If the FAQ, model or eval data change, this tells you to re-run scripts/run_eval.py."""
+    chosen, _ = choose_faq_threshold(minilm_runs, "dev")
+    assert abs(chosen - FAQ_MIN_COSINE) <= 0.03, (chosen, FAQ_MIN_COSINE)
+
+
+def test_new_threshold_beats_the_old_one_on_dev_and_test(minilm_runs):
+    for split in ("dev", "test"):
+        new = utility(decision_outcomes(minilm_runs, FAQ_MIN_COSINE, split))
+        old = utility(decision_outcomes(minilm_runs, OLD_PRODUCTION_THRESHOLD, split))
+        assert new > old + 0.10, (split, new, old)
+    test_out = decision_outcomes(minilm_runs, FAQ_MIN_COSINE, "test")
+    assert utility(test_out) >= 0.25  # observed 0.31
+    assert test_out.get("missed", 0) < 0.5 * sum(
+        1 for r in minilm_runs if r.q.split == "test" and r.q.answerable)
+
+
+def test_gate_menu_ranking_dense(minilm):
+    menu = load_menu(ROOT / "menu.csv")
+    texts = [menu_item_text(r) for _, r in menu.iterrows()]
+    rows = load_menu_search_eval(ROOT / "data" / "eval_menu_search.csv")
+    result = evaluate_menu_ranking(DenseRetriever(minilm, texts), menu["name"].tolist(), rows)
+    assert np.mean(result["mrr"]) >= 0.65  # observed 0.75
+
+
+def test_gate_end_to_end(minilm_runs):
+    try:
+        intent_model = IntentClassifier.load(ROOT / "models" / "intent_clf.joblib")
+    except Exception:
+        pytest.skip("intent model not loadable")
+    outcomes = []
+    for r in minilm_runs:
+        if not r.q.answerable:
+            continue
+        p = intent_model.predict(r.q.query)
+        fate = routing_fate(r.q.relevant, p.label if p.accepted else "unsure")
+        outcomes.append(end_to_end_success(fate, bool(r.hit1) and r.top_score >= FAQ_MIN_COSINE))
+    lo = bootstrap_ci(outcomes)[1]
+    assert np.mean(outcomes) >= 0.55  # observed 0.65; see reports/eval_report.md section 4
+    assert lo > 0.40
