@@ -80,6 +80,23 @@ Final Response
 
 ---
 
+## 🍛 Table Reservations (Indian restaurant style)
+
+Type *"Book a table for 4 kal raat 8 baje"* and the bot fills the booking details from your message, asks only for what is missing, validates, and confirms.
+
+* Understands Hinglish: `kal`, `parso`, `aaj`, `8 baje`, `raat / shaam / subah`
+* Day-first dates (`5/12` = 5 December) and weekdays (`Saturday`, `next Friday`)
+* Lunch + dinner service windows with a closed afternoon gap (suggests nearest times)
+* Validates Indian mobile numbers (10 digits, starts with 6-9, `+91` allowed)
+* Captures Jain / no onion-garlic, pure-veg, birthday, kitty party requests
+* Capacity check, same-day notice, Indian Standard Time
+* Saves to `reservations.csv` (git-ignored: it contains customer phone numbers)
+* Restaurant rules (hours, capacity, max party) live in `CONFIG` in `reservation.py`
+
+Run the tests with `python -m pytest -q`.
+
+---
+
 ## 🛠️ Technologies Used
 
 | Technology            | Purpose              |

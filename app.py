@@ -7,7 +7,7 @@ PROJECT OVERVIEW
 ----------------
 FAQ chatbot using semantic search (embeddings + FAISS).
 
-AGENT 1 - Query Understanding : cleans the user query
+AGENT 1 - Query Understanding : cleans the query + routes (booking / menu / FAQ)
 AGENT 2 - Document Retrieval  : finds the closest FAQ with FAISS
 AGENT 3 - Memory              : stores the conversation + metadata
 AGENT 4 - Response Generation : formats the answer / handles low confidence
@@ -41,6 +41,12 @@ from menu_search import (
     parse_filters,
     search_menu,
 )
+from reservation import (
+    ReservationState,
+    current_prompt,
+    handle_message as reservation_handle,
+    is_reservation_query,
+)
 
 FAQ_PDF_PATH = "The-Daily-Dish-FAQ.pdf"
 MENU_FILE = "menu.csv"
@@ -53,7 +59,7 @@ MENU_TOP_K_FILTERED = 5   # dishes shown when the user gave hard filters
 SUGGESTED_QUESTIONS = [
     "What are your opening hours?",
     "Do you offer home delivery?",
-    "Can I reserve a table?",
+    "Book a table for 4 tomorrow at 8 pm",
     "Show me vegan dishes under $15",
     "Recommend something spicy",
     "Any gluten-free desserts?",
@@ -147,18 +153,34 @@ menu_df, menu_embeddings = build_menu()
 # ============================================================
 # AGENT 1 — QUERY UNDERSTANDING (now also an intent router)
 # ============================================================
-# NEW: decides whether the question is about the MENU or the FAQ,
-# and extracts hard constraints (diet, price, spice...) for the menu.
+# Decides what the message is about: a TABLE BOOKING, the MENU or the FAQ.
+# A booking is a multi-turn conversation, so while one is in progress
+# every message goes to the reservation assistant first.
+
+if "reservation" not in st.session_state:
+    st.session_state.reservation = ReservationState()
+
+
+def _is_other_question(text):
+    """Used mid-booking: is the user asking something unrelated?"""
+    return "?" in text or is_menu_query(text)
+
 
 def query_understanding_agent(user_query):
     cleaned_query = clean_text(user_query)
     filters = parse_filters(user_query)  # original text: keeps "$15"
-    intent = "menu" if is_menu_query(user_query, filters) else "faq"
+    fallback_intent = "menu" if is_menu_query(user_query, filters) else "faq"
+
+    booking_active = (
+        st.session_state.reservation.stage != "idle"
+        or is_reservation_query(user_query)
+    )
     return {
         "original_query": user_query,
         "cleaned_query": cleaned_query,
         "keywords": cleaned_query.split(),
-        "intent": intent,
+        "intent": "reservation" if booking_active else fallback_intent,
+        "fallback_intent": fallback_intent,
         "filters": filters,
     }
 
@@ -188,6 +210,19 @@ def menu_retrieval(processed_query):
 
 
 def retrieval_agent(processed_query):
+    if processed_query["intent"] == "reservation":
+        reply = reservation_handle(
+            st.session_state.reservation,
+            processed_query["original_query"],
+            defer_check=_is_other_question,
+        )
+        if reply is not None:
+            return {"type": "reservation", "text": reply}
+        # Not about the booking (e.g. "do you have parking?"): answer it
+        # normally, then remind the user their booking is still open.
+        processed_query["intent"] = processed_query["fallback_intent"]
+        processed_query["resume"] = True
+
     if processed_query["intent"] == "menu":
         return menu_retrieval(processed_query)
 
@@ -265,6 +300,13 @@ def menu_response(retrieved_data):
 
 def response_generation_agent(retrieved_data):
     """Returns a dict: text + (confidence, source) when an answer is found."""
+    if retrieved_data["type"] == "reservation":
+        return {
+            "text": retrieved_data["text"],
+            "confidence": None,
+            "source": "Booking assistant",
+        }
+
     if retrieved_data["type"] == "menu":
         return menu_response(retrieved_data)
 
@@ -377,6 +419,11 @@ if user_query:
     processed = query_understanding_agent(user_query)
     retrieved = retrieval_agent(processed)
     response = response_generation_agent(retrieved)
+    if processed.get("resume"):
+        response["text"] += (
+            "\n\n---\n📌 *Your table booking is still in progress.* "
+            + current_prompt(st.session_state.reservation)
+        )
     memory_agent(user_query, response)
 
 # ============================================================
