@@ -30,7 +30,7 @@ from sentence_transformers import SentenceTransformer
 
 from canned_replies import canned_reply
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
-from faq_retrieval import FAQ_MIN_COSINE, FaissRetriever, faq_documents
+from faq_retrieval import FAQ_MIN_COSINE, build_faq_retriever, load_aliases
 from intent_classifier import IntentClassifier
 from routing import FAQ_OVERRIDE_COSINE, ROUTE_OF_LABEL, decide_route
 from menu_search import (
@@ -53,6 +53,7 @@ from reservation import (
 
 FAQ_PDF_PATH = "The-Daily-Dish-FAQ.pdf"
 MENU_FILE = "menu.csv"
+FAQ_ALIASES_FILE = "data/faq_aliases.csv"   # extra (mostly Hinglish) phrasings per FAQ
 INTENT_MODEL_FILE = "models/intent_clf.joblib"
 FEEDBACK_FILE = "feedback_log.csv"
 # FAQ answers need cosine similarity >= FAQ_MIN_COSINE (see faq_retrieval.py
@@ -102,9 +103,9 @@ def build_knowledge_base():
             "(expected '1. Q: ... A: ...')."
         )
 
-    # The SAME retriever class the evaluation harness measures
-    # (question + answer text, cosine similarity, FAISS inner-product index).
-    retriever = FaissRetriever(load_model(), faq_documents(faq_pairs, "qa"))
+    # The SAME builder the evaluation harness measures: question+answer text plus
+    # Hinglish/paraphrase aliases per FAQ, cosine similarity, FAISS inner-product index.
+    retriever = build_faq_retriever(load_model(), faq_pairs, load_aliases(FAQ_ALIASES_FILE))
     return faq_pairs, retriever
 
 

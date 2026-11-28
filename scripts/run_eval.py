@@ -49,7 +49,9 @@ from faq_retrieval import (  # noqa: E402
     LinearHybridRetriever,
     RrfHybridRetriever,
     TfidfRetriever,
+    build_faq_retriever,
     faq_documents,
+    load_aliases,
 )
 from intent_classifier import IntentClassifier  # noqa: E402
 from routing import FAQ_OVERRIDE_COSINE, decide_route  # noqa: E402
@@ -60,8 +62,9 @@ MENU_CSV = ROOT / "menu.csv"
 REPORT = ROOT / "reports" / "eval_report.md"
 RESULTS_JSON = ROOT / "reports" / "eval_results.json"
 
-PRODUCTION = "PRODUCTION (all-MiniLM-L6-v2, Q+A text, cosine>=0.595)"
-PRODUCTION_THRESHOLD = 1 - 0.9 ** 2 / 2   # the app's old "L2 distance <= 0.9" on unit vectors
+PRODUCTION = f"PRODUCTION (all-MiniLM-L6-v2, Q+A text + aliases, cosine>={FAQ_MIN_COSINE})"
+PREVIOUS = "PREVIOUS production (all-MiniLM-L6-v2, Q+A text, cosine>=0.595 = the original L2<=0.9 rule)"
+FIXED_THRESHOLDS = {PRODUCTION: FAQ_MIN_COSINE, PREVIOUS: 1 - 0.9 ** 2 / 2}   # not chosen per run
 
 QUERY_PREFIX = {"BAAI/bge-small-en-v1.5": "Represent this sentence for searching relevant passages: "}
 
@@ -97,7 +100,7 @@ def load_encoders(names):
     return encoders
 
 
-def build_faq_configs(pairs, encoders):
+def build_faq_configs(pairs, encoders, aliases=None):
     """name -> retriever (+ whether its scores are usable for an abstain threshold)."""
     docs = {mode: faq_documents(pairs, mode) for mode in ("qa", "q")}
     configs = {}
@@ -112,6 +115,9 @@ def build_faq_configs(pairs, encoders):
         dense = {m: DenseRetriever(enc, docs[m], query_prefix=prefix) for m in ("qa", "q")}
         for mode in ("qa", "q"):
             configs[f"{short}, {mode.upper()} text"] = (dense[mode], True)
+        if aliases:
+            configs[f"{short}, QA text + aliases"] = (
+                build_faq_retriever(enc, pairs, aliases, use_faiss=False), True)
         tfidf_q = configs["tfidf, Q text"][0]
         configs[f"hybrid 0.7*{short} + 0.3*tfidf, Q text"] = (
             LinearHybridRetriever(dense["q"], tfidf_q, alpha=0.7), True)
@@ -134,10 +140,11 @@ def main():
     menu_texts = [menu_item_text(r) for _, r in menu.iterrows()]
 
     encoders = {} if args.lexical_only else load_encoders([m for m in args.models.split(",") if m])
-    configs = build_faq_configs(pairs, encoders)
-    prod_key = "all-MiniLM-L6-v2, QA text"
-    if prod_key in configs:
-        configs[PRODUCTION] = (configs[prod_key][0], True)
+    aliases = load_aliases(ROOT / "data" / "faq_aliases.csv")
+    configs = build_faq_configs(pairs, encoders, aliases)
+    if "all-MiniLM-L6-v2, QA text + aliases" in configs:
+        configs[PRODUCTION] = (configs["all-MiniLM-L6-v2, QA text + aliases"][0], True)
+        configs[PREVIOUS] = (configs["all-MiniLM-L6-v2, QA text"][0], True)
 
     # ---------- run everything ----------
     runs = {name: run_faq_retriever(r, queries, clean_text) for name, (r, _) in configs.items()}
@@ -145,8 +152,9 @@ def main():
     for name, (_, usable) in configs.items():
         res = runs[name]
         t_dev, u_dev = choose_faq_threshold(res, "dev") if usable else (None, None)
-        if name == PRODUCTION:
-            t_dev, u_dev = PRODUCTION_THRESHOLD, utility(decision_outcomes(res, PRODUCTION_THRESHOLD, "dev"))
+        if name in FIXED_THRESHOLDS:
+            t_dev = FIXED_THRESHOLDS[name]
+            u_dev = utility(decision_outcomes(res, t_dev, "dev"))
         test_out = decision_outcomes(res, t_dev, "test") if usable else None
         rows.append({
             "name": name, "usable": usable, "threshold": t_dev, "dev_utility": u_dev,
@@ -157,7 +165,7 @@ def main():
         })
 
     # selection by DEV utility among configs with a usable threshold (excluding the fixed production row)
-    candidates = [r for r in rows if r["usable"] and r["name"] != PRODUCTION]
+    candidates = [r for r in rows if r["usable"] and r["name"] not in FIXED_THRESHOLDS]
     selected = max(candidates, key=lambda r: r["dev_utility"])
     prod = next((r for r in rows if r["name"] == PRODUCTION), None)
 
@@ -174,7 +182,7 @@ def main():
 
     # ---------- end-to-end: intent routing + FAQ search + threshold, as the app runs them ----------
     e2e = None
-    app_key = "all-MiniLM-L6-v2, QA text"
+    app_key = PRODUCTION
     try:
         intent_model = IntentClassifier.load(ROOT / "models" / "intent_clf.joblib")
     except Exception as error:

@@ -37,6 +37,8 @@ from faq_loader import split_question_answer
 # (0.429, rounded) with `python scripts/run_eval.py`; on the TEST split this
 # raised utility per query from 0.05 (the old L2<=0.9 rule, i.e. cosine 0.595)
 # to 0.31. tests/test_faq_retrieval.py checks it still matches the harness.
+# Re-checked after adding the Hinglish aliases: the utility curve is flat from
+# about 0.38 to 0.50 (reports/alias_experiment.md), so 0.43 stays.
 FAQ_MIN_COSINE = 0.43
 
 
@@ -200,6 +202,82 @@ class RrfHybridRetriever(Retriever):
             part = 1.0 / (self.k + ranks)
             total = part if total is None else total + part
         return total
+
+
+# ------------------------------------------------------------
+# Several texts per FAQ ("aliases"), scored by the best match
+# ------------------------------------------------------------
+
+class MaxPoolRetriever(Retriever):
+    """
+    Wrap a retriever built over MANY texts (each FAQ's own text plus its aliases)
+    and expose ONE score per FAQ: the best score among that FAQ's texts.
+
+        owner[i] = index of the FAQ that text i belongs to
+
+    Why: a Hinglish question such as "gaadi lagane ki jagah milegi kya" is far
+    from the English FAQ "Do you have parking available? Yes, we offer ..." but
+    very close to an alias written the same way. Taking the max lets the closest
+    phrasing decide, without the aliases polluting the original FAQ text.
+    """
+
+    def __init__(self, inner, owner, n_docs, name="maxpool"):
+        self.inner, self.owner, self.n_docs, self.name = inner, np.asarray(owner), n_docs, name
+
+    def scores(self, query):
+        raw = self.inner.scores(query)
+        out = np.full(self.n_docs, -np.inf)
+        np.maximum.at(out, self.owner, raw)
+        return out
+
+    def search(self, query, k=3):
+        """Uses the inner retriever's own search (e.g. FAISS), then keeps the best text per FAQ."""
+        best = {}
+        for hit in self.inner.search(query, len(self.owner)):
+            faq = int(self.owner[hit.index])
+            if faq not in best or hit.score > best[faq]:
+                best[faq] = hit.score
+        ranked = sorted(best.items(), key=lambda kv: (-kv[1], kv[0]))[:k]
+        return [Hit(i, float(sc)) for i, sc in ranked]
+
+
+def load_aliases(path):
+    """data/faq_aliases.csv (faq_number, alias) -> {faq_index (0-based): [alias, ...]}"""
+    import csv
+
+    aliases = {}
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            aliases.setdefault(int(row["faq_number"]) - 1, []).append(row["alias"].strip())
+    return aliases
+
+
+def texts_with_aliases(base_docs, aliases, include_base=True):
+    """
+    -> (texts, owner). One text per FAQ (unless include_base=False) plus its aliases.
+    """
+    texts, owner = [], []
+    for i, doc in enumerate(base_docs):
+        if include_base:
+            texts.append(doc)
+            owner.append(i)
+        for alias in aliases.get(i, []):
+            texts.append(alias)
+            owner.append(i)
+    return texts, owner
+
+
+def build_faq_retriever(encoder, faq_pairs, aliases=None, use_faiss=True):
+    """
+    THE production FAQ retriever, shared by the app and the evaluation scripts:
+    each FAQ is indexed as its question+answer text plus its alias phrasings,
+    and a FAQ scores as its best-matching text. With no aliases it reduces to
+    the original single-text retriever.
+    """
+    base = faq_documents(faq_pairs, "qa")
+    texts, owner = texts_with_aliases(base, aliases or {})
+    inner = (FaissRetriever if use_faiss else DenseRetriever)(encoder, texts)
+    return MaxPoolRetriever(inner, owner, len(base), name="faq+aliases")
 
 
 # ------------------------------------------------------------

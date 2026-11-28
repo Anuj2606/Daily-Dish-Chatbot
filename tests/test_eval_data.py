@@ -118,3 +118,17 @@ def test_holdout_files_are_well_formed_and_unseen():
     for f in ("intents_train.csv", "intents_train_extra.csv", "intents_test.csv"):
         seen |= {t.lower() for t in load_dataset(ROOT / "data" / f)[0]}
     assert not texts & seen
+
+
+def test_holdout2_files_are_well_formed_and_unseen():
+    holdout = load_faq_eval(ROOT / "data" / "holdout2_faq.csv")
+    assert len(holdout) >= 60 and {q.split for q in holdout} == {"holdout2"}
+    for q in holdout:
+        assert q.relevant <= set(FAQ_KEYWORDS)
+    assert sum(q.kind == "hinglish" for q in holdout) >= 20
+    texts = {q.query.lower() for q in holdout}
+    texts |= {t.lower() for t in load_dataset(ROOT / "data" / "holdout2_harm.csv")[0]}
+    seen = {q.query.lower() for n in ("eval_faq.csv", "holdout_faq.csv") for q in load_faq_eval(ROOT / "data" / n)}
+    for f in ("intents_train.csv", "intents_train_extra.csv", "intents_test.csv", "holdout_harm.csv"):
+        seen |= {t.lower() for t in load_dataset(ROOT / "data" / f)[0]}
+    assert not texts & seen

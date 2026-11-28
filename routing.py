@@ -23,10 +23,15 @@ Two independent signals agreeing is a safer reason to answer than either alone.
 from dataclasses import dataclass
 
 # Override threshold: cosine similarity the FAQ search must reach to overrule a
-# "dead end" verdict from the classifier. Chosen on the DEV split of
-# data/eval_faq.csv (centre of the best plateau, 0.5-0.525 -- one step away from
-# the cliff at 0.45 where hijacks start). Details: reports/routing_experiment.md.
-FAQ_OVERRIDE_COSINE = 0.525
+# "dead end" verdict from the classifier. None = the override is OFF.
+#
+# History: it was ON at 0.525 while the classifier was weaker (reports/routing_experiment.md).
+# After the classifier was retrained with more FAQ phrasings and hard negatives, the override
+# added nothing measurable on a clean holdout (misroute 0.16 with and without it). After the
+# Hinglish aliases raised FAQ scores, the old 0.525 value roughly TRIPLED dev hijacks (0.05 ->
+# 0.14) and the dev sweep found no setting that helps (reports/alias_experiment.md, section 5).
+# So it is off. The mechanism stays (decide_route, tests) in case a better signal appears.
+FAQ_OVERRIDE_COSINE = None
 
 ROUTE_OF_LABEL = {
     "booking": "reservation",

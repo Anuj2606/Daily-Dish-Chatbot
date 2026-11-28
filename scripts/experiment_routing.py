@@ -66,12 +66,14 @@ def fate_route(route):
     return {"reservation": "booking", "clarify": "unsure"}.get(route, route)
 
 
-def gather(model_encoder_texts_pairs=None):
-    """FAQ-search results for every message we need (computed once, reused by every system)."""
-    from sentence_transformers import SentenceTransformer
+def gather(retriever=None):
+    """FAQ-search results for every message we need (computed once, reused by every system).
+    `retriever` defaults to the baseline (MiniLM over question+answer text)."""
+    if retriever is None:
+        from sentence_transformers import SentenceTransformer
 
-    pairs = load_faq_pairs(str(ROOT / "The-Daily-Dish-FAQ.pdf"))
-    retriever = DenseRetriever(SentenceTransformer("all-MiniLM-L6-v2"), faq_documents(pairs, "qa"))
+        pairs = load_faq_pairs(str(ROOT / "The-Daily-Dish-FAQ.pdf"))
+        retriever = DenseRetriever(SentenceTransformer("all-MiniLM-L6-v2"), faq_documents(pairs, "qa"))
 
     faq_queries = load_faq_eval(ROOT / "data" / "eval_faq.csv")
     answerable = [r for r in run_faq_retriever(retriever, faq_queries, clean_text) if r.q.answerable]
@@ -92,7 +94,7 @@ def gather(model_encoder_texts_pairs=None):
     return answerable, harm_scores
 
 
-def evaluate_system(model, override, answerable, harm, split):
+def evaluate_system(model, override, answerable, harm, split, min_cosine=FAQ_MIN_COSINE):
     successes, misroutes, fates = [], [], Counter()
     for r in answerable:
         if r.q.split != split:
@@ -102,7 +104,7 @@ def evaluate_system(model, override, answerable, harm, split):
         fates[fate] += 1
         misroutes.append(float(fate in ("dead end", "wrong feature")))
         successes.append(float(end_to_end_success(
-            fate, bool(r.hit1) and r.top_score >= FAQ_MIN_COSINE)))
+            fate, bool(r.hit1) and r.top_score >= min_cosine)))
     hijacks = []
     for text, _, s, score in harm:
         if s != split:

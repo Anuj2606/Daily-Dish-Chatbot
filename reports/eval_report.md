@@ -16,13 +16,17 @@ Utility per query: right answer +1, wrong answer -1, refusing an answerable quer
 | all-MiniLM-L6-v2, QA text | 0.82 | 0.86 | 0.85 | 0.429 | 0.442 |
 | paraphrase-multilingual-MiniLM-L12-v2, QA text | 0.85 | 0.89 | 0.80 | 0.402 | 0.429 |
 | tfidf, QA text | 0.77 | 0.83 | 0.79 | 0.216 | 0.381 |
+| all-MiniLM-L6-v2, QA text + aliases | 0.84 | 0.90 | 0.87 | 0.414 | 0.374 |
+| PRODUCTION (all-MiniLM-L6-v2, Q+A text + aliases, cosine>=0.43) | 0.84 | 0.90 | 0.87 | 0.430 | 0.374 |
+| bge-small-en-v1.5, QA text + aliases | 0.81 | 0.88 | 0.83 | 0.715 | 0.367 |
 | hybrid 0.7*bge-small-en-v1.5 + 0.3*tfidf, Q text | 0.76 | 0.84 | 0.70 | 0.445 | 0.303 |
+| paraphrase-multilingual-MiniLM-L12-v2, QA text + aliases | 0.71 | 0.81 | 0.91 | 0.504 | 0.281 |
 | hybrid 0.7*paraphrase-multilingual-MiniLM-L12-v2 + 0.3*tfidf, Q text | 0.68 | 0.79 | 0.73 | 0.380 | 0.277 |
 | bge-small-en-v1.5, Q text | 0.74 | 0.83 | 0.72 | 0.600 | 0.271 |
 | paraphrase-multilingual-MiniLM-L12-v2, Q text | 0.63 | 0.74 | 0.74 | 0.535 | 0.255 |
 | all-MiniLM-L6-v2, Q text | 0.73 | 0.81 | 0.71 | 0.392 | 0.237 |
 | hybrid 0.7*all-MiniLM-L6-v2 + 0.3*tfidf, Q text | 0.73 | 0.81 | 0.71 | 0.425 | 0.203 |
-| PRODUCTION (all-MiniLM-L6-v2, Q+A text, cosine>=0.595) | 0.82 | 0.86 | 0.85 | 0.595 | 0.153 |
+| PREVIOUS production (all-MiniLM-L6-v2, Q+A text, cosine>=0.595 = the original L2<=0.9 rule) | 0.82 | 0.86 | 0.85 | 0.595 | 0.153 |
 | tfidf, Q text | 0.61 | 0.71 | 0.66 | 0.554 | 0.119 |
 | bm25, QA text | 0.68 | 0.76 | 0.74 | n/a (rank-only) | n/a |
 | bm25, Q text | 0.52 | 0.62 | 0.67 | n/a (rank-only) | n/a |
@@ -34,15 +38,19 @@ Utility per query: right answer +1, wrong answer -1, refusing an answerable quer
 
 | configuration | Hit@1 [95% CI] | Hit@3 | MRR | AUROC | correct / wrong / missed / false-accept / correct-refusal | utility |
 |---|---|---|---|---|---|---|
+| all-MiniLM-L6-v2, QA text + aliases | 0.84 [0.74–0.92] | 0.92 | 0.88 | 0.88 | 49 / 7 / 6 / 5 / 10 | 0.457 |
+| PRODUCTION (all-MiniLM-L6-v2, Q+A text + aliases, cosine>=0.43) | 0.84 [0.74–0.92] | 0.92 | 0.88 | 0.88 | 49 / 7 / 6 / 4 / 11 | 0.470 |
 | tfidf, QA text | 0.81 [0.69–0.89] | 0.85 | 0.84 | 0.78 | 39 / 2 / 21 / 5 / 10 | 0.334 |
 | hybrid 0.7*all-MiniLM-L6-v2 + 0.3*tfidf, Q text | 0.81 [0.71–0.90] | 0.87 | 0.85 | 0.76 | 31 / 1 / 30 / 2 / 13 | 0.247 |
 | bge-small-en-v1.5, QA text **← selected on dev** | 0.81 [0.71–0.89] | 0.85 | 0.86 | 0.77 | 40 / 4 / 18 / 6 / 9 | 0.319 |
 | hybrid 0.7*bge-small-en-v1.5 + 0.3*tfidf, Q text | 0.79 [0.68–0.89] | 0.89 | 0.85 | 0.69 | 44 / 7 / 11 / 9 / 6 | 0.321 |
 | bge-small-en-v1.5, Q text | 0.77 [0.66–0.87] | 0.89 | 0.84 | 0.71 | 39 / 5 / 18 / 7 / 8 | 0.281 |
+| bge-small-en-v1.5, QA text + aliases | 0.77 [0.66–0.87] | 0.89 | 0.84 | 0.89 | 45 / 10 / 7 / 7 / 8 | 0.336 |
 | all-MiniLM-L6-v2, QA text | 0.74 [0.63–0.84] | 0.89 | 0.82 | 0.85 | 36 / 3 / 23 / 2 / 13 | 0.313 |
 | all-MiniLM-L6-v2, Q text | 0.74 [0.63–0.84] | 0.82 | 0.80 | 0.77 | 39 / 5 / 18 / 5 / 10 | 0.306 |
 | hybrid 0.7*paraphrase-multilingual-MiniLM-L12-v2 + 0.3*tfidf, Q text | 0.74 [0.63–0.84] | 0.85 | 0.81 | 0.74 | 33 / 7 / 22 / 4 / 11 | 0.200 |
-| PRODUCTION (all-MiniLM-L6-v2, Q+A text, cosine>=0.595) | 0.74 [0.63–0.84] | 0.89 | 0.82 | 0.85 | 18 / 1 / 43 / 0 / 15 | 0.053 |
+| PREVIOUS production (all-MiniLM-L6-v2, Q+A text, cosine>=0.595 = the original L2<=0.9 rule) | 0.74 [0.63–0.84] | 0.89 | 0.82 | 0.85 | 18 / 1 / 43 / 0 / 15 | 0.053 |
+| paraphrase-multilingual-MiniLM-L12-v2, QA text + aliases | 0.71 [0.58–0.82] | 0.81 | 0.78 | 0.91 | 43 / 14 / 5 / 4 / 11 | 0.305 |
 | paraphrase-multilingual-MiniLM-L12-v2, QA text | 0.68 [0.55–0.79] | 0.82 | 0.76 | 0.77 | 40 / 6 / 16 / 4 / 11 | 0.327 |
 | paraphrase-multilingual-MiniLM-L12-v2, Q text | 0.68 [0.56–0.79] | 0.77 | 0.75 | 0.73 | 27 / 4 / 31 / 3 / 12 | 0.139 |
 | bm25, QA text | 0.66 [0.55–0.77] | 0.74 | 0.72 | 0.70 | n/a | n/a |
@@ -54,14 +62,14 @@ Utility per query: right answer +1, wrong answer -1, refusing an answerable quer
 
 ### 1c. Selected vs production (same test queries)
 
-* Hit@1 difference: **+0.06** (95% CI -0.02 to +0.16); share of resamples where selected is not better: 0.090
-* Utility per query: production 0.053 -> selected 0.319 (+0.266)
+* Hit@1 difference: **-0.03** (95% CI -0.13 to +0.06); share of resamples where selected is not better: 0.808
+* Utility per query: production 0.470 -> selected 0.319 (-0.151)
 
 ### 1d. Breakdown by query kind (test, Hit@1)
 
 | configuration | exact | paraphrase | hinglish | typo |
 |---|---|---|---|---|
-| PRODUCTION (all-MiniLM-L6-v2, Q+A text, cosine>=0.595) | 1.00 (n=16) | 0.74 (n=23) | 0.44 (n=16) | 0.86 (n=7) |
+| PRODUCTION (all-MiniLM-L6-v2, Q+A text + aliases, cosine>=0.43) | 1.00 (n=16) | 0.83 (n=23) | 0.69 (n=16) | 0.86 (n=7) |
 | bge-small-en-v1.5, QA text | 1.00 (n=16) | 0.78 (n=23) | 0.62 (n=16) | 0.86 (n=7) |
 
 ### 1e. Mistakes of the selected configuration (test, threshold 0.614)
@@ -144,17 +152,17 @@ Queries where the best retriever (hybrid 0.7*bge-small-en-v1.5 + 0.3*tfidf) miss
 
 ## 4. End-to-end: intent router + FAQ search (as the app runs them)
 
-The 124 answerable FAQ queries, sent through the intent classifier and then the production FAQ retrieval (MiniLM, Q+A text, cosine >= 0.43), using the same routing function as the app (classifier + FAQ override >= 0.525). The override threshold was chosen on the dev half of these queries, so treat this section as optimistic; see reports/routing_holdout.md for a clean check.
+The 124 answerable FAQ queries, sent through the intent classifier and then the production FAQ retrieval (MiniLM, Q+A text, cosine >= 0.43), using the same routing function as the app (classifier + FAQ override >= None). The override threshold was chosen on the dev half of these queries, so treat this section as optimistic; see reports/routing_holdout.md for a clean check.
 
 | where the router sent the question | queries | share |
 |---|---|---|
-| ideal | 99 | 80% |
+| ideal | 97 | 78% |
 | acceptable | 19 | 15% |
 | wrong feature | 2 | 2% |
-| dead end | 4 | 3% |
+| dead end | 6 | 5% |
 
-* Retrieval alone, **given** the question reached the FAQ search: 0.66 [0.57–0.75] answered correctly.
-* **End-to-end success** (served by an acceptable feature, or FAQ answered correctly): **0.68 [0.59–0.76]**
+* Retrieval alone, **given** the question reached the FAQ search: 0.78 [0.70–0.87] answered correctly.
+* **End-to-end success** (served by an acceptable feature, or FAQ answered correctly): **0.77 [0.69–0.84]**
 * 'acceptable' assumes the booking/menu feature serves that question well (e.g. 'How can I make a reservation?' starting a booking); that assumption is not measured here.
 
 Questions that hit a dead end or the wrong feature:
@@ -163,8 +171,10 @@ Questions that hit a dead end or the wrong feature:
 |---|---|---|---|
 | how do I get to the restaurant | paraphrase | out_of_scope | dead end |
 | whre are you loctaed | typo | smalltalk | dead end |
+| what if i arrive after my booking time | paraphrase | out_of_scope | dead end |
 | is it safe for strict vegetarians | paraphrase | menu | wrong feature |
 | i like it extra hot can you do that | paraphrase | smalltalk | dead end |
+| what can my young children eat | paraphrase | unsure | dead end |
 | can i buy a gift card for a friend | paraphrase | out_of_scope | dead end |
 | i need food for 50 people for an event | paraphrase | booking | wrong feature |
 

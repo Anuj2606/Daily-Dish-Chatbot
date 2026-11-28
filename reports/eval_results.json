@@ -44,6 +44,13 @@
       "test_utility": 0.3064935064935065,
       "threshold": 0.392
     },
+    "all-MiniLM-L6-v2, QA text + aliases": {
+      "test_hit1": 0.8387096774193549,
+      "test_mrr": 0.8830276196500105,
+      "test_auroc": 0.8849462365591397,
+      "test_utility": 0.4571428571428572,
+      "threshold": 0.414
+    },
     "hybrid 0.7*all-MiniLM-L6-v2 + 0.3*tfidf, Q text": {
       "test_hit1": 0.8064516129032258,
       "test_mrr": 0.8452472930295511,
@@ -71,6 +78,13 @@
       "test_auroc": 0.7344086021505376,
       "test_utility": 0.13896103896103898,
       "threshold": 0.535
+    },
+    "paraphrase-multilingual-MiniLM-L12-v2, QA text + aliases": {
+      "test_hit1": 0.7096774193548387,
+      "test_mrr": 0.7756190635435117,
+      "test_auroc": 0.9053763440860214,
+      "test_utility": 0.3051948051948052,
+      "threshold": 0.504
     },
     "hybrid 0.7*paraphrase-multilingual-MiniLM-L12-v2 + 0.3*tfidf, Q text": {
       "test_hit1": 0.7419354838709677,
@@ -100,6 +114,13 @@
       "test_utility": 0.28051948051948056,
       "threshold": 0.6
     },
+    "bge-small-en-v1.5, QA text + aliases": {
+      "test_hit1": 0.7741935483870968,
+      "test_mrr": 0.8367724867724867,
+      "test_auroc": 0.89247311827957,
+      "test_utility": 0.33636363636363636,
+      "threshold": 0.715
+    },
     "hybrid 0.7*bge-small-en-v1.5 + 0.3*tfidf, Q text": {
       "test_hit1": 0.7903225806451613,
       "test_mrr": 0.8454228550503393,
@@ -114,7 +135,14 @@
       "test_utility": null,
       "threshold": null
     },
-    "PRODUCTION (all-MiniLM-L6-v2, Q+A text, cosine>=0.595)": {
+    "PRODUCTION (all-MiniLM-L6-v2, Q+A text + aliases, cosine>=0.43)": {
+      "test_hit1": 0.8387096774193549,
+      "test_mrr": 0.8830276196500105,
+      "test_auroc": 0.8849462365591397,
+      "test_utility": 0.4701298701298702,
+      "threshold": 0.43
+    },
+    "PREVIOUS production (all-MiniLM-L6-v2, Q+A text, cosine>=0.595 = the original L2<=0.9 rule)": {
       "test_hit1": 0.7419354838709677,
       "test_mrr": 0.8217549923195084,
       "test_auroc": 0.853763440860215,
@@ -123,10 +151,10 @@
     }
   },
   "menu_filters_exact": 0.9777777777777777,
-  "end_to_end_success": 0.6774193548387096,
+  "end_to_end_success": 0.7661290322580645,
   "routing_fates": {
-    "ideal": 99,
-    "dead end": 4,
+    "ideal": 97,
+    "dead end": 6,
     "acceptable": 19,
     "wrong feature": 2
   },

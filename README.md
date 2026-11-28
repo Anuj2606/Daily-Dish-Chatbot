@@ -94,6 +94,18 @@ Biggest findings so far: the original `L2 ≤ 0.9` threshold refused ~70% of val
 
 ---
 
+## 🗣️ Hinglish aliases for FAQ search
+
+Each FAQ is indexed with its question+answer text **plus 5 alias phrasings** (mostly Hinglish, plus English paraphrases) from `data/faq_aliases.csv`; a FAQ scores as its best-matching text (`MaxPoolRetriever`, built by `build_faq_retriever`, the same code the app and the evaluation use).
+
+* Fresh holdout (62 FAQ questions, 22 Hinglish): Hinglish Hit@1 **0.14 → 0.77**, overall **0.48 → 0.71** (`reports/alias_holdout.md`)
+* **That check failed one of six pre-registered criteria**: false accepts on unanswerable questions went 3/8 → 4/8 (a single query at the threshold edge; n=8 cannot resolve the 0.10 margin). Details and the other five passes are in the report
+* Known weakness: wrong answers can still score high (e.g. a parking question matched the *location* FAQ). The margin between the top two matches is a much better trust signal than the raw score (48% vs 92% correct), the next thing to try
+* Add real logged questions to `data/faq_aliases.csv` (keep the same number per FAQ; `tests/test_faq_aliases.py` guards against echoing evaluation queries)
+* Experiment: `python scripts/experiment_aliases.py`; final check: `python scripts/holdout_aliases.py`
+
+---
+
 ## 🧠 Intent classifier (trained model) and routing
 
 Every message is classified into one of six intents: `faq`, `menu`, `booking`, `complaint`, `smalltalk`, `out_of_scope`.
@@ -101,7 +113,7 @@ Every message is classified into one of six intents: `faq`, `menu`, `booking`, `
 * Model: TF-IDF (word + character n-grams, so Hinglish and typos work) + logistic regression
 * Data: `data/intents_train.csv` + `data/intents_train_extra.csv` (457 messages: more FAQ phrasings plus hard negatives) and a separate `data/intents_test.csv` (150, never used for tuning); macro-F1 **0.87** vs 0.33 for the old regex router (`reports/intent_report.md`)
 * If the model is unsure (confidence below a threshold chosen with a cost model) the bot asks the user to clarify instead of guessing
-* **Retrieval override** (`routing.py`): if the classifier says "dead end" but the FAQ search matches strongly (cosine ≥ 0.525), trust the FAQ search
+* **Retrieval override** (`routing.py`): if the classifier says "dead end" but the FAQ search matches strongly, trust the FAQ search. Currently **off** (it was on at 0.525; with the aliases it tripled dev hijacks)
 * Retrain: `python scripts/train_intent.py` (`--no-extra` for the original data, `--embeddings` to compare sentence embeddings)
 * If `models/intent_clf.joblib` is missing or incompatible, the app falls back to the old keyword rules
 * The serialized classifier is tied to the scikit-learn version pinned in `requirements.txt`; retrain it after changing that version
@@ -165,6 +177,7 @@ Daily-Dish-Chatbot/
 ├── intent_classifier.py / canned_replies.py
 ├── faq_retrieval.py / eval_harness.py
 ├── routing.py
+├── data/faq_aliases.csv
 ├── data/ models/ reports/
 ├── faq_loader.py
 ├── scripts/build_faq_pdf.py

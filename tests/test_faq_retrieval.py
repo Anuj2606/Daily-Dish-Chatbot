@@ -36,7 +36,9 @@ from faq_retrieval import (  # noqa: E402
     LinearHybridRetriever,
     RrfHybridRetriever,
     TfidfRetriever,
+    build_faq_retriever,
     faq_documents,
+    load_aliases,
 )
 from intent_classifier import IntentClassifier  # noqa: E402
 from menu_search import load_menu, menu_item_text, parse_filters  # noqa: E402
@@ -144,9 +146,19 @@ def minilm():
 
 
 @pytest.fixture(scope="module")
-def minilm_runs(minilm, pairs, queries):
-    retriever = DenseRetriever(minilm, faq_documents(pairs, "qa"))
-    return run_faq_retriever(retriever, queries, clean_text)
+def aliases():
+    return load_aliases(ROOT / "data" / "faq_aliases.csv")
+
+
+@pytest.fixture(scope="module")
+def production_retriever(minilm, pairs, aliases):
+    """The retriever the app uses (numpy flavour; FAISS ranks identically, tested below)."""
+    return build_faq_retriever(minilm, pairs, aliases, use_faiss=False)
+
+
+@pytest.fixture(scope="module")
+def minilm_runs(production_retriever, queries):
+    return run_faq_retriever(production_retriever, queries, clean_text)
 
 
 # ---------- quality gates: no model needed ----------
@@ -176,10 +188,10 @@ def test_gate_menu_ranking_lexical():
 
 def test_gate_dense_ranking_quality(minilm_runs):
     test = faq_metrics(minilm_runs, "test")
-    assert np.mean(test["hit1"]) >= 0.65          # observed 0.76
-    assert np.mean(test["hit3"]) >= 0.80          # observed 0.89
+    assert np.mean(test["hit1"]) >= 0.75          # observed 0.84 (0.74 before the aliases)
+    assert np.mean(test["hit3"]) >= 0.85          # observed 0.92
     assert np.mean(faq_metrics(minilm_runs, "test", {"exact"})["hit1"]) >= 0.90
-    assert faq_auroc(minilm_runs, "test") >= 0.75  # observed 0.85
+    assert faq_auroc(minilm_runs, "test") >= 0.80  # observed 0.88
 
 
 def test_app_threshold_matches_what_the_harness_chooses_on_dev(minilm_runs):
@@ -226,7 +238,7 @@ def test_gate_end_to_end(minilm_runs):
     assert lo > 0.40
 
 
-def test_gate_routing_on_the_holdout(minilm):
+def test_gate_routing_on_the_holdout(production_retriever):
     """The shipped router must keep generalising to messages nobody tuned it on."""
     from collections import Counter
 
@@ -239,8 +251,7 @@ def test_gate_routing_on_the_holdout(minilm):
         model = IntentClassifier.load(ROOT / "models" / "intent_clf.joblib")
     except Exception:
         pytest.skip("intent model not loadable")
-    pairs = load_faq_pairs(str(ROOT / "The-Daily-Dish-FAQ.pdf"))
-    retriever = DenseRetriever(minilm, faq_documents(pairs, "qa"))
+    retriever = production_retriever
     holdout = load_faq_eval(ROOT / "data" / "holdout_faq.csv")
     answerable = [r for r in run_faq_retriever(retriever, holdout, clean_text) if r.q.answerable]
 
@@ -257,3 +268,48 @@ def test_gate_routing_on_the_holdout(minilm):
         decide_route(model.predict(t), retriever.scores(clean_text(t)).max(), FAQ_OVERRIDE_COSINE).route == "faq"
         for t in harm_texts)
     assert hijacked / len(harm_texts) <= 0.10  # observed 0.045
+
+
+# ---------- Hinglish aliases: regression gates ----------
+
+def test_gate_aliases_help_hinglish_retrieval(minilm, pairs, queries, minilm_runs):
+    """The reason the aliases exist. Same model, same queries, with vs without them."""
+    without = run_faq_retriever(build_faq_retriever(minilm, pairs, None, use_faiss=False),
+                                queries + load_faq_eval(ROOT / "data" / "holdout_faq.csv"), clean_text)
+    with_ = run_faq_retriever(build_faq_retriever(minilm, pairs, load_aliases(ROOT / "data" / "faq_aliases.csv"),
+                                                  use_faiss=False),
+                              queries + load_faq_eval(ROOT / "data" / "holdout_faq.csv"), clean_text)
+    h = lambda runs: np.mean(faq_metrics(runs, None, {"hinglish"})["hit1"])  # noqa: E731
+    assert h(with_) >= h(without) + 0.15  # observed about +0.34
+    assert np.mean(faq_metrics(with_)["hit1"]) >= np.mean(faq_metrics(without)["hit1"])
+
+
+def test_gate_fresh_holdout_two(production_retriever):
+    """holdout2 was written after the aliases were frozen and used for one decision only."""
+    queries = load_faq_eval(ROOT / "data" / "holdout2_faq.csv")
+    runs = run_faq_retriever(production_retriever, queries, clean_text)
+    m = faq_metrics(runs)
+    assert np.mean(m["hit1"]) >= 0.60  # observed 0.71 (0.48 before the aliases)
+    assert np.mean(faq_metrics(runs, None, {"hinglish"})["hit1"]) >= 0.60  # observed 0.77 (0.14 before)
+    assert utility(decision_outcomes(runs, FAQ_MIN_COSINE)) >= 0.15  # observed 0.30 (0.00 before)
+
+
+def test_production_retriever_faiss_and_numpy_agree(aliases):
+    pairs_ = load_faq_pairs(str(ROOT / "The-Daily-Dish-FAQ.pdf"))
+    plain = build_faq_retriever(FakeEncoder(), pairs_, aliases, use_faiss=False)
+    faiss_r = build_faq_retriever(FakeEncoder(), pairs_, aliases, use_faiss=True)
+    for q in ("gaadi lagane ki jagah", "do you accept upi", "wifi password", "kitne log baith sakte hai"):
+        a, b = plain.search(q, 5), faiss_r.search(q, 5)
+        assert [h.score for h in a] == pytest.approx([h.score for h in b], abs=1e-5)
+        if a[0].score - a[1].score > 1e-6:
+            assert a[0].index == b[0].index
+
+
+def test_build_without_aliases_is_the_plain_dense_retriever(aliases):
+    pairs_ = load_faq_pairs(str(ROOT / "The-Daily-Dish-FAQ.pdf"))
+    plain = DenseRetriever(FakeEncoder(), faq_documents(pairs_, "qa"))
+    built = build_faq_retriever(FakeEncoder(), pairs_, None, use_faiss=False)
+    assert built.scores("is there parking") == pytest.approx(plain.scores("is there parking"))
+    # and aliases can only add matches, never lower a FAQ's score
+    with_aliases = build_faq_retriever(FakeEncoder(), pairs_, aliases, use_faiss=False)
+    assert (with_aliases.scores("is there parking") >= plain.scores("is there parking") - 1e-9).all()

@@ -67,5 +67,13 @@ def test_dead_end_routes_are_exactly_the_ones_without_retrieval():
 
 
 def test_override_threshold_is_stricter_than_the_faq_answer_threshold():
-    """Otherwise the override could route a message to the FAQ only to answer 'not found'."""
-    assert FAQ_OVERRIDE_COSINE > FAQ_MIN_COSINE
+    """If the override is on, it must be stricter than the answer threshold; otherwise it
+    could route a message to the FAQ only to answer 'not found'. (None = override off.)"""
+    if FAQ_OVERRIDE_COSINE is not None:
+        assert FAQ_OVERRIDE_COSINE > FAQ_MIN_COSINE
+
+
+def test_override_is_off_in_production_with_aliases():
+    """With the Hinglish aliases the old 0.525 override tripled dev hijacks
+    (reports/alias_experiment.md). Turning it back on needs new evidence."""
+    assert FAQ_OVERRIDE_COSINE is None

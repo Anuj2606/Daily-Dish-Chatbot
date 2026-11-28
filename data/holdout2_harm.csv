@@ -1,0 +1,21 @@
+text,label
+mere order mein se ek item gayab tha,complaint
+waiter ne galat bill thama diya,complaint
+the soup was cold and watery,complaint
+we were made to wait forever for the bill,complaint
+dessert had a strange smell,complaint
+ghatiya service thi aaj,complaint
+my biryani had stones in it,complaint
+pranam ji,smalltalk
+bahut accha laga aapse baat karke,smalltalk
+catch you on the weekend,smalltalk
+greetings assistant,smalltalk
+much obliged for the info,smalltalk
+aap theek hai na,smalltalk
+what is the latest iphone,out_of_scope
+kal ka mausam kaisa rahega,out_of_scope
+narrate a fairy tale,out_of_scope
+who is the richest man in the world,out_of_scope
+how to learn python,out_of_scope
+find me a cheap flight to pune,out_of_scope
+convert 100 dollars to rupees,out_of_scope

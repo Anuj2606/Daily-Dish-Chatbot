@@ -1,0 +1,71 @@
+query,relevant_faqs,kind,split
+kitne baje tak order le lete ho raat ko,1,hinglish,holdout2
+what is the schedule for opening and shutting,1,paraphrase,holdout2
+pune mein exact kahan hai aapka outlet,2,hinglish,holdout2
+give me the full postal address,2,paraphrase,holdout2
+ek baar call karna hai kya number hai,3|6,hinglish,holdout2
+who do i call for a table or any doubt,3|6,paraphrase,holdout2
+gaadi ka tension nahi hona chahiye parking ka kya scene hai,4,hinglish,holdout2
+will my car be looked after,4,paraphrase,holdout2
+can i simply show up at night or should i inform you earlier,5|6,paraphrase,holdout2
+bina appointment ke sidha restaurant pahunch jaun kya,5|6,hinglish,holdout2
+table lock karne ka sahi tareeka kya hai,6|5,hinglish,holdout2
+which channels do you accept bookings through,6|5,paraphrase,holdout2
+family ke 14 log hai ek saath baith paayenge kya,7|10,hinglish,holdout2
+do you take very large groups,7|10,paraphrase,holdout2
+hum bahar hawa mein khana chahte hai,8,hinglish,holdout2
+can we have dinner in an open air setting,8,paraphrase,holdout2
+if the traffic delays us will the table go to someone else,9,paraphrase,holdout2
+kitni der wait karoge hamara,9,paraphrase,holdout2
+mummy papa ki 25th anniversary par kuch special ho sakta hai kya,10|7,hinglish,holdout2
+do you do surprise setups for celebrations,10|7,paraphrase,holdout2
+kis tarah ka khana serve karte hai aap log,11,hinglish,holdout2
+what is on the menu in terms of regional cooking,11,paraphrase,holdout2
+pehli baar aa rahe hai kya recommend karoge,12,hinglish,holdout2
+what is the star item on your menu,12,paraphrase,holdout2
+mere dost vegetarian hai unko dikkat toh nahi hogi,13|15,hinglish,holdout2
+do you have food for people who dont eat meat,13|15,paraphrase,holdout2
+veg thali alag chulhe par banti hai kya,14,hinglish,holdout2
+is there any cross contact between veg and non veg preparation,14,paraphrase,holdout2
+hum jain hai sirf pyaaz lahsun nahi khate,15|13,hinglish,holdout2
+can the chef avoid onion and garlic completely,15|13,paraphrase,holdout2
+mujhe gehu ka allergy hai,16,hinglish,holdout2
+are there any wheat free preparations,16,paraphrase,holdout2
+khana zyada teekha mat banana,17,paraphrase,holdout2
+can i request the cook to increase the spice,17,paraphrase,holdout2
+5 saal ke bachche ke liye kuch milega,18,paraphrase,holdout2
+do you serve small portions for children,18,paraphrase,holdout2
+menu ki photo ya link bhej do,19,paraphrase,holdout2
+i want to look at the dish list online first,19,paraphrase,holdout2
+khana ghar mangwana hai kaise,20,paraphrase,holdout2
+do you partner with any app for deliveries,20,paraphrase,holdout2
+wine ya whisky milti hai kya,21,hinglish,holdout2
+is there a bar counter,21,paraphrase,holdout2
+online payment kar du kya,22,paraphrase,holdout2
+do i need to carry cash,22,paraphrase,holdout2
+bill mein kya kya jodte hai,23,hinglish,holdout2
+are there hidden charges on the invoice,23,paraphrase,holdout2
+net chalane ke liye password chahiye,24,paraphrase,holdout2
+is there a hotspot for customers,24,paraphrase,holdout2
+papa wheelchair pe hai andar jaa payenge,25,hinglish,holdout2
+is there a lift or ramp for elderly guests,25,paraphrase,holdout2
+gift ke taur par dinner dena hai,26,hinglish,holdout2
+do you issue prepaid dining cards,26,paraphrase,holdout2
+is waqt konsi dish chef ne naya banayi hai,27,paraphrase,holdout2
+any limited time dishes today,27,paraphrase,holdout2
+office ke liye jaldi wala lunch,28,paraphrase,holdout2
+is there a fixed price lunch set,28,paraphrase,holdout2
+birthday ke liye cake bahar se mangwa lu,29,hinglish,holdout2
+will you charge us to serve a cake we bring,29,paraphrase,holdout2
+shorts pehen ke aa sakte hai kya,30,hinglish,holdout2
+do guests need to wear anything specific,30,paraphrase,holdout2
+50 logon ka order dena hai kitna time lagega,31,hinglish,holdout2
+do you do tiffin or party trays for events,31,paraphrase,holdout2
+do you provide a kids play zone,,unanswerable,holdout2
+is there live dj music on weekends,,unanswerable,holdout2
+can we smoke hookah after dinner,,unanswerable,holdout2
+do you have a private cabin for a business meeting,,unanswerable,holdout2
+is there a loyalty points app,,unanswerable,holdout2
+do you offer cooking classes,,unanswerable,holdout2
+can you ship food to another city,,unanswerable,holdout2
+what is your hygiene rating,,unanswerable,holdout2
