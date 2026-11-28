@@ -5,3 +5,6 @@ logs.txt
 feedback_log.csv
 reservations.csv
 .cache/
+*.db
+*.db-wal
+*.db-shm

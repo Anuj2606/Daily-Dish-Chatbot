@@ -19,8 +19,8 @@ their booking. A one-time code over SMS/WhatsApp is the proper fix (see README, 
 
 Rules (all in reservation.CONFIG): changes are allowed until `change_cutoff_min` before the
 booking; a changed slot must pass the same hours / notice / capacity rules as a new booking, and
-the capacity check does NOT count the booking's own seats. Every change is a new row with a higher
-version (see reservation.append_version), so nothing is overwritten.
+the capacity check does NOT count the booking's own seats. Every change bumps the booking's version and
+writes a history row (storage.Store); a change made from a stale copy is rejected, never merged blindly.
 """
 
 import re
@@ -33,17 +33,15 @@ from reservation import (
     _YES,
     CONFIG,
     ReservationState,
-    append_version,
     extract_name,
     extract_phone,
     extract_slots,
     fmt_date,
     fmt_time,
-    latest_rows,
     now_ist,
-    reservations_path,
     validate,
 )
+from storage import Conflict, NotFound, SlotFull, get_store
 
 # ============================================================
 # DETECTION
@@ -239,9 +237,8 @@ def _read_identity(state, text):
     return problems
 
 
-def _lookup(state, now, path, cfg):
-    mine = [r for r in latest_rows(path).values()
-            if r["phone"] == state.phone and _ref_matches(state.ref, r)]
+def _lookup(state, now, store, cfg):
+    mine = [r for r in store.bookings_for_phone(state.phone) if _ref_matches(state.ref, r)]
     if not mine:
         state.attempts += 1
         if state.attempts >= cfg["max_manage_attempts"]:
@@ -284,11 +281,11 @@ def _use_booking(state, row, now, cfg):
     return f"I found this booking:\n\n- {booking_line(row)}\n\n" + _ask_changes()
 
 
-def _preview(state, now, path, cfg):
+def _preview(state, now, store, cfg):
     """Validate the requested changes against the same rules as a new booking. -> (messages, valid_changes)"""
     tmp = ReservationState()
     tmp.slots = {**_slots(state.booking), **state.changes}
-    msgs = validate(tmp, now, path, cfg, exclude_id=state.booking["booking_id"])
+    msgs = validate(tmp, now, store, cfg, exclude_id=state.booking["booking_id"])
     valid = {k: v for k, v in state.changes.items() if k in tmp.slots and tmp.slots[k] == v}
     current = _slots(state.booking)
     return msgs, {k: v for k, v in valid.items() if v != current[k]}
@@ -306,14 +303,14 @@ def _change_summary(row, changes):
     return "\n".join(parts)
 
 
-def handle_manage_message(state, text, now=None, path=None, defer_check=None, cfg=CONFIG):
+def handle_manage_message(state, text, now=None, store=None, defer_check=None, cfg=CONFIG):
     """
     Process one message of a cancel / change conversation and return the reply.
     Returns None when the message is clearly about something else (so the caller can answer it
     normally and remind the guest that their request is still open).
     """
     now = now or now_ist(cfg)
-    path = path or reservations_path()
+    store = store or get_store()
     low = text.lower().strip(" .!?")
     other_question = defer_check or (lambda t: "?" in t)
 
@@ -326,7 +323,7 @@ def handle_manage_message(state, text, now=None, path=None, defer_check=None, cf
         state.action = "cancel" if is_cancel_request(text) else "modify"
         state.stage = "identify"
         problems = _read_identity(state, text)
-        return _advance_identify(state, problems, now, path, cfg)
+        return _advance_identify(state, problems, now, store, cfg)
 
     if _EXIT.search(low):
         state.reset()
@@ -340,7 +337,7 @@ def handle_manage_message(state, text, now=None, path=None, defer_check=None, cf
             if other_question(text):
                 return None
             return "Sorry, I didn't catch that. " + _ask_identity(state)
-        return _advance_identify(state, problems, now, path, cfg)
+        return _advance_identify(state, problems, now, store, cfg)
 
     # ---------- pick one of several ----------
     if state.stage == "pick":
@@ -361,7 +358,7 @@ def handle_manage_message(state, text, now=None, path=None, defer_check=None, cf
     # ---------- cancel: confirm ----------
     if state.stage == "confirm_cancel":
         if _is_yes(low):
-            return _do_cancel(state, now, path, cfg)
+            return _do_cancel(state, now, store, cfg)
         if _is_no(low):
             state.reset()
             return "Okay, your booking is **kept** as it was. 🙏"
@@ -372,7 +369,7 @@ def handle_manage_message(state, text, now=None, path=None, defer_check=None, cf
     # ---------- modify: collect changes ----------
     if state.stage in ("modify_collect", "modify_confirm"):
         if state.stage == "modify_confirm" and _is_yes(low):
-            return _do_modify(state, now, path, cfg)
+            return _do_modify(state, now, store, cfg)
         if _is_no(low):
             state.reset()
             return "Okay, nothing was changed. 🙏"
@@ -384,7 +381,7 @@ def handle_manage_message(state, text, now=None, path=None, defer_check=None, cf
             return "Sorry, I didn't catch that. " + (
                 _ask_changes() if state.stage == "modify_collect" else current_prompt(state))
         state.changes.update(new)
-        msgs, valid = _preview(state, now, path, cfg)
+        msgs, valid = _preview(state, now, store, cfg)
         state.changes = valid
         if not valid:
             state.stage = "modify_collect"
@@ -399,24 +396,28 @@ def handle_manage_message(state, text, now=None, path=None, defer_check=None, cf
     return None
 
 
-def _advance_identify(state, problems, now, path, cfg):
+def _advance_identify(state, problems, now, store, cfg):
     msgs = []
     if "invalid_phone" in problems:
         msgs.append("That doesn't look like a valid Indian mobile number: I need 10 digits starting with 6–9.")
     if state.phone and state.ref:
-        reply = _lookup(state, now, path, cfg)
+        reply = _lookup(state, now, store, cfg)
         return "\n\n".join(msgs + [reply]) if msgs else reply
     msgs.append(_ask_identity(state))
     return "\n\n".join(msgs)
 
 
-def _fresh(state, path):
+def _fresh(state, store):
     """The booking as it is NOW (someone may have changed it since we looked)."""
-    return latest_rows(path).get(state.booking["booking_id"])
+    return store.get_booking(state.booking["booking_id"])
 
 
-def _do_cancel(state, now, path, cfg):
-    row = _fresh(state, path)
+_CHANGED_ELSEWHERE = ("That booking was just changed from somewhere else, so to be safe I haven't touched it. "
+                      "Please say *cancel my booking* or *change my booking* to start again. 🙏")
+
+
+def _do_cancel(state, now, store, cfg):
+    row = _fresh(state, store)
     if row is None or row["status"] != "confirmed":
         state.reset()
         return "That booking has already been cancelled, so there is nothing more to do. 🙏"
@@ -424,15 +425,19 @@ def _do_cancel(state, now, path, cfg):
         reply = _too_late_reply(row, now, cfg)
         state.reset()
         return reply
-    append_version(path, row["booking_id"], {"status": "cancelled"}, now)
+    try:
+        store.cancel_booking(row["booking_id"], now, row["version"])
+    except (Conflict, NotFound):
+        state.reset()
+        return _CHANGED_ELSEWHERE
     line = booking_line(row)
     state.reset()
     state.attempts = 0
     return f"✅ **Booking cancelled.**\n\n- {line}\n\nWe hope to see you another time. Dhanyavaad! 🙏"
 
 
-def _do_modify(state, now, path, cfg):
-    row = _fresh(state, path)
+def _do_modify(state, now, store, cfg):
+    row = _fresh(state, store)
     if row is None or row["status"] != "confirmed":
         state.reset()
         return "That booking is no longer active, so I can't change it. Say *book a table* for a new one. 🙏"
@@ -441,16 +446,28 @@ def _do_modify(state, now, path, cfg):
         state.reset()
         return reply
     state.booking = row
-    msgs, valid = _preview(state, now, path, cfg)   # re-check: the slot may have filled up meanwhile
+    msgs, valid = _preview(state, now, store, cfg)   # re-check: the slot may have filled up meanwhile
     if msgs or not valid:
         state.changes = valid
         state.stage = "modify_collect"
         return "\n\n".join(msgs + [_ask_changes()]) if msgs else _ask_changes()
-    new_row = append_version(path, row["booking_id"], {
+    updates = {
         **({"guests": valid["party_size"]} if "party_size" in valid else {}),
         **({"date": valid["date"].isoformat()} if "date" in valid else {}),
         **({"time": valid["time"].strftime("%H:%M")} if "time" in valid else {}),
-    }, now)
+    }
+    try:
+        # the database re-checks capacity inside the same transaction as the write
+        new_row = store.update_booking(row["booking_id"], updates, now, row["version"], action="modified",
+                                       capacity=cfg["capacity_per_slot"], dining_minutes=cfg["dining_minutes"])
+    except SlotFull:
+        state.changes = {}
+        state.stage = "modify_collect"
+        return ("Sorry, that slot has just filled up while we were talking. Please choose another time or date. "
+                + _ask_changes())
+    except (Conflict, NotFound):
+        state.reset()
+        return _CHANGED_ELSEWHERE
     line = booking_line(new_row)
     state.reset()
     state.attempts = 0

@@ -1,6 +1,5 @@
 """Unit tests for reservation.py (no Streamlit, no model needed)."""
 
-import csv
 import sys
 from datetime import date, datetime, time
 from pathlib import Path
@@ -198,14 +197,13 @@ def test_nearest_slots_for_afternoon_gap():
 # ---------- full conversations ----------
 
 @pytest.fixture
-def chat(tmp_path):
+def chat(store):
     state = ReservationState()
-    path = str(tmp_path / "reservations.csv")
 
     def say(text, now=NOW):
-        return handle_message(state, text, now, path=path)
+        return handle_message(state, text, now, store=store)
 
-    say.state, say.path = state, path
+    say.state, say.store = state, store
     return say
 
 
@@ -234,11 +232,12 @@ def test_full_booking_flow(chat):
     assert "Booking confirmed" in r and "DD-" in r
     assert chat.state.stage == "idle"
 
-    rows = list(csv.DictReader(open(chat.path)))
+    rows = chat.store.all_bookings()
     assert len(rows) == 1
-    assert rows[0]["guests"] == "4" and rows[0]["time"] == "20:00"
+    assert rows[0]["guests"] == 4 and rows[0]["time"] == "20:00"
     assert rows[0]["phone"] == "+91 98765 43210"
-    assert rows[0]["status"] == "confirmed"
+    assert rows[0]["status"] == "confirmed" and rows[0]["booking_id"] in r
+    assert [h["action"] for h in chat.store.history()] == ["created"]
 
 
 def test_one_shot_skips_to_special_request(chat):
@@ -282,7 +281,7 @@ def test_party_too_large(chat):
     assert "events coordinator" in r and "How many guests" in r
 
 
-def test_capacity_full(chat, tmp_path):
+def test_capacity_full(chat):
     replies = []
     for _ in range(4):  # 12 + 12 + 12 = 36 fits in 40, the 4th does not
         replies.append(chat("book a table for 12 tomorrow at 8pm, name is Aman, 9876543210"))
@@ -301,7 +300,7 @@ def test_cancel_anytime(chat):
 
 def test_detour_returns_none_then_continues(chat):
     chat("book a table for 4")
-    reply = handle_message(chat.state, "do you have parking?", NOW, path=chat.path)
+    reply = handle_message(chat.state, "do you have parking?", NOW, store=chat.store)
     assert reply is None
     assert chat.state.stage == "collecting" and chat.state.asked == "date"
     assert "What time" in chat("tomorrow")

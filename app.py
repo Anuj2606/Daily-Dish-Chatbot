@@ -17,16 +17,13 @@ LEVEL 1 UPGRADES (this version)
 1. Caching                  -> model + FAISS index are built only once
 2. Confidence + source      -> every answer shows a match score and its FAQ
 3. Suggested question buttons -> one-click common questions
-4. Thumbs up/down feedback  -> saved to feedback_log.csv for later analysis
+4. Thumbs up/down feedback  -> saved to the database (feedback table) for later analysis
 """
-
-import csv
-import os
-from datetime import datetime
 
 import numpy as np
 import streamlit as st
 from sentence_transformers import SentenceTransformer
+from sqlalchemy.exc import SQLAlchemyError
 
 from answer_verifier import Candidate, decide_with_verdict, make_verifier
 from booking_management import (
@@ -35,7 +32,7 @@ from booking_management import (
     handle_manage_message as manage_handle,
     is_manage_query,
 )
-from canned_replies import canned_reply
+from canned_replies import RESTAURANT_PHONE, canned_reply
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
 from faq_retrieval import (
     FAQ_CLARIFY_K,
@@ -47,6 +44,7 @@ from faq_retrieval import (
 )
 from intent_classifier import IntentClassifier
 from routing import FAQ_OVERRIDE_COSINE, ROUTE_OF_LABEL, decide_route
+from storage import get_store
 from menu_search import (
     build_menu_embeddings,
     describe_filters,
@@ -63,13 +61,13 @@ from reservation import (
     current_prompt,
     handle_message as reservation_handle,
     is_reservation_query,
+    now_ist,
 )
 
 FAQ_PDF_PATH = "The-Daily-Dish-FAQ.pdf"
 MENU_FILE = "menu.csv"
 FAQ_ALIASES_FILE = "data/faq_aliases.csv"   # extra (mostly Hinglish) phrasings per FAQ
 INTENT_MODEL_FILE = "models/intent_clf.joblib"
-FEEDBACK_FILE = "feedback_log.csv"
 # FAQ answers need cosine similarity >= FAQ_MIN_COSINE (see faq_retrieval.py
 # for how it was chosen and measured); otherwise "I don't know".
 MENU_MIN_SCORE = 0.25     # cosine below this (no filters) = "no good match"
@@ -276,30 +274,51 @@ def menu_retrieval(processed_query):
     }
 
 
+def _bookings_unavailable(error):
+    """The database is down: say so plainly. The FAQ, menu and everything else keep working."""
+    print(f"[database unavailable] {type(error).__name__}: {str(error)[:200]}")
+    st.session_state.reservation.reset()
+    st.session_state.manage.reset()
+    return (f"Sorry, bookings are temporarily unavailable on my side. 🙏 Please try again in a few minutes, "
+            f"or call us on **{RESTAURANT_PHONE}** and we'll help right away.")
+
+
 def retrieval_agent(processed_query):
     if processed_query["intent"] == "manage":
-        reply = manage_handle(
-            st.session_state.manage,
-            processed_query["original_query"],
-            defer_check=_is_other_question,
-        )
+        try:
+            reply = manage_handle(
+                st.session_state.manage,
+                processed_query["original_query"],
+                defer_check=_is_other_question,
+            )
+        except SQLAlchemyError as error:
+            reply = _bookings_unavailable(error)
         if reply is not None:
             return {"type": "reservation", "text": reply}
         processed_query["intent"] = processed_query["fallback_intent"]
         processed_query["resume"] = "manage"
 
     if processed_query["intent"] == "reservation":
-        reply = reservation_handle(
-            st.session_state.reservation,
-            processed_query["original_query"],
-            defer_check=_is_other_question,
-        )
+        try:
+            reply = reservation_handle(
+                st.session_state.reservation,
+                processed_query["original_query"],
+                defer_check=_is_other_question,
+            )
+        except SQLAlchemyError as error:
+            reply = _bookings_unavailable(error)
         if reply is not None:
             return {"type": "reservation", "text": reply}
         # Not about the booking (e.g. "do you have parking?"): answer it
         # normally, then remind the user their booking is still open.
         processed_query["intent"] = processed_query["fallback_intent"]
         processed_query["resume"] = "reservation"
+
+    if processed_query["intent"] == "complaint":
+        try:   # keep the message so the manager can read it later; never let logging break the reply
+            get_store().add_complaint(now_ist(), processed_query["original_query"])
+        except SQLAlchemyError as error:
+            print(f"[complaint not saved] {type(error).__name__}")
 
     if processed_query["intent"] in ("complaint", "smalltalk", "out_of_scope", "clarify"):
         return {
@@ -488,23 +507,14 @@ def save_feedback(msg_index):
     value = st.session_state.get(f"feedback_{msg_index}")
     if value is None:
         return
-
     msg = st.session_state.messages[msg_index]
-    is_new_file = not os.path.exists(FEEDBACK_FILE)
-
-    with open(FEEDBACK_FILE, "a", newline="", encoding="utf-8") as f:
-        writer = csv.writer(f)
-        if is_new_file:
-            writer.writerow(
-                ["timestamp", "question", "answer", "confidence", "feedback"]
-            )
-        writer.writerow([
-            datetime.now().isoformat(timespec="seconds"),
-            msg.get("question", ""),
-            msg["content"],
-            "" if msg.get("confidence") is None else round(msg["confidence"], 3),
+    try:
+        get_store().add_feedback(
+            now_ist(), msg.get("question", ""), msg["content"], msg.get("confidence"),
             "thumbs_up" if value == 1 else "thumbs_down",
-        ])
+        )
+    except SQLAlchemyError as error:   # logging feedback must never break the chat
+        print(f"[feedback not saved] {type(error).__name__}")
 
 
 # ============================================================

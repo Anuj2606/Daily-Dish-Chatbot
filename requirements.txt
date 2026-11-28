@@ -8,3 +8,5 @@ tzdata
 scikit-learn==1.9.1
 joblib
 anthropic>=2.0
+sqlalchemy>=2.0
+psycopg2-binary

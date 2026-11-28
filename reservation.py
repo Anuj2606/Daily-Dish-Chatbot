@@ -30,15 +30,12 @@ Indian-restaurant specifics
     * Indian Standard Time (Streamlit Cloud servers run in UTC!)
 """
 
-import csv
-import os
 import re
-import uuid
 from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
-RESERVATIONS_FILE = "reservations.csv"
+from storage import SlotFull, get_store
 
 # All restaurant rules live here: change them, nothing else needs editing.
 CONFIG = {
@@ -534,96 +531,24 @@ def extract_slots(text, expecting, now, cfg=CONFIG):
 
 
 # ============================================================
-# STORAGE + AVAILABILITY
+# STORAGE + AVAILABILITY  (the database lives in storage.py)
 # ============================================================
 
-FIELDS = [
-    "booking_id", "created_at", "name", "phone", "guests", "date", "time",
-    "seating", "occasion", "diet", "notes", "status", "updated_at", "version",
-]
-# Every change (modify, cancel) appends a NEW row with the same booking_id and a higher
-# version; the latest row per booking is the truth, the earlier rows are the audit trail.
-
-
-def reservations_path():
-    """Where bookings live. DAILY_DISH_RESERVATIONS overrides the default (used by tests)."""
-    return os.environ.get("DAILY_DISH_RESERVATIONS", RESERVATIONS_FILE)
-
-
-def ensure_schema(path):
-    """Upgrade a file written before `updated_at` / `version` existed (header rewrite, rows kept)."""
-    if not os.path.exists(path):
-        return
-    with open(path, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        if reader.fieldnames == FIELDS:
-            return
-        rows = list(reader)
-    tmp = f"{path}.tmp"
-    with open(tmp, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
-        writer.writeheader()
-        for row in rows:
-            row.setdefault("version", "1")
-            row["version"] = row.get("version") or "1"
-            row["updated_at"] = row.get("updated_at") or row.get("created_at", "")
-            writer.writerow(row)
-    os.replace(tmp, path)
-
-
-def _read_rows(path):
-    """Every row ever written (all versions), old files included."""
-    if not os.path.exists(path):
-        return []
-    with open(path, newline="", encoding="utf-8") as f:
-        rows = list(csv.DictReader(f))
-    for row in rows:
-        row["version"] = row.get("version") or "1"
-        row["updated_at"] = row.get("updated_at") or row.get("created_at", "")
-    return rows
-
-
-def latest_rows(path):
-    """booking_id -> its newest row (what the booking looks like NOW)."""
-    latest = {}
-    for row in _read_rows(path):
-        latest[row["booking_id"]] = row   # file order = time order
-    return latest
-
-
-def booked_covers(path, day, t, cfg=CONFIG, exclude_id=None):
+def booked_covers(store, day, t, cfg=CONFIG, exclude_id=None):
     """
-    Guests already seated within the dining window around time `t`, counting only the
-    CURRENT version of confirmed bookings. `exclude_id`: leave one booking out (when that
-    booking is itself being moved, its own seats must not block the move).
+    Guests already seated within the dining window around time `t` (current, confirmed bookings).
+    `exclude_id`: leave one booking out, for when that booking is itself being moved.
     """
-    total = 0
-    for row in latest_rows(path).values():
-        if row["status"] != "confirmed" or row["date"] != day.isoformat() or row["booking_id"] == exclude_id:
-            continue
-        other = time.fromisoformat(row["time"])
-        if abs(_minutes(other) - _minutes(t)) < cfg["dining_minutes"]:
-            total += int(row["guests"])
-    return total
+    return store.covers(day.isoformat(), t.strftime("%H:%M"), cfg["dining_minutes"], exclude_id)
 
 
-def _append_row(path, row):
-    ensure_schema(path)
-    is_new = not os.path.exists(path)
-    with open(path, "a", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=FIELDS)
-        if is_new:
-            writer.writeheader()
-        writer.writerow(row)
-
-
-def save_reservation(slots, now, path=None):
-    path = path or reservations_path()
-    booking_id = "DD-" + uuid.uuid4().hex[:6].upper()
-    stamp = now.isoformat(timespec="seconds")
-    _append_row(path, {
-        "booking_id": booking_id,
-        "created_at": stamp,
+def save_reservation(slots, now, store, cfg=CONFIG):
+    """
+    Save a confirmed booking. The capacity check and the insert happen in ONE database
+    transaction, so two guests can never both take the last seats. Raises storage.SlotFull
+    if the slot filled up in the meantime.
+    """
+    return store.create_booking({
         "name": slots["name"],
         "phone": slots["phone"],
         "guests": slots["party_size"],
@@ -633,29 +558,14 @@ def save_reservation(slots, now, path=None):
         "occasion": slots.get("occasion", ""),
         "diet": slots.get("diet", ""),
         "notes": slots.get("notes", ""),
-        "status": "confirmed",
-        "updated_at": stamp,
-        "version": 1,
-    })
-    return booking_id
-
-
-def append_version(path, booking_id, updates, now):
-    """Write a new version of an existing booking (a change or a cancellation). Returns the new row."""
-    current = latest_rows(path)[booking_id]
-    new = dict(current)
-    new.update({k: str(v) for k, v in updates.items()})
-    new["version"] = str(int(current["version"]) + 1)
-    new["updated_at"] = now.isoformat(timespec="seconds")
-    _append_row(path, new)
-    return new
+    }, now, cfg["capacity_per_slot"], cfg["dining_minutes"])
 
 
 # ============================================================
 # VALIDATION — business rules
 # ============================================================
 
-def validate(state, now, path, cfg=CONFIG, exclude_id=None):
+def validate(state, now, store, cfg=CONFIG, exclude_id=None):
     """Drop any slot that breaks a rule; return messages explaining why."""
     s, msgs = state.slots, []
     today = now.date()
@@ -697,7 +607,7 @@ def validate(state, now, path, cfg=CONFIG, exclude_id=None):
 
     d, t, n = s.get("date"), s.get("time"), s.get("party_size")
     if d is not None and t is not None and n is not None:
-        if booked_covers(path, d, t, cfg, exclude_id) + n > cfg["capacity_per_slot"]:
+        if booked_covers(store, d, t, cfg, exclude_id) + n > cfg["capacity_per_slot"]:
             msgs.append(
                 f"We're fully booked around {fmt_time(t)} on {fmt_date(d)}. "
                 "Would you like a different time or date?"
@@ -787,7 +697,7 @@ def current_prompt(state):
     return question(state.asked or "party_size", state)
 
 
-def _advance(state, found, problems, now, path, cfg):
+def _advance(state, found, problems, now, store, cfg):
     """Store what we learnt, validate, and decide what to say next."""
     msgs = []
     for key, value in found.items():
@@ -800,7 +710,7 @@ def _advance(state, found, problems, now, path, cfg):
         msgs.append("That doesn't look like a valid Indian mobile number. "
                     "I need 10 digits starting with 6–9 (a +91 prefix is fine).")
 
-    msgs += validate(state, now, path, cfg)
+    msgs += validate(state, now, store, cfg)
 
     missing = next((k for k in REQUIRED_SLOTS if k not in state.slots), None)
     if missing:
@@ -815,7 +725,7 @@ def _advance(state, found, problems, now, path, cfg):
     return "\n\n".join(msgs)
 
 
-def handle_message(state, text, now=None, path=None,
+def handle_message(state, text, now=None, store=None,
                    defer_check=None, cfg=CONFIG):
     """
     Process one user message and return the bot's reply.
@@ -825,7 +735,7 @@ def handle_message(state, text, now=None, path=None,
     and then remind the user about the pending booking.
     """
     now = now or now_ist(cfg)
-    path = path or reservations_path()
+    store = store or get_store()
     low = text.lower().strip(" .!?")
     other_question = defer_check or (lambda t: "?" in t)
 
@@ -834,7 +744,7 @@ def handle_message(state, text, now=None, path=None,
         state.stage = "collecting"
         found, problems = extract_slots(text, None, now, cfg)
         intro = "Namaste! 🙏 I'd be happy to book a table for you."
-        return intro + "\n\n" + _advance(state, found, problems, now, path, cfg)
+        return intro + "\n\n" + _advance(state, found, problems, now, store, cfg)
 
     if _CANCEL.search(low):
         state.reset()
@@ -842,7 +752,14 @@ def handle_message(state, text, now=None, path=None,
 
     if state.stage == "confirming":
         if _YES.fullmatch(low):
-            booking_id = save_reservation(state.slots, now, path)
+            try:
+                booking_id = save_reservation(state.slots, now, store, cfg)
+            except SlotFull:
+                # someone else took the last seats between our check and the save
+                state.slots.pop("time", None)
+                state.stage, state.asked = "collecting", "time"
+                return ("Sorry, that time slot has just filled up while we were talking. "
+                        + question("time", state, cfg))
             s = state.slots
             state.reset()
             return (
@@ -858,7 +775,7 @@ def handle_message(state, text, now=None, path=None,
             if other_question(text):
                 return None
             return "Please reply **yes** to confirm, or tell me what to change."
-        return _advance(state, found, problems, now, path, cfg)
+        return _advance(state, found, problems, now, store, cfg)
 
     # stage == "collecting"
     if state.asked == "notes":
@@ -871,11 +788,11 @@ def handle_message(state, text, now=None, path=None,
             found.pop("meal_hint", None)
             state.slots["notes"] = text.strip()
         state.notes_done = True
-        return _advance(state, found, [], now, path, cfg)
+        return _advance(state, found, [], now, store, cfg)
 
     found, problems = extract_slots(text, state.asked, now, cfg)
     if not found and not problems:
         if other_question(text):
             return None
         return "Sorry, I didn't catch that. " + question(state.asked, state, cfg)
-    return _advance(state, found, problems, now, path, cfg)
+    return _advance(state, found, problems, now, store, cfg)

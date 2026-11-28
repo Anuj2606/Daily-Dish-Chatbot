@@ -1,6 +1,5 @@
 """Book, then cancel or change, through the real Streamlit app (real routing, real model, temp storage)."""
 
-import csv
 import os
 import re
 import sys
@@ -21,14 +20,15 @@ def app(tmp_path, monkeypatch):
         pytest.skip(f"embedding model not available: {type(error).__name__}")
     from streamlit.testing.v1 import AppTest
 
-    store = tmp_path / "reservations.csv"
-    monkeypatch.setenv("DAILY_DISH_RESERVATIONS", str(store))     # never touch the real bookings file
+    url = f"sqlite:///{tmp_path / 'bookings.db'}"
+    monkeypatch.setenv("DATABASE_URL", url)                        # never touch the real database
     monkeypatch.delenv("DAILY_DISH_VERIFY", raising=False)
     old = os.getcwd()
     os.chdir(ROOT)
     at = AppTest.from_file(str(ROOT / "app.py"), default_timeout=300).run()
     assert not at.exception, [e.value for e in at.exception]
-    at.store = store
+    import storage
+    at.store = storage.get_store(url)
     yield at
     os.chdir(old)
 
@@ -41,7 +41,8 @@ def say(at, text):
 
 
 def rows(at):
-    return list(csv.DictReader(open(at.store, encoding="utf-8")))
+    """Every version ever written, oldest first."""
+    return at.store.history()
 
 
 def book(at):
@@ -77,7 +78,7 @@ def test_book_then_change_the_guest_count(app):
     text, _ = say(app, "yes")
     assert "Booking updated" in text
     history = rows(app)
-    assert [(r["version"], r["guests"]) for r in history] == [("1", "4"), ("2", "6")]
+    assert [(r["version"], r["guests"]) for r in history] == [(1, 4), (2, 6)]
 
 
 def test_hinglish_cancel_request_is_understood(app):

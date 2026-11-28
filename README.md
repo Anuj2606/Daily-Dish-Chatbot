@@ -158,15 +158,31 @@ Re-run the experiments: `python scripts/experiment_routing.py`, `python scripts/
 
 ---
 
+## 🗄️ Database
+
+Bookings, feedback and complaints live in a database (`storage.py`, SQLAlchemy), not in CSV files.
+
+* **Locally:** nothing to set up. A SQLite file `dailydish.db` is created next to the app (git-ignored)
+* **Deployed:** set `DATABASE_URL` to an external Postgres, e.g. a free one from Neon or Supabase (`postgresql://user:pass@host:5432/dbname`). **Streamlit Cloud wipes the local disk on restart, so without this the bookings of a deployed app disappear.** On Streamlit Cloud put it under *Settings → Secrets* as `DATABASE_URL = "..."`
+* Tables: `bookings` (current state), `booking_events` (one snapshot per change: the audit trail), `feedback`, `complaints`, `schema_version`. Migrations run automatically at start-up
+* **Race-safe:** the capacity check and the insert share one transaction, serialised per date (SQLite `BEGIN IMMEDIATE`, Postgres advisory lock); changes carry a version, so two edits of one booking cannot overwrite each other. Tested with genuinely concurrent threads on both databases
+* **If the database is down** the bot says bookings are temporarily unavailable (with the restaurant's phone number); the FAQ, menu and chat keep working
+* **Move old CSV data in:** `python scripts/migrate_csv_to_db.py` (add `--dry-run` first; safe to run twice; the CSV files are never modified)
+* Complaint messages are stored as typed so a manager can read them. They can contain personal details: decide a retention period before real use
+* Tests: SQLite always; set `TEST_DATABASE_URL=postgresql://...` to run the same tests on Postgres too (CI does)
+* **Backups are your job:** use your Postgres provider's backups. SQLite: copy `dailydish.db` while the app is stopped
+
+---
+
 ## ✏️ Cancel or change a booking
 
 Say *"cancel my booking"*, *"change my booking"*, *"booking cancel karna hai"* or *"time badalna hai"*.
 
 * **Identity:** the mobile number it was booked with, plus the booking ID **or** the name on it. Wrong details get the same vague answer whichever part was wrong, and after 3 failed attempts in a session the bot asks the guest to phone the restaurant. **This is a speed bump, not real authentication** (anyone who knows a guest's number and name could act on their booking); an SMS/WhatsApp one-time code is the proper fix
 * **Rules** (in `reservation.CONFIG`): changes only up to 2 hours before the booking; a changed slot passes the same hours / notice / capacity checks as a new booking, and the booking's own seats are not counted against itself; the slot is re-checked when the guest confirms
-* **History:** nothing is overwritten. Every change appends a new row with a higher `version`, and the latest row per booking ID is the truth. Old booking files are upgraded automatically
+* **History:** nothing is overwritten. Every change bumps the booking's `version` and writes a snapshot to the `booking_events` table; a change made from a stale copy is rejected instead of silently overwriting someone else's
 * "What is your cancellation policy?" gets a direct answer; ordinary messages ("I want to cancel my order", "change the spice level") do not start the flow
-* Bookings path can be overridden with `DAILY_DISH_RESERVATIONS` (used by the tests so they never touch real bookings)
+* The tests point `DATABASE_URL` at a temporary database, so they never touch real bookings
 * Not covered yet: changing the name, phone or special requests; fees or refunds; notifying anyone (there is no SMS/WhatsApp)
 
 ---
@@ -181,7 +197,7 @@ Type *"Book a table for 4 kal raat 8 baje"* and the bot fills the booking detail
 * Validates Indian mobile numbers (10 digits, starts with 6-9, `+91` allowed)
 * Captures Jain / no onion-garlic, pure-veg, birthday, kitty party requests
 * Capacity check, same-day notice, Indian Standard Time
-* Saves to `reservations.csv` (git-ignored: it contains customer phone numbers)
+* Saved in the database (see **Database** above): the capacity check and the save happen in one transaction, so two guests can never take the last seats
 * Restaurant rules (hours, capacity, max party) live in `CONFIG` in `reservation.py`
 
 Run the tests with `python -m pytest -q`.
@@ -210,7 +226,7 @@ Daily-Dish-Chatbot/
 │
 ├── app.py
 ├── menu_search.py / menu.csv
-├── reservation.py / booking_management.py
+├── reservation.py / booking_management.py / storage.py
 ├── intent_classifier.py / canned_replies.py
 ├── faq_retrieval.py / eval_harness.py
 ├── routing.py
