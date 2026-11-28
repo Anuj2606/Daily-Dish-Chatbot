@@ -435,12 +435,11 @@ st.write(
 
 clicked_question = None
 
-if not st.session_state.messages:
-    st.caption("Try one of these:")
-    cols = st.columns(2)
-    for i, question in enumerate(SUGGESTED_QUESTIONS):
-        if cols[i % 2].button(question, key=f"suggest_{i}", use_container_width=True):
-            clicked_question = question
+st.caption("Try one of these:")
+cols = st.columns(2)
+for i, question in enumerate(SUGGESTED_QUESTIONS):
+    if cols[i % 2].button(question, key=f"suggest_{i}", use_container_width=True):
+        clicked_question = question
 
 typed_question = st.chat_input("Ask your question here...")
 user_query = typed_question or clicked_question

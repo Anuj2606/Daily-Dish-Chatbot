@@ -8,6 +8,7 @@ from pathlib import Path
 
 import numpy as np
 import pytest
+import joblib
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
@@ -148,6 +149,17 @@ def test_committed_model_artifact_loads():
     assert model.predict("table for 4 tomorrow").label == "booking"
     assert 0.2 < model.threshold < 0.9
     assert model.meta.get("n_train", 0) >= 450  # trained on base + extra data
+
+
+def test_load_rejects_model_from_different_sklearn_version(trained, tmp_path):
+    path = tmp_path / "m.joblib"
+    IntentClassifier(trained, 0.4).save(path)
+    blob = joblib.load(path)
+    blob["meta"]["sklearn_version"] = "0.0"
+    joblib.dump(blob, path)
+
+    with pytest.raises(ValueError, match="Install the project's requirements"):
+        IntentClassifier.load(path)
 
 
 # ---------- confidence threshold ----------

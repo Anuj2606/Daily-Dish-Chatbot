@@ -104,6 +104,7 @@ Every message is classified into one of six intents: `faq`, `menu`, `booking`, `
 * **Retrieval override** (`routing.py`): if the classifier says "dead end" but the FAQ search matches strongly (cosine ≥ 0.525), trust the FAQ search
 * Retrain: `python scripts/train_intent.py` (`--no-extra` for the original data, `--embeddings` to compare sentence embeddings)
 * If `models/intent_clf.joblib` is missing or incompatible, the app falls back to the old keyword rules
+* The serialized classifier is tied to the scikit-learn version pinned in `requirements.txt`; retrain it after changing that version
 
 **The dead-end fix** (`reports/routing_experiment.md`, `reports/routing_holdout.md`): FAQ questions sent to a dead end ("I can only help with...") dropped from 36% to 16% on a never-seen holdout (95% CI for the reduction +9 to +33 points). Most of the gain came from the extra training data; the override adds a small safety net. Lesson: adding data created a spurious feature ("restaurant" → FAQ), fixed with hard negatives; and the first metric turned out to be flawed, which was found by comparing per-query outcomes.
 

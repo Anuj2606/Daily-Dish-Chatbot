@@ -222,7 +222,15 @@ class IntentClassifier:
     @classmethod
     def load(cls, path):
         blob = joblib.load(path)
-        return cls(blob["pipeline"], blob["threshold"], blob.get("meta", {}))
+        meta = blob.get("meta", {})
+        model_version = meta.get("sklearn_version")
+        if model_version and model_version != sklearn.__version__:
+            raise ValueError(
+                f"Intent model was trained with scikit-learn {model_version}, "
+                f"but the current version is {sklearn.__version__}. "
+                "Install the project's requirements or retrain the model."
+            )
+        return cls(blob["pipeline"], blob["threshold"], meta)
 
 
 # ============================================================
