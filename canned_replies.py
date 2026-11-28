@@ -12,7 +12,7 @@ RESTAURANT_PHONE = "+91 20 1234 5678"
 
 CAPABILITIES = (
     "🍛 **Explore the menu**: *\"veg starters under ₹250\"*, *\"Jain options\"*, *\"kuch teekha\"*\n"
-    "🪑 **Book a table**: *\"table for 4 kal raat 8 baje\"*\n"
+    "🪑 **Book, change or cancel a table**: *\"table for 4 kal raat 8 baje\"*, *\"cancel my booking\"*\n"
     "❓ **Ask about the restaurant**: timings, parking, delivery, payments, events"
 )
 

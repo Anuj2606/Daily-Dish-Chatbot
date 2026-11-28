@@ -54,6 +54,8 @@ CONFIG = {
     "min_advance_min": 60,            # same-day bookings need 1 hour notice
     "capacity_per_slot": 40,          # guests seated at the same time
     "dining_minutes": 90,             # how long a table is occupied
+    "change_cutoff_min": 120,         # cancel / modify only up to 2 hours before the booking
+    "max_manage_attempts": 3,         # failed identity checks per session before we say "please call us"
 }
 
 REQUIRED_SLOTS = ["party_size", "date", "time", "name", "phone"]
@@ -537,22 +539,67 @@ def extract_slots(text, expecting, now, cfg=CONFIG):
 
 FIELDS = [
     "booking_id", "created_at", "name", "phone", "guests", "date", "time",
-    "seating", "occasion", "diet", "notes", "status",
+    "seating", "occasion", "diet", "notes", "status", "updated_at", "version",
 ]
+# Every change (modify, cancel) appends a NEW row with the same booking_id and a higher
+# version; the latest row per booking is the truth, the earlier rows are the audit trail.
+
+
+def reservations_path():
+    """Where bookings live. DAILY_DISH_RESERVATIONS overrides the default (used by tests)."""
+    return os.environ.get("DAILY_DISH_RESERVATIONS", RESERVATIONS_FILE)
+
+
+def ensure_schema(path):
+    """Upgrade a file written before `updated_at` / `version` existed (header rewrite, rows kept)."""
+    if not os.path.exists(path):
+        return
+    with open(path, newline="", encoding="utf-8") as f:
+        reader = csv.DictReader(f)
+        if reader.fieldnames == FIELDS:
+            return
+        rows = list(reader)
+    tmp = f"{path}.tmp"
+    with open(tmp, "w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=FIELDS, extrasaction="ignore")
+        writer.writeheader()
+        for row in rows:
+            row.setdefault("version", "1")
+            row["version"] = row.get("version") or "1"
+            row["updated_at"] = row.get("updated_at") or row.get("created_at", "")
+            writer.writerow(row)
+    os.replace(tmp, path)
 
 
 def _read_rows(path):
+    """Every row ever written (all versions), old files included."""
     if not os.path.exists(path):
         return []
     with open(path, newline="", encoding="utf-8") as f:
-        return list(csv.DictReader(f))
+        rows = list(csv.DictReader(f))
+    for row in rows:
+        row["version"] = row.get("version") or "1"
+        row["updated_at"] = row.get("updated_at") or row.get("created_at", "")
+    return rows
 
 
-def booked_covers(path, day, t, cfg=CONFIG):
-    """Guests already seated within the dining window around time `t`."""
-    total = 0
+def latest_rows(path):
+    """booking_id -> its newest row (what the booking looks like NOW)."""
+    latest = {}
     for row in _read_rows(path):
-        if row["status"] != "confirmed" or row["date"] != day.isoformat():
+        latest[row["booking_id"]] = row   # file order = time order
+    return latest
+
+
+def booked_covers(path, day, t, cfg=CONFIG, exclude_id=None):
+    """
+    Guests already seated within the dining window around time `t`, counting only the
+    CURRENT version of confirmed bookings. `exclude_id`: leave one booking out (when that
+    booking is itself being moved, its own seats must not block the move).
+    """
+    total = 0
+    for row in latest_rows(path).values():
+        if row["status"] != "confirmed" or row["date"] != day.isoformat() or row["booking_id"] == exclude_id:
             continue
         other = time.fromisoformat(row["time"])
         if abs(_minutes(other) - _minutes(t)) < cfg["dining_minutes"]:
@@ -560,35 +607,55 @@ def booked_covers(path, day, t, cfg=CONFIG):
     return total
 
 
-def save_reservation(slots, now, path=RESERVATIONS_FILE):
-    booking_id = "DD-" + uuid.uuid4().hex[:6].upper()
+def _append_row(path, row):
+    ensure_schema(path)
     is_new = not os.path.exists(path)
     with open(path, "a", newline="", encoding="utf-8") as f:
         writer = csv.DictWriter(f, fieldnames=FIELDS)
         if is_new:
             writer.writeheader()
-        writer.writerow({
-            "booking_id": booking_id,
-            "created_at": now.isoformat(timespec="seconds"),
-            "name": slots["name"],
-            "phone": slots["phone"],
-            "guests": slots["party_size"],
-            "date": slots["date"].isoformat(),
-            "time": slots["time"].strftime("%H:%M"),
-            "seating": slots.get("seating", ""),
-            "occasion": slots.get("occasion", ""),
-            "diet": slots.get("diet", ""),
-            "notes": slots.get("notes", ""),
-            "status": "confirmed",
-        })
+        writer.writerow(row)
+
+
+def save_reservation(slots, now, path=None):
+    path = path or reservations_path()
+    booking_id = "DD-" + uuid.uuid4().hex[:6].upper()
+    stamp = now.isoformat(timespec="seconds")
+    _append_row(path, {
+        "booking_id": booking_id,
+        "created_at": stamp,
+        "name": slots["name"],
+        "phone": slots["phone"],
+        "guests": slots["party_size"],
+        "date": slots["date"].isoformat(),
+        "time": slots["time"].strftime("%H:%M"),
+        "seating": slots.get("seating", ""),
+        "occasion": slots.get("occasion", ""),
+        "diet": slots.get("diet", ""),
+        "notes": slots.get("notes", ""),
+        "status": "confirmed",
+        "updated_at": stamp,
+        "version": 1,
+    })
     return booking_id
+
+
+def append_version(path, booking_id, updates, now):
+    """Write a new version of an existing booking (a change or a cancellation). Returns the new row."""
+    current = latest_rows(path)[booking_id]
+    new = dict(current)
+    new.update({k: str(v) for k, v in updates.items()})
+    new["version"] = str(int(current["version"]) + 1)
+    new["updated_at"] = now.isoformat(timespec="seconds")
+    _append_row(path, new)
+    return new
 
 
 # ============================================================
 # VALIDATION — business rules
 # ============================================================
 
-def validate(state, now, path, cfg=CONFIG):
+def validate(state, now, path, cfg=CONFIG, exclude_id=None):
     """Drop any slot that breaks a rule; return messages explaining why."""
     s, msgs = state.slots, []
     today = now.date()
@@ -630,7 +697,7 @@ def validate(state, now, path, cfg=CONFIG):
 
     d, t, n = s.get("date"), s.get("time"), s.get("party_size")
     if d is not None and t is not None and n is not None:
-        if booked_covers(path, d, t, cfg) + n > cfg["capacity_per_slot"]:
+        if booked_covers(path, d, t, cfg, exclude_id) + n > cfg["capacity_per_slot"]:
             msgs.append(
                 f"We're fully booked around {fmt_time(t)} on {fmt_date(d)}. "
                 "Would you like a different time or date?"
@@ -748,7 +815,7 @@ def _advance(state, found, problems, now, path, cfg):
     return "\n\n".join(msgs)
 
 
-def handle_message(state, text, now=None, path=RESERVATIONS_FILE,
+def handle_message(state, text, now=None, path=None,
                    defer_check=None, cfg=CONFIG):
     """
     Process one user message and return the bot's reply.
@@ -758,6 +825,7 @@ def handle_message(state, text, now=None, path=RESERVATIONS_FILE,
     and then remind the user about the pending booking.
     """
     now = now or now_ist(cfg)
+    path = path or reservations_path()
     low = text.lower().strip(" .!?")
     other_question = defer_check or (lambda t: "?" in t)
 

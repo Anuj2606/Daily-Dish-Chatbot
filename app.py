@@ -29,6 +29,12 @@ import streamlit as st
 from sentence_transformers import SentenceTransformer
 
 from answer_verifier import Candidate, decide_with_verdict, make_verifier
+from booking_management import (
+    ManageState,
+    current_prompt as manage_prompt,
+    handle_manage_message as manage_handle,
+    is_manage_query,
+)
 from canned_replies import canned_reply
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
 from faq_retrieval import (
@@ -157,6 +163,9 @@ VERIFY_FLOOR = FAQ_MIN_COSINE   # questions whose best score is below this never
 
 if "reservation" not in st.session_state:
     st.session_state.reservation = ReservationState()
+# cancelling / changing an existing booking is its own small conversation
+if "manage" not in st.session_state:
+    st.session_state.manage = ManageState()
 
 
 def _is_other_question(text):
@@ -189,6 +198,9 @@ def query_understanding_agent(user_query):
     cleaned_query = clean_text(user_query)
     filters = parse_filters(user_query)  # original text: keeps "₹250"
     booking_active = st.session_state.reservation.stage != "idle"
+    # "cancel my booking" must NOT reach the classifier: it would read it as a NEW booking.
+    # A high-precision rule routes it (and an open cancel/change conversation) first.
+    manage_active = st.session_state.manage.stage != "idle" or is_manage_query(user_query)
 
     prediction = intent_model.predict(user_query) if intent_model else None
     faq_score = faq_retriever.search(cleaned_query, 1)[0].score
@@ -203,6 +215,8 @@ def query_understanding_agent(user_query):
 
     if booking_active:
         intent, intent_label = "reservation", "booking in progress"
+    elif manage_active:
+        intent, intent_label = "manage", "cancel / change booking"
     elif prediction is None:
         intent = rule_based_route(user_query, filters)
         intent_label = f"{intent} (keyword rules)"
@@ -263,6 +277,17 @@ def menu_retrieval(processed_query):
 
 
 def retrieval_agent(processed_query):
+    if processed_query["intent"] == "manage":
+        reply = manage_handle(
+            st.session_state.manage,
+            processed_query["original_query"],
+            defer_check=_is_other_question,
+        )
+        if reply is not None:
+            return {"type": "reservation", "text": reply}
+        processed_query["intent"] = processed_query["fallback_intent"]
+        processed_query["resume"] = "manage"
+
     if processed_query["intent"] == "reservation":
         reply = reservation_handle(
             st.session_state.reservation,
@@ -274,7 +299,7 @@ def retrieval_agent(processed_query):
         # Not about the booking (e.g. "do you have parking?"): answer it
         # normally, then remind the user their booking is still open.
         processed_query["intent"] = processed_query["fallback_intent"]
-        processed_query["resume"] = True
+        processed_query["resume"] = "reservation"
 
     if processed_query["intent"] in ("complaint", "smalltalk", "out_of_scope", "clarify"):
         return {
@@ -523,7 +548,11 @@ if user_query:
     processed = query_understanding_agent(user_query)
     retrieved = retrieval_agent(processed)
     response = response_generation_agent(retrieved)
-    if processed.get("resume"):
+    if processed.get("resume") == "manage":
+        response["text"] += (
+            "\n\n---\n📌 *Your booking change is still open.* " + manage_prompt(st.session_state.manage)
+        )
+    elif processed.get("resume"):
         response["text"] += (
             "\n\n---\n📌 *Your table booking is still in progress.* "
             + current_prompt(st.session_state.reservation)

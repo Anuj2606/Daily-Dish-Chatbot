@@ -158,6 +158,19 @@ Re-run the experiments: `python scripts/experiment_routing.py`, `python scripts/
 
 ---
 
+## ✏️ Cancel or change a booking
+
+Say *"cancel my booking"*, *"change my booking"*, *"booking cancel karna hai"* or *"time badalna hai"*.
+
+* **Identity:** the mobile number it was booked with, plus the booking ID **or** the name on it. Wrong details get the same vague answer whichever part was wrong, and after 3 failed attempts in a session the bot asks the guest to phone the restaurant. **This is a speed bump, not real authentication** (anyone who knows a guest's number and name could act on their booking); an SMS/WhatsApp one-time code is the proper fix
+* **Rules** (in `reservation.CONFIG`): changes only up to 2 hours before the booking; a changed slot passes the same hours / notice / capacity checks as a new booking, and the booking's own seats are not counted against itself; the slot is re-checked when the guest confirms
+* **History:** nothing is overwritten. Every change appends a new row with a higher `version`, and the latest row per booking ID is the truth. Old booking files are upgraded automatically
+* "What is your cancellation policy?" gets a direct answer; ordinary messages ("I want to cancel my order", "change the spice level") do not start the flow
+* Bookings path can be overridden with `DAILY_DISH_RESERVATIONS` (used by the tests so they never touch real bookings)
+* Not covered yet: changing the name, phone or special requests; fees or refunds; notifying anyone (there is no SMS/WhatsApp)
+
+---
+
 ## 🍛 Table Reservations (Indian restaurant style)
 
 Type *"Book a table for 4 kal raat 8 baje"* and the bot fills the booking details from your message, asks only for what is missing, validates, and confirms.
@@ -197,7 +210,7 @@ Daily-Dish-Chatbot/
 │
 ├── app.py
 ├── menu_search.py / menu.csv
-├── reservation.py
+├── reservation.py / booking_management.py
 ├── intent_classifier.py / canned_replies.py
 ├── faq_retrieval.py / eval_harness.py
 ├── routing.py
