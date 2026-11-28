@@ -105,7 +105,7 @@ def test_aliases_do_not_echo_any_evaluation_query():
     from eval_harness import load_faq_eval
 
     aliases = [a for v in load_aliases(ALIASES_CSV).values() for a in v]
-    queries = [q.query for name in ("eval_faq.csv", "holdout_faq.csv", "holdout2_faq.csv", "holdout3_faq.csv")
+    queries = [q.query for name in ("eval_faq.csv", "holdout_faq.csv", "holdout2_faq.csv", "holdout3_faq.csv", "holdout4_faq.csv")
                if (ROOT / "data" / name).exists()
                for q in load_faq_eval(ROOT / "data" / name)]
     vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit(aliases + queries)

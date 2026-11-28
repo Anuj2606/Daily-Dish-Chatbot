@@ -1,0 +1,113 @@
+query,relevant_faqs,kind,split
+do you serve dinner after eleven,1,paraphrase,holdout4
+restaurant ka closing time kya rehta hai,1,hinglish,holdout4
+which locality are you in,2,paraphrase,holdout4
+kis ilaake mein hai aapka restaurant,2,hinglish,holdout4
+need your contact details to call,3|6,paraphrase,holdout4
+phone par baat karni hai kis number par karu,3|6,hinglish,holdout4
+can i leave my car with the valet,4,paraphrase,holdout4
+gaadi khadi karne ke liye jagah mil jayegi,4,hinglish,holdout4
+i would like to come without telling you beforehand is that fine,5|6,paraphrase,holdout4
+bina table book kiye pahunch gaye toh kya hoga,5|6,hinglish,holdout4
+how should i go about getting a table reserved,6|5,paraphrase,holdout4
+"mere liye ek meez pakki karni hai, kya tareeka hai",6|5,hinglish,holdout4
+what is the biggest group your tables can take,7|10,paraphrase,holdout4
+pachaas log aa jaye toh kya karna padega,7|10,hinglish,holdout4
+i prefer eating outside is there a spot,8,paraphrase,holdout4
+andar ac hai ya khula aangan bhi hai,8,hinglish,holdout4
+how patient will you be if we reach after our slot,9,paraphrase,holdout4
+agar hum der se aaye toh jagah kisi aur ko de doge kya,9,hinglish,holdout4
+"planning a farewell party for a colleague, can you host",10|7,paraphrase,holdout4
+anniversary ke liye sajawat ho sakti hai kya,10|7,hinglish,holdout4
+what style of cooking does your kitchen follow,11,paraphrase,holdout4
+aapke yaha konsa khana milta hai,11,hinglish,holdout4
+what is the dish everyone talks about here,12,paraphrase,holdout4
+yaha aakar kya order karna chahiye,12,hinglish,holdout4
+can someone who avoids meat and dairy dine here,13|15,paraphrase,holdout4
+"hum doodh ya ande nahi lete, aapke menu mein kya hai",13|15,hinglish,holdout4
+does your kitchen mix veg and non veg cooking,14,paraphrase,holdout4
+shaakahari khana alag jagah banta hai kya,14,hinglish,holdout4
+no onion no garlic food for religious reasons possible,15|13,paraphrase,holdout4
+"pyaaz aur lehsun hum nahi khaate, aap kuch bana doge",15|13,hinglish,holdout4
+is the food safe for someone who reacts to gluten,16,paraphrase,holdout4
+gluten ki dikkat hai kya khane ko milega,16,hinglish,holdout4
+can i have my curry fiery,17,paraphrase,holdout4
+kam mirchi wala khana banwa dena,17,hinglish,holdout4
+what do you serve toddlers and young kids,18,paraphrase,holdout4
+do saal ke bete ke liye kuch halka khana hai,18,hinglish,holdout4
+is there a webpage where i can read the menu,19,paraphrase,holdout4
+khane ke rate pehle se internet par mil jayenge,19,hinglish,holdout4
+can you send food to my house,20,paraphrase,holdout4
+"khana mere pate par bhejna hai, ho sakta hai",20,hinglish,holdout4
+is alcohol part of what you sell,21,paraphrase,holdout4
+dinner ke saath koi nasheela drink milega,21,hinglish,holdout4
+which payment modes work at your billing counter,22,paraphrase,holdout4
+paytm ya card kya chalega,22,paraphrase,holdout4
+do the rates shown include government tax,23,paraphrase,holdout4
+bill mein gst alag se aata hai kya,23,hinglish,holdout4
+does the restaurant offer internet to diners,24,paraphrase,holdout4
+net ka password dena,24,hinglish,holdout4
+"my uncle uses a wheelchair, can he enter without help",25,paraphrase,holdout4
+pahiye wali kursi par baithe guest andar aa payenge,25,paraphrase,holdout4
+i want to present a meal voucher to a relative,26,paraphrase,holdout4
+apni dost ko restaurant ka tohfa dena hai,26,hinglish,holdout4
+is something special on the menu for today,27,paraphrase,holdout4
+kya aaj kuch nayi dish bani hai,27,hinglish,holdout4
+any combo for lunch on weekdays,28,paraphrase,holdout4
+dopahar ka khana jaldi mil jata hai kya,28,hinglish,holdout4
+are outside desserts welcome and is there a charge,29,paraphrase,holdout4
+agar hum apna mithai ka dabba laaye toh paise lagenge,29,hinglish,holdout4
+is there a particular way guests are expected to dress,30,paraphrase,holdout4
+kaise kapde pehnne hai restaurant mein,30,hinglish,holdout4
+can you supply food for a gathering of fifty,31,paraphrase,holdout4
+kitty party ke liye bulk order hota hai kya,31,hinglish,holdout4
+do you have a vip lounge,,unanswerable,holdout4
+can i hire the chef for a home party,,unanswerable,holdout4
+do you provide a stage and microphone for a speech,,unanswerable,holdout4
+are the portions big enough to share,,unanswerable,holdout4
+do you offer cooking workshops on weekends,,unanswerable,holdout4
+do you close for maintenance during the year,,unanswerable,holdout4
+can i get a table near the kitchen so i can watch the cooking,,unanswerable,holdout4
+is poha available in the morning,,unanswerable,holdout4
+which wine pairs well with your biryani,,unanswerable,holdout4
+do you offer an online table ordering qr code,,unanswerable,holdout4
+can i pay in installments for a big event,,unanswerable,holdout4
+do you give cashback on upi payments,,unanswerable,holdout4
+is there a separate waiting area for guests,,unanswerable,holdout4
+do you provide interpreter for foreign guests,,unanswerable,holdout4
+do you give discounts for large bookings,,unanswerable,holdout4
+can i rent a projector for a presentation,,unanswerable,holdout4
+do you allow karaoke,,unanswerable,holdout4
+what are the calories in the butter chicken,,unanswerable,holdout4
+do you use organic vegetables,,unanswerable,holdout4
+can i leave a review and win something,,unanswerable,holdout4
+do you offer free dessert on birthdays,,unanswerable,holdout4
+do you have a cloakroom for coats and bags,,unanswerable,holdout4
+are service animals allowed inside,,unanswerable,holdout4
+what is the minimum spend per person,,unanswerable,holdout4
+is the biryani made fresh daily,,unanswerable,holdout4
+who supplies your ingredients,,unanswerable,holdout4
+do you have another branch in mumbai,,unanswerable,holdout4
+can i book a cooking demo for kids,,unanswerable,holdout4
+is there night time delivery after closing,,unanswerable,holdout4
+do you offer a franchise,,unanswerable,holdout4
+can i get nutritional information for my diabetic father,,unanswerable,holdout4
+what uniform does the waiting staff wear,,unanswerable,holdout4
+is there live cricket on a screen during matches,,unanswerable,holdout4
+do you serve sugar free sweets,,unanswerable,holdout4
+can we order from the kids menu as an adult,,unanswerable,holdout4
+do you have highchairs available,,unanswerable,holdout4
+is there a lift to the terrace,,unanswerable,holdout4
+do you offer a corporate tie up for monthly meal passes,,unanswerable,holdout4
+what time is the staff changeover,,unanswerable,holdout4
+can i customize a thali with my choice of dishes,,unanswerable,holdout4
+do you cook on charcoal or gas,,unanswerable,holdout4
+do you provide recipe cards,,unanswerable,holdout4
+how many days till new year,,offtopic,holdout4
+who invented the telephone,,offtopic,holdout4
+how to make a paper boat,,offtopic,holdout4
+what is the best phone camera,,offtopic,holdout4
+cheap flights to goa,,offtopic,holdout4
+how do i get a driving licence,,offtopic,holdout4
+explain gst filing for small business,,offtopic,holdout4
+what is todays cricket score,,offtopic,holdout4

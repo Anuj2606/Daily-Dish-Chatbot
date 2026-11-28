@@ -94,6 +94,18 @@ Biggest findings so far: the original `L2 ≤ 0.9` threshold refused ~70% of val
 
 ---
 
+## 🔎 LLM answer verification (built, NOT yet measured)
+
+Retrieval finds FAQs that are *about* the topic, not FAQs that *answer* the question ("can i rent the terrace for a wedding reception" → outdoor seating). `answer_verifier.py` lets Claude read the question and the top 3 FAQs and pick the one whose answer actually addresses it, or "none".
+
+* **Off by default.** Enable with `DAILY_DISH_VERIFY=1` and `ANTHROPIC_API_KEY`. When on, each FAQ question the retrieval step would answer is sent to the Claude API with the candidate FAQ text (no booking details, names or phone numbers go through this path)
+* Never breaks the bot: API errors, refusals, truncated or malformed output fall back to today's retrieval-only decision (tested with a fake client, no API calls)
+* Verdicts are cached on disk (`.cache/verifier/`), so an evaluation costs one call per distinct question, ever
+* **No results yet.** `python scripts/eval_verifier.py --dev` (compare policies) then `VERIFIER_FLOOR=V43 python scripts/eval_verifier.py --final` (one run on the fresh `data/holdout4_faq.csv`, pass/fail criteria are written in the script) need your own API key, roughly a few dollars on Opus 5.5 (set `--model claude-haiku-5-5` to try a cheaper, faster model)
+* Latency: one extra model call per answered question; measured numbers come with the evaluation
+
+---
+
 ## 🤔 "Did you mean...?" (margin policy)
 
 When the best FAQ match is only slightly better than the runner-up (margin below 0.06), the bot shows the top 3 FAQs as buttons instead of one confident answer. Tapping one gives that answer directly; unanswered prompts expire when you ask something new.
@@ -189,6 +201,7 @@ Daily-Dish-Chatbot/
 ├── intent_classifier.py / canned_replies.py
 ├── faq_retrieval.py / eval_harness.py
 ├── routing.py
+├── answer_verifier.py
 ├── data/faq_aliases.csv
 ├── data/ models/ reports/
 ├── faq_loader.py

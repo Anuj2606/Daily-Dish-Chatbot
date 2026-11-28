@@ -144,3 +144,17 @@ def test_holdout3_is_well_formed_and_has_enough_unanswerable_questions():
         assert q.relevant <= set(FAQ_KEYWORDS)
     seen = {q.query.lower() for n in ("eval_faq.csv", "holdout_faq.csv", "holdout2_faq.csv") for q in load_faq_eval(ROOT / "data" / n)}
     assert not {q.query.lower() for q in holdout} & seen
+
+
+def test_holdout4_is_the_fresh_verifier_holdout_and_must_stay_unseen():
+    """holdout4 was written BEFORE any LLM call. If its results ever drive a prompt or policy change,
+    write a new holdout instead of reusing it (see scripts/eval_verifier.py)."""
+    holdout = load_faq_eval(ROOT / "data" / "holdout4_faq.csv")
+    assert {q.split for q in holdout} == {"holdout4"}
+    assert sum(not q.answerable for q in holdout) >= 40
+    assert sum(q.kind == "hinglish" for q in holdout) >= 25
+    for q in holdout:
+        assert q.relevant <= set(FAQ_KEYWORDS)
+    seen = {q.query.lower() for n in ("eval_faq.csv", "holdout_faq.csv", "holdout2_faq.csv", "holdout3_faq.csv")
+            for q in load_faq_eval(ROOT / "data" / n)}
+    assert not {q.query.lower() for q in holdout} & seen

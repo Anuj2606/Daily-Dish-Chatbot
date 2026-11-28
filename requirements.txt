@@ -7,3 +7,4 @@ pandas
 tzdata
 scikit-learn==1.9.1
 joblib
+anthropic>=2.0

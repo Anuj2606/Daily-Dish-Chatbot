@@ -422,3 +422,81 @@ def policy_utility(outcomes, costs=DecisionCosts()):
 def top_margin(result):
     """Gap between the best and second-best FAQ score."""
     return result.top3[0][1] - result.top3[1][1]
+
+
+# ============================================================
+# RETRIEVAL + LLM VERIFICATION POLICIES
+# ============================================================
+
+def needs_verification(result, floor):
+    """Does this query reach the LLM? Below the floor retrieval refuses on its own (no API call)."""
+    return result.top_score >= floor
+
+
+def verified_outcome(result, verdict, floor, min_cosine, min_margin, clarify_k=3):
+    """
+    The outcome key (same names as policy_outcomes) for ONE query under
+    'refuse below `floor`; otherwise let the verifier pick among the top candidates'.
+
+    If the verifier was unavailable for this query, fall back to the retrieval-only policy
+    (threshold + margin), exactly as the app does.
+    """
+    from answer_verifier import decide_with_verdict
+
+    if not needs_verification(result, floor):
+        action, chosen = "refuse", None
+    else:
+        fallback = policy_action(result, min_cosine, min_margin)
+        action, chosen = decide_with_verdict(result_hits(result), verdict, fallback)
+        if action == "answer" and chosen is None:   # fallback path: answer with retrieval's top hit
+            chosen = result.ranked[0]
+
+    if action == "answer":
+        if not result.q.answerable:
+            return "false_accept"
+        return "correct_answer" if (chosen + 1) in result.q.relevant else "wrong_answer"
+    if action == "refuse":
+        return "missed" if result.q.answerable else "correct_refusal"
+    if not result.q.answerable:   # clarify, from the fallback policy
+        return "clarify_unanswerable"
+    options = {i + 1 for i, _ in result.top3[:clarify_k]}
+    return "clarify_hit" if options & set(result.q.relevant) else "clarify_miss"
+
+
+def verified_outcomes(results, verdicts, floor, min_cosine, min_margin, split=None):
+    """Counts of outcomes; `verdicts` maps query text -> Verdict (missing = not computed)."""
+    counts = defaultdict(int)
+    for r in results:
+        if split is not None and r.q.split != split:
+            continue
+        counts[verified_outcome(r, verdicts.get(r.q.query), floor, min_cosine, min_margin)] += 1
+    return dict(counts)
+
+
+def verifier_diagnostics(results, verdicts, floor):
+    """
+    What the verifier does to queries retrieval would have answered at top-1:
+        rescued     top-1 was wrong but the right FAQ was in the candidates and the verifier picked it
+        kept        top-1 was right and the verifier kept it
+        broke       top-1 was right but the verifier switched or refused (a regression)
+        refused_unanswerable / answered_unanswerable   for questions the FAQ cannot answer
+    """
+    d = defaultdict(int)
+    for r in results:
+        v = verdicts.get(r.q.query)
+        if not needs_verification(r, floor):
+            continue
+        d["called"] += 1
+        if v is None or not v.available:
+            d["unavailable"] += 1
+            continue
+        picked = r.ranked[v.choice - 1] + 1 if v.choice else None
+        if not r.q.answerable:
+            d["refused_unanswerable" if v.choice == 0 else "answered_unanswerable"] += 1
+        elif r.hit1:
+            d["kept" if picked in r.q.relevant else "broke"] += 1
+        elif picked in r.q.relevant:
+            d["rescued"] += 1
+        else:
+            d["still_wrong_or_refused"] += 1
+    return dict(d)

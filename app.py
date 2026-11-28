@@ -28,6 +28,7 @@ import numpy as np
 import streamlit as st
 from sentence_transformers import SentenceTransformer
 
+from answer_verifier import Candidate, decide_with_verdict, make_verifier
 from canned_replies import canned_reply
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
 from faq_retrieval import (
@@ -138,6 +139,13 @@ model = load_model()
 faq_pairs, faq_retriever = build_knowledge_base()
 menu_df, menu_embeddings = build_menu()
 intent_model = load_intent_model()
+
+# Optional LLM answer verification: OFF unless DAILY_DISH_VERIFY=1 and ANTHROPIC_API_KEY are set.
+# It is built each run (cheap; no network) so tests and deployments can switch it without a cache.
+# NOT YET EVALUATED: see scripts/eval_verifier.py. When on, the customer's question and the top FAQ
+# entries are sent to the Claude API.
+verifier = make_verifier()
+VERIFY_FLOOR = FAQ_MIN_COSINE   # questions whose best score is below this never reach the verifier
 
 
 # ============================================================
@@ -279,6 +287,20 @@ def retrieval_agent(processed_query):
 
     hits = faq_retriever.search(processed_query["cleaned_query"], FAQ_CLARIFY_K)
     hit = hits[0]
+    # answer / clarify / refuse from retrieval alone: the same function the evaluation measures
+    action = faq_decision(hits, FAQ_MIN_COSINE, FAQ_MIN_MARGIN)
+    verified = False
+
+    if verifier is not None and hit.score >= VERIFY_FLOOR:
+        # Let Claude read the question and the top FAQs and pick the one that actually answers it
+        # (or none). If the check fails for any reason the retrieval-only decision stands.
+        candidates = [Candidate(*split_question_answer(faq_pairs[h.index])) for h in hits[:FAQ_CLARIFY_K]]
+        verdict = verifier.verify(processed_query["original_query"], candidates)
+        action, chosen = decide_with_verdict(hits, verdict, action)
+        if verdict.available:
+            verified = True
+            if chosen is not None:   # the verifier may prefer a different FAQ than retrieval's top hit
+                hit = next(h for h in hits if h.index == chosen)
 
     return {
         "type": "faq",
@@ -287,8 +309,8 @@ def retrieval_agent(processed_query):
         "confidence": max(0.0, min(1.0, hit.score)),
         "faq_number": hit.index + 1,
         "hits": hits,
-        # answer / clarify / refuse: the same function the evaluation measures
-        "action": faq_decision(hits, FAQ_MIN_COSINE, FAQ_MIN_MARGIN),
+        "action": action,
+        "verified": verified,
     }
 
 
@@ -382,10 +404,12 @@ def response_generation_agent(retrieved_data):
 
     question, answer = split_question_answer(retrieved_data["answer"])
 
+    checked = " (checked by Claude)" if retrieved_data.get("verified") else ""
     return {
         "text": answer,
-        "confidence": retrieved_data["confidence"],
-        "source": f"FAQ #{retrieved_data['faq_number']}: {question}".strip(": "),
+        # the cosine score says little once the FAQ has been read and confirmed
+        "confidence": None if retrieved_data.get("verified") else retrieved_data["confidence"],
+        "source": f"FAQ #{retrieved_data['faq_number']}: {question}{checked}".strip(": "),
     }
 
 

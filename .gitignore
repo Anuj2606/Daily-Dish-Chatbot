@@ -4,3 +4,4 @@ logs.txt
 .env
 feedback_log.csv
 reservations.csv
+.cache/
