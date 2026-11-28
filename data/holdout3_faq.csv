@@ -1,0 +1,103 @@
+query,relevant_faqs,kind,split
+restaurant subah kab khulta hai,1,hinglish,holdout3
+last order kitne baje tak liya jata hai,1,hinglish,holdout3
+restaurant kis road par hai,2,hinglish,holdout3
+share the exact address of your restaurant,2,paraphrase,holdout3
+reservation ke liye helpline number,3|6,hinglish,holdout3
+is there a landline i can ring,3|6,paraphrase,holdout3
+aapke yaha gaadi rakhne ki koi suvidha hai,4,hinglish,holdout3
+is parking free for customers,4,paraphrase,holdout3
+weekend par bina book kiye jaana theek rahega kya,5|6,hinglish,holdout3
+do walk ins get a table,5|6,paraphrase,holdout3
+online booking ka link hai kya,6|5,hinglish,holdout3
+what is the procedure to book a table for tonight,6|5,paraphrase,holdout3
+ek booking mein zyada se zyada kitne guests,7|10,hinglish,holdout3
+"eleven of us are coming, will there be one big table",7|10,paraphrase,holdout3
+terrace ya garden mein baithna ho toh,8,hinglish,holdout3
+do you have open seating under the sky,8,paraphrase,holdout3
+agar main 10 minute late ho jau toh,9,hinglish,holdout3
+will my reserved table be given away if i arrive late,9,paraphrase,holdout3
+meri behen ki engagement party yaha ho sakti hai kya,10|7,hinglish,holdout3
+can you decorate the table for a surprise birthday,10|7,paraphrase,holdout3
+aap kis tarah ki cuisine ke liye jaane jaate hai,11,hinglish,holdout3
+do you cook north indian dishes,11,paraphrase,holdout3
+yaha ka mashhoor khana kya hai,12,hinglish,holdout3
+what dishes are your guests most fond of,12,paraphrase,holdout3
+koi vegan dish hai menu mein,13|15,hinglish,holdout3
+are plant based meals available,13|15,paraphrase,holdout3
+kya sabzi aur chicken ek hi kadhai mein pakte hai,14,hinglish,holdout3
+is the vegetarian food prepared in a different area,14,paraphrase,holdout3
+"hamare parivaar mein pyaaz lehsun varjit hai, kuch milega",15|13,paraphrase,holdout3
+"my grandmother is jain, can she eat here",15|13,paraphrase,holdout3
+"mujhe celiac hai, kya mere layak kuch banta hai",16,hinglish,holdout3
+"i cannot eat gluten, is that okay",16,paraphrase,holdout3
+teekha kam karwana ho toh,17,hinglish,holdout3
+can the dish be made extra spicy,17,paraphrase,holdout3
+choti beti ke liye halka khana milega,18,hinglish,holdout3
+what can a seven year old eat at your place,18,paraphrase,holdout3
+rate list ka link bhej sakte ho,19,hinglish,holdout3
+is the price list available on your site,19,paraphrase,holdout3
+ghar tak khana bhijwane ki sewa hai,20,hinglish,holdout3
+do you do takeaway,20,paraphrase,holdout3
+are cocktails or whisky part of the drinks list,21,paraphrase,holdout3
+do you have a licence to sell beer,21,paraphrase,holdout3
+upi se payment chalega kya,22,hinglish,holdout3
+can i pay with a credit card,22,paraphrase,holdout3
+rate list ke upar kitna kar lagta hai,23,hinglish,holdout3
+is gst included in the rates,23,paraphrase,holdout3
+restaurant mein net connection milega,24,paraphrase,holdout3
+how do i log in to your wireless network,24,paraphrase,holdout3
+wheelchair ke liye rasta hai kya,25,hinglish,holdout3
+can someone on a mobility scooter get in easily,25,paraphrase,holdout3
+gift voucher kharidna hai,26,hinglish,holdout3
+looking for a present for my friend that is a meal here,26,paraphrase,holdout3
+kya aaj ka koi khas aayojan ka khana hai,27,hinglish,holdout3
+what has the kitchen prepared specially for this evening,27,paraphrase,holdout3
+lunch offer kya chal raha hai,28,hinglish,holdout3
+do office goers get a speedy fixed lunch plate,28,paraphrase,holdout3
+cake saath le aaye toh chalega,29,paraphrase,holdout3
+is a homemade cake allowed for our anniversary,29,paraphrase,holdout3
+kya hume kuch khaas pehen kar aana hoga,30,paraphrase,holdout3
+is casual clothing acceptable,30,paraphrase,holdout3
+shaadi party ke liye khana pack karwana hai,31,hinglish,holdout3
+do you handle bulk orders for parties,31,paraphrase,holdout3
+do you have a dedicated smoking room,,unanswerable,holdout3
+can i rent the terrace for a wedding reception,,unanswerable,holdout3
+is there a happy hour on drinks,,unanswerable,holdout3
+do you serve street food like pani puri,,unanswerable,holdout3
+are your eggs free range,,unanswerable,holdout3
+can i order a custom designed cake from you,,unanswerable,holdout3
+where can i withdraw cash near the restaurant,,unanswerable,holdout3
+do you provide free refills on soft drinks,,unanswerable,holdout3
+can you recommend a hotel nearby,,unanswerable,holdout3
+is there a photographer for events,,unanswerable,holdout3
+what time does the chef arrive,,unanswerable,holdout3
+can i get a table with a view of the city,,unanswerable,holdout3
+do you accept foreign currency,,unanswerable,holdout3
+do you have a mobile charging point at the tables,,unanswerable,holdout3
+can i bring my own wine,,unanswerable,holdout3
+do you offer a student meal plan,,unanswerable,holdout3
+what is the history of the restaurant,,unanswerable,holdout3
+is there a separate section for senior citizens,,unanswerable,holdout3
+do you have sign language support for deaf customers,,unanswerable,holdout3
+can we celebrate with fireworks outside,,unanswerable,holdout3
+do you offer a tasting menu,,unanswerable,holdout3
+how many chefs work in the kitchen,,unanswerable,holdout3
+is there a lost and found,,unanswerable,holdout3
+do you have a drive through counter,,unanswerable,holdout3
+can i order via whatsapp,,unanswerable,holdout3
+do you give tiffin subscriptions for the whole month,,unanswerable,holdout3
+are cameras allowed for a video shoot,,unanswerable,holdout3
+do you sell packaged masala powders,,unanswerable,holdout3
+is there a babysitting service,,unanswerable,holdout3
+do you rent out crockery for house parties,,unanswerable,holdout3
+can i meet the chef after dinner,,unanswerable,holdout3
+do you sponsor local events,,unanswerable,holdout3
+who won the football match last night,,offtopic,holdout3
+what is the speed of light,,offtopic,holdout3
+best way to invest in mutual funds,,offtopic,holdout3
+translate good night into marathi,,offtopic,holdout3
+what is the population of pune,,offtopic,holdout3
+how do i cook paneer at home,,offtopic,holdout3
+recommend a good gym near me,,offtopic,holdout3
+what is the price of gold per gram,,offtopic,holdout3

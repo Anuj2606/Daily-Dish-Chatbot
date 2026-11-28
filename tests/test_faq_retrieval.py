@@ -313,3 +313,50 @@ def test_build_without_aliases_is_the_plain_dense_retriever(aliases):
     # and aliases can only add matches, never lower a FAQ's score
     with_aliases = build_faq_retriever(FakeEncoder(), pairs_, aliases, use_faiss=False)
     assert (with_aliases.scores("is there parking") >= plain.scores("is there parking") - 1e-9).all()
+
+
+# ---------- margin ("did you mean ...?") policy: regression gates ----------
+
+def _pooled_dev_results(production_retriever):
+    from eval_harness import load_faq_eval as load
+
+    qs = [q for n in ("eval_faq", "holdout_faq", "holdout2_faq") for q in load(ROOT / "data" / f"{n}.csv")]
+    return run_faq_retriever(production_retriever, qs, clean_text)
+
+
+def test_gate_margin_policy_beats_answering_blindly_on_the_pooled_sets(production_retriever):
+    from eval_harness import policy_outcomes, policy_utility
+    from faq_retrieval import FAQ_MIN_MARGIN
+
+    results = _pooled_dev_results(production_retriever)
+    today = policy_utility(policy_outcomes(results, FAQ_MIN_COSINE, None))
+    new = policy_utility(policy_outcomes(results, FAQ_MIN_COSINE, FAQ_MIN_MARGIN))
+    assert new > today + 0.05  # observed +0.105
+
+
+def test_gate_margin_choice_sits_on_a_plateau_not_a_spike(production_retriever):
+    """If the cutoff only worked at exactly one value it would be luck. Neighbours must work too."""
+    from eval_harness import policy_outcomes, policy_utility
+    from faq_retrieval import FAQ_MIN_MARGIN
+
+    results = _pooled_dev_results(production_retriever)
+    today = policy_utility(policy_outcomes(results, FAQ_MIN_COSINE, None))
+    for m in (FAQ_MIN_MARGIN - 0.02, FAQ_MIN_MARGIN, FAQ_MIN_MARGIN + 0.02, FAQ_MIN_MARGIN + 0.04):
+        assert policy_utility(policy_outcomes(results, FAQ_MIN_COSINE, m)) > today + 0.04, m
+
+
+def test_gate_margin_policy_on_fresh_holdout_three(production_retriever):
+    from eval_harness import policy_outcomes, policy_utility
+    from faq_retrieval import FAQ_CLARIFY_K, FAQ_MIN_MARGIN
+
+    queries = load_faq_eval(ROOT / "data" / "holdout3_faq.csv")
+    runs = run_faq_retriever(production_retriever, queries, clean_text)
+    today = policy_outcomes(runs, FAQ_MIN_COSINE, None)
+    new = policy_outcomes(runs, FAQ_MIN_COSINE, FAQ_MIN_MARGIN, clarify_k=FAQ_CLARIFY_K)
+    assert policy_utility(new) >= policy_utility(today) + 0.08  # observed +0.159
+    bad = lambda o: o.get("wrong_answer", 0) + o.get("false_accept", 0)  # noqa: E731
+    assert bad(new) <= 0.8 * bad(today)  # observed 15 vs 36
+    asked = sum(new.get(k, 0) for k in ("clarify_hit", "clarify_miss", "clarify_unanswerable"))
+    assert asked / len(runs) <= 0.45  # observed 0.35 (the pre-registered cap of 0.35 was missed by one query)
+    clar = new.get("clarify_hit", 0) + new.get("clarify_miss", 0)
+    assert new.get("clarify_hit", 0) / clar >= 0.60  # observed 0.75

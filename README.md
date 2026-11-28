@@ -94,6 +94,18 @@ Biggest findings so far: the original `L2 ≤ 0.9` threshold refused ~70% of val
 
 ---
 
+## 🤔 "Did you mean...?" (margin policy)
+
+When the best FAQ match is only slightly better than the runner-up (margin below 0.06), the bot shows the top 3 FAQs as buttons instead of one confident answer. Tapping one gives that answer directly; unanswered prompts expire when you ask something new.
+
+* The margin separated correct from wrong answers better than the raw score on the pooled development sets (AUROC 0.77 vs 0.61), but **not** on the fresh holdout (0.69 vs 0.74): it catches confusions between FAQs, the score catches unanswerable questions. They are complementary
+* Fresh holdout (62 answerable + 40 unanswerable questions, `reports/margin_holdout.md`): utility per query 0.07 → 0.23 (95% CI of the gain +0.07 to +0.26); confidently wrong answers 36 → 15; right FAQ among the options 75%
+* **That check failed one of five pre-registered criteria**: the bot asks on 35.3% of questions against a 35% cap (one question over). The cutoff is a product judgement ("ask at most ~30% of the time"), see `reports/margin_experiment.md` for how it was chosen and what changed along the way
+* Known limit: unanswerable questions that match one FAQ strongly ("can i rent the terrace for a wedding reception" → outdoor seating) are still answered confidently. Fixing that needs something that reads the answer and checks it addresses the question
+* Experiment: `python scripts/experiment_margin.py`; final check: `python scripts/holdout_margin.py`
+
+---
+
 ## 🗣️ Hinglish aliases for FAQ search
 
 Each FAQ is indexed with its question+answer text **plus 5 alias phrasings** (mostly Hinglish, plus English paraphrases) from `data/faq_aliases.csv`; a FAQ scores as its best-matching text (`MaxPoolRetriever`, built by `build_faq_retriever`, the same code the app and the evaluation use).

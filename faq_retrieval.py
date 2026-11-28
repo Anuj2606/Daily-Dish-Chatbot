@@ -42,6 +42,13 @@ from faq_loader import split_question_answer
 FAQ_MIN_COSINE = 0.43
 
 
+# Margin policy (None = off): if the best FAQ clears FAQ_MIN_COSINE but beats the second-best
+# FAQ by less than this, do not answer confidently; offer the top choices instead.
+# 0.06: the best utility among margins that ask on at most 30% of questions (reports/margin_experiment.md).
+FAQ_MIN_MARGIN = 0.06
+FAQ_CLARIFY_K = 3   # how many "Did you mean...?" options to show
+
+
 @dataclass
 class Hit:
     index: int
@@ -265,6 +272,26 @@ def texts_with_aliases(base_docs, aliases, include_base=True):
             texts.append(alias)
             owner.append(i)
     return texts, owner
+
+
+def faq_decision(hits, min_cosine=FAQ_MIN_COSINE, min_margin=None):
+    """
+    What should the bot do with these search results?  -> "answer" | "clarify" | "refuse"
+
+        refuse   best match is too weak (below min_cosine)
+        clarify  best match is fine, but the runner-up is almost as close (margin below
+                 min_margin): we can't tell which FAQ is meant, so ask instead of guessing
+        answer   otherwise
+
+    `hits` are Hit objects, best first; hits[1] is the best DIFFERENT FAQ because the
+    retrievers pool by FAQ.
+    """
+    best = hits[0]
+    if best.score < min_cosine:
+        return "refuse"
+    if min_margin is not None and len(hits) > 1 and best.score - hits[1].score + 1e-9 < min_margin:  # 1e-9: float noise at the boundary
+        return "clarify"
+    return "answer"
 
 
 def build_faq_retriever(encoder, faq_pairs, aliases=None, use_faiss=True):

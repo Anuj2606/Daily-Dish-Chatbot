@@ -30,7 +30,14 @@ from sentence_transformers import SentenceTransformer
 
 from canned_replies import canned_reply
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
-from faq_retrieval import FAQ_MIN_COSINE, build_faq_retriever, load_aliases
+from faq_retrieval import (
+    FAQ_CLARIFY_K,
+    FAQ_MIN_COSINE,
+    FAQ_MIN_MARGIN,
+    build_faq_retriever,
+    faq_decision,
+    load_aliases,
+)
 from intent_classifier import IntentClassifier
 from routing import FAQ_OVERRIDE_COSINE, ROUTE_OF_LABEL, decide_route
 from menu_search import (
@@ -270,7 +277,8 @@ def retrieval_agent(processed_query):
     if processed_query["intent"] == "menu":
         return menu_retrieval(processed_query)
 
-    hit = faq_retriever.search(processed_query["cleaned_query"], 1)[0]
+    hits = faq_retriever.search(processed_query["cleaned_query"], FAQ_CLARIFY_K)
+    hit = hits[0]
 
     return {
         "type": "faq",
@@ -278,6 +286,9 @@ def retrieval_agent(processed_query):
         "score": hit.score,  # cosine similarity: 1.0 = same meaning
         "confidence": max(0.0, min(1.0, hit.score)),
         "faq_number": hit.index + 1,
+        "hits": hits,
+        # answer / clarify / refuse: the same function the evaluation measures
+        "action": faq_decision(hits, FAQ_MIN_COSINE, FAQ_MIN_MARGIN),
     }
 
 
@@ -346,7 +357,20 @@ def response_generation_agent(retrieved_data):
     if retrieved_data["type"] == "menu":
         return menu_response(retrieved_data)
 
-    if retrieved_data["score"] < FAQ_MIN_COSINE:
+    if retrieved_data["action"] == "clarify":
+        # The best match is not clearly better than the runner-up: ask instead of guessing.
+        options = [
+            {"index": h.index, "question": split_question_answer(faq_pairs[h.index])[0]}
+            for h in retrieved_data["hits"][:FAQ_CLARIFY_K]
+        ]
+        return {
+            "text": "I want to be sure I give you the right answer. Did you mean one of these?",
+            "confidence": None,
+            "source": None,
+            "options": options,
+        }
+
+    if retrieved_data["action"] == "refuse":
         return {
             "text": (
                 "Sorry, I couldn't find relevant information "
@@ -383,7 +407,24 @@ def memory_agent(user_query, response):
         "confidence": response["confidence"],
         "source": response["source"],
         "intent": response.get("intent"),
+        "options": response.get("options"),   # "did you mean ...?" buttons, until one is chosen
         "question": user_query,
+    })
+
+
+def choose_faq_option(msg_index, faq_index):
+    """The user tapped one of the "did you mean ...?" options: answer it directly."""
+    st.session_state.messages[msg_index]["options"] = None
+    question, answer = split_question_answer(faq_pairs[faq_index])
+    st.session_state.messages.append({"role": "user", "content": question})
+    st.session_state.messages.append({
+        "role": "assistant",
+        "content": answer,
+        "confidence": None,
+        "source": f"FAQ #{faq_index + 1}: {question}",
+        "intent": "faq (chosen from options)",
+        "options": None,
+        "question": question,
     })
 
 
@@ -452,6 +493,9 @@ user_query = typed_question or clicked_question
 # answer (and its feedback buttons) appear in the same run.
 
 if user_query:
+    # an unanswered "did you mean ...?" prompt expires once the user asks something new
+    for earlier in st.session_state.messages:
+        earlier["options"] = None
     processed = query_understanding_agent(user_query)
     retrieved = retrieval_agent(processed)
     response = response_generation_agent(retrieved)
@@ -481,9 +525,19 @@ for i, message in enumerate(st.session_state.messages):
                 if message.get("source"):
                     lines.append(f"📄 Source — {message['source']}")
                 st.caption("  \n".join(lines))
-            st.feedback(
-                "thumbs",
-                key=f"feedback_{i}",
-                on_change=save_feedback,
-                args=(i,),
-            )
+            if message.get("options"):
+                for option in message["options"]:
+                    st.button(
+                        option["question"],
+                        key=f"option_{i}_{option['index']}",
+                        on_click=choose_faq_option,
+                        args=(i, option["index"]),
+                        use_container_width=True,
+                    )
+            else:
+                st.feedback(
+                    "thumbs",
+                    key=f"feedback_{i}",
+                    on_change=save_feedback,
+                    args=(i,),
+                )

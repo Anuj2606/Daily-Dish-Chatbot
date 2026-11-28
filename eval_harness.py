@@ -353,3 +353,72 @@ def routing_fate(relevant, route):
 def end_to_end_success(fate, retrieval_correct_and_answered):
     """Success = served by an acceptable feature, or FAQ search answered correctly."""
     return fate == "acceptable" or (fate == "ideal" and retrieval_correct_and_answered)
+
+
+# ============================================================
+# ANSWER / CLARIFY / REFUSE POLICIES (uses faq_retrieval.faq_decision, same as the app)
+# ============================================================
+
+@dataclass(frozen=True)
+class DecisionCosts:
+    """Assumed costs; the report also shows how the conclusion changes if they change."""
+    wrong: float = 1.0         # confident wrong answer to an answerable question
+    false_accept: float = 1.0  # confident answer to a question the FAQ cannot answer
+    miss: float = 0.3          # refusing (or clarifying uselessly) when the FAQ could answer
+    clarify: float = 0.3       # extra step for the user when we ask "did you mean ...?"
+
+
+def result_hits(result):
+    from faq_retrieval import Hit
+
+    return [Hit(i, s) for i, s in result.top3]
+
+
+def policy_action(result, min_cosine, min_margin):
+    from faq_retrieval import faq_decision
+
+    return faq_decision(result_hits(result), min_cosine, min_margin)
+
+
+def policy_outcomes(results, min_cosine, min_margin, split=None, clarify_k=3):
+    """Count what happens to each query under (min_cosine, min_margin)."""
+    c = defaultdict(int)
+    for r in results:
+        if split is not None and r.q.split != split:
+            continue
+        action = policy_action(r, min_cosine, min_margin)
+        if action == "answer":
+            if not r.q.answerable:
+                c["false_accept"] += 1
+            else:
+                c["correct_answer" if r.hit1 else "wrong_answer"] += 1
+        elif action == "refuse":
+            c["missed" if r.q.answerable else "correct_refusal"] += 1
+        else:  # clarify
+            if not r.q.answerable:
+                c["clarify_unanswerable"] += 1
+            else:
+                options = {i + 1 for i, _ in r.top3[:clarify_k]}
+                c["clarify_hit" if options & set(r.q.relevant) else "clarify_miss"] += 1
+    return dict(c)
+
+
+def policy_utility(outcomes, costs=DecisionCosts()):
+    """Mean utility per query. A clarify that contains the right FAQ is worth 1 - clarify cost."""
+    n = sum(outcomes.values())
+    if not n:
+        return 0.0
+    g = outcomes.get
+    total = (g("correct_answer", 0)
+             - costs.wrong * g("wrong_answer", 0)
+             - costs.false_accept * g("false_accept", 0)
+             - costs.miss * g("missed", 0)
+             + (1.0 - costs.clarify) * g("clarify_hit", 0)
+             - costs.miss * g("clarify_miss", 0)
+             - costs.clarify * g("clarify_unanswerable", 0))
+    return total / n
+
+
+def top_margin(result):
+    """Gap between the best and second-best FAQ score."""
+    return result.top3[0][1] - result.top3[1][1]
