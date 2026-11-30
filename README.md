@@ -4,78 +4,48 @@
 
 ## 📌 Overview
 
-Daily Dish AI Chatbot is an advanced AI-powered restaurant customer support assistant built using a **Multi-Agent RAG (Retrieval-Augmented Generation) Architecture**.
+A customer-support chatbot for an Indian restaurant (English + Hinglish) that answers FAQs, searches the menu, takes and manages table bookings, and sends SMS / WhatsApp confirmations. The focus of the project is **measured quality**: every model decision (retrieval, thresholds, routing) was chosen on a development set and checked on data it had never seen, including the checks that failed.
 
-The chatbot uses:
+| Capability | How |
+|---|---|
+| FAQ answering | Sentence embeddings (MiniLM) + vector search over FAQ text and Hinglish aliases; refuses or asks "did you mean…?" when unsure |
+| Intent routing | TF-IDF + logistic regression, 6 intents, confidence threshold chosen with a cost model |
+| Menu search | Filters parsed from natural language (`veg starters under ₹250`, `jain options`) + semantic ranking |
+| Bookings | Slot-filling conversation, capacity and opening-hours rules, cancel / modify with identity check and audit trail |
+| Storage | SQLAlchemy: SQLite locally, Postgres in production; race-safe capacity checks |
+| Notifications | Transactional outbox, retries, reminders, Twilio SMS / WhatsApp adapter |
+| Quality | 577 automated tests (SQLite + Postgres), CI on GitHub Actions, evaluation harness with bootstrap confidence intervals |
 
-* Semantic Search
-* Sentence Transformer Embeddings
-* FAISS Vector Database
-* Conversational Memory
+> **Is this RAG?** It implements the *retrieval* half of Retrieval-Augmented Generation (embeddings, vector search, calibrated thresholds, evaluation). Replies are curated FAQ text, not LLM-written, so it is best described as **retrieval-based question answering**. An optional LLM step (`answer_verifier.py`) re-ranks the retrieved candidates; it is built but not yet measured (see below). Grounded answer *generation* is listed under future work.
 
-to retrieve accurate answers from restaurant FAQ documents and provide fast, reliable customer support.
+## 📊 Results at a glance (all from the reports in `reports/`)
 
----
+| What | Result | Where |
+|---|---|---|
+| FAQ retrieval, test split (n=62 answerable) | Hit@1 **0.84** (95% CI 0.74–0.92) | `reports/eval_report.md` |
+| Answer-or-refuse utility per query, test | 0.05 → **0.47** after recalibrating the similarity threshold | `reports/eval_report.md` |
+| Hinglish questions, fresh holdout | Hit@1 **0.14 → 0.77** after adding alias phrasings | `reports/alias_holdout.md` |
+| Intent classifier, held-out test (n=150) | macro-F1 **0.87** vs 0.33 for the old regex router | `reports/intent_report.md` |
+| FAQ questions sent to a dead end, fresh holdout | **36% → 16%** | `reports/routing_holdout.md` |
+| Confidently wrong answers with "did you mean", fresh holdout | **36 → 15** | `reports/margin_holdout.md` |
 
-## 🚀 Features
+Two of the pre-registered holdout checks **failed by a single query** (false-accepts 3/8 → 4/8; clarify rate 35.3% vs a 35% cap). They are reported as failures, not re-defined to pass.
 
-✅ Multi-Agent AI Workflow
-✅ Semantic Search Retrieval
-✅ FAISS Vector Database
-✅ Sentence Transformer Embeddings
-✅ Conversational Memory
-✅ Streamlit Chat Interface
-✅ PDF-Based Knowledge Retrieval
-✅ Real-Time User Interaction
-✅ Low-Latency Response System
-✅ CI/CD Pipeline using GitHub Actions
-
----
-
-## 🧠 Multi-Agent Architecture
-
-The chatbot follows a four-stage AI workflow:
-
-### 1️⃣ Query Understanding Agent
-
-* Cleans and processes user queries
-* Extracts useful keywords
-* Normalizes text input
-
-### 2️⃣ Document Retrieval Agent
-
-* Converts queries into embeddings
-* Searches FAQ knowledge base using FAISS
-* Retrieves the most relevant FAQ response
-
-### 3️⃣ Memory Agent
-
-* Maintains conversation history
-* Stores previous interactions
-* Supports contextual responses
-
-### 4️⃣ Response Generation Agent
-
-* Formats chatbot responses
-* Filters low-confidence matches
-* Returns final user-friendly answers
-
----
-
-## 🏗️ System Architecture
+## 🏗️ Architecture
 
 ```text
-User Query
-    ↓
-Query Understanding Agent
-    ↓
-Document Retrieval Agent
-    ↓
-Memory Agent
-    ↓
-Response Generation Agent
-    ↓
-Final Response
+user message
+   │
+   ├─ booking in progress / manage-booking request? ──► reservation.py · booking_management.py ──► storage.py (DB) ──► outbox ──► notifications.py ──► SMS / WhatsApp
+   │
+   ▼
+intent classifier (TF-IDF + LR) ── unsure ──► "could you clarify?"
+   │
+   ├─ menu ───────► menu_search.py (filter parser + semantic ranking)
+   ├─ faq ────────► faq_retrieval.py (embeddings + aliases) ─► answer │ "did you mean…?" │ refuse
+   │                                      └─ optional LLM verifier (off by default)
+   ├─ complaint ──► stored for a manager
+   └─ smalltalk / out of scope ──► canned replies with next-step buttons
 ```
 
 ---
@@ -318,15 +288,27 @@ streamlit run app.py
 
 ## 📸 Screenshots
 
-*Add chatbot screenshots and architecture images inside the assets folder.*
+FAQ answers with their source and match confidence, a "did you mean…?" prompt when two FAQs are close, and a natural-language menu filter:
+
+![FAQ and menu](assets/chat_faq_menu.png)
+
+A full booking in one message plus a special-requests step, confirmed with a booking ID:
+
+![Booking](assets/chat_booking.png)
 
 ---
 
 ## 🔮 Future Improvements
 
-* LLM-based Response Generation
-* Voice Assistant Integration
-* Multilingual Support
-* Real-Time Reservation System
-* Cloud Database Integration
-* Advanced Conversational Memory
+* **Grounded answer generation** (the "G" in RAG): an LLM answers from the retrieved FAQ/menu passages and cites them; evaluate faithfulness and refusal behaviour before shipping
+* Run the LLM verifier evaluation (needs an API key) and ship it only if the pre-registered criteria pass
+* One-time-code (OTP) phone verification before a number receives messages
+* Real restaurant data (address, phone, prices, policies) and a real SMS sender registration (DLT, WhatsApp templates)
+* Voice interface; more languages
+
+## ⚠️ Known limitations
+
+* FAQ text, address, phone and prices are **sample data**
+* Real SMS / WhatsApp delivery has not been tested against a live Twilio account
+* The evaluation sets are small (62–155 queries) and hand-written by the author; confidence intervals are wide and are reported
+* Unanswerable questions that closely resemble one FAQ can still be answered confidently
