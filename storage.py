@@ -27,7 +27,7 @@ The storage layer enforces only what must be atomic (capacity, versions). Busine
 
 import threading
 import uuid
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from sqlalchemy import (
@@ -41,10 +41,14 @@ from sqlalchemy import (
     Text,
     UniqueConstraint,
     create_engine,
+    inspect,
     event,
     insert,
     select,
     text,
+    func,
+    or_,
+    and_,
     update,
 )
 from sqlalchemy.exc import IntegrityError
@@ -68,6 +72,7 @@ _SNAPSHOT = [
     Column("diet", String(60), nullable=False, default=""),
     Column("notes", Text, nullable=False, default=""),
     Column("status", String(12), nullable=False),
+    Column("notify_channel", String(10), nullable=False, default="sms"),   # sms | whatsapp | none
 ]
 SNAPSHOT_FIELDS = [c.name for c in _SNAPSHOT]
 
@@ -115,6 +120,27 @@ complaints = Table(
     Column("message", Text, nullable=False),
 )
 
+outbox = Table(
+    "outbox", metadata,
+    Column("id", Integer, primary_key=True, autoincrement=True),
+    Column("created_at", String(40), nullable=False),         # UTC, ISO
+    Column("send_after", String(40), nullable=False),         # UTC, ISO: when it becomes due (also the retry time)
+    Column("booking_id", String(16), nullable=True, index=True),
+    Column("kind", String(16), nullable=False),               # confirmation | modified | cancelled | reminder
+    Column("channel", String(10), nullable=False),            # sms | whatsapp
+    Column("to_phone", String(20), nullable=False, index=True),   # E.164
+    Column("body", Text, nullable=False),
+    Column("variables", Text, nullable=True),                 # JSON, for provider-side templates
+    Column("status", String(12), nullable=False),             # pending | sending | sent | failed | cancelled | suppressed
+    Column("attempts", Integer, nullable=False, default=0),
+    Column("locked_until", String(40), nullable=True),        # lease while a worker is sending it
+    Column("last_error", Text, nullable=True),
+    Column("provider", String(20), nullable=True),
+    Column("provider_message_id", String(80), nullable=True),
+    Column("sent_at", String(40), nullable=True),
+    Column("dedupe_key", String(80), nullable=False, unique=True),   # one message per booking version/kind/channel
+    CheckConstraint("status IN ('pending','sending','sent','failed','cancelled','suppressed')", name="ck_outbox_status"),
+)
 schema_version = Table(
     "schema_version", metadata,
     Column("version", Integer, primary_key=True),
@@ -174,6 +200,13 @@ def _minutes(hhmm):
     return int(h) * 60 + int(m)
 
 
+def _utc(moment):
+    """Outbox times are stored in UTC so that comparing the text of two times always orders them correctly."""
+    if isinstance(moment, str):
+        return moment
+    return moment.astimezone(timezone.utc).isoformat(timespec="seconds")
+
+
 def _stamp(now):
     return now.isoformat(timespec="seconds") if isinstance(now, datetime) else str(now)
 
@@ -203,11 +236,24 @@ def _make_engine(url):
 # MIGRATIONS
 # ============================================================
 
+_V1_TABLES = [bookings, booking_events, feedback, complaints, schema_version]
+
+
 def _migration_1(engine):
-    metadata.create_all(engine)   # idempotent: only creates what is missing
+    metadata.create_all(engine, tables=_V1_TABLES)   # idempotent: only creates what is missing
 
 
-MIGRATIONS = {1: _migration_1}
+def _migration_2(engine):
+    """Notifications: the outbox table, and each booking's preferred channel (older databases lack the column)."""
+    with engine.begin() as conn:
+        for table in ("bookings", "booking_events"):
+            columns = {c["name"] for c in inspect(conn).get_columns(table)}
+            if "notify_channel" not in columns:
+                conn.execute(text(f"ALTER TABLE {table} ADD COLUMN notify_channel VARCHAR(10) NOT NULL DEFAULT 'sms'"))
+    metadata.create_all(engine, tables=[outbox])
+
+
+MIGRATIONS = {1: _migration_1, 2: _migration_2}
 
 
 # ============================================================
@@ -252,7 +298,7 @@ class Store:
     def _truncate_all(self):
         """Test helper: empty every data table."""
         with self.engine.begin() as conn:
-            for table in (booking_events, bookings, feedback, complaints):
+            for table in (outbox, booking_events, bookings, feedback, complaints):
                 conn.execute(table.delete())
 
     # ---------- locking ----------
@@ -281,16 +327,19 @@ class Store:
         with self.engine.begin() as conn:
             return self._covers_in(conn, date_iso, hhmm, dining_minutes, exclude_id)
 
-    def create_booking(self, fields, now, capacity, dining_minutes):
+    def create_booking(self, fields, now, capacity, dining_minutes, outbox=None, daily_cap=None):
         """
         Save a booking IF the slot can take it, atomically. Raises SlotFull otherwise.
-        `fields`: name, phone, guests, date (ISO), time ("HH:MM") and optional seating/occasion/diet/notes.
+        `fields`: name, phone, guests, date (ISO), time ("HH:MM") and optional seating/occasion/diet/notes/notify_channel.
+        `outbox`: optional callable(row) -> [message dicts]; the messages are queued IN THE SAME TRANSACTION,
+        so a crash can neither lose a notification nor send one for a booking that was rolled back.
         """
         for _ in range(5):   # a primary-key collision on a random id is astronomically unlikely, but handled
             booking_id = "DD-" + uuid.uuid4().hex[:6].upper()
             stamp = _stamp(now)
             row = {"booking_id": booking_id, "version": 1, "created_at": stamp, "updated_at": stamp,
-                   "seating": "", "occasion": "", "diet": "", "notes": "", **fields, "status": "confirmed"}
+                   "seating": "", "occasion": "", "diet": "", "notes": "", "notify_channel": "sms",
+                   **fields, "status": "confirmed"}
             try:
                 with self.engine.begin() as conn:
                     self._lock_date(conn, row["date"])
@@ -299,6 +348,8 @@ class Store:
                         raise SlotFull(used, capacity)
                     conn.execute(insert(bookings).values(**row))
                     conn.execute(insert(booking_events).values(**self._event(row, "created", stamp)))
+                    for message in (outbox(row) if outbox else []):
+                        self._enqueue(conn, message, now, daily_cap)
                 return booking_id
             except IntegrityError:
                 if self.get_booking(booking_id) is None:
@@ -336,13 +387,15 @@ class Store:
             return [dict(r) for r in conn.execute(query).mappings().all()]
 
     def update_booking(self, booking_id, updates, now, expected_version, action="modified",
-                       capacity=None, dining_minutes=90):
+                       capacity=None, dining_minutes=90, outbox=None, daily_cap=None):
         """
         Change a booking, atomically.
           * Conflict   if the booking is no longer at `expected_version`
           * NotFound   if it does not exist
           * SlotFull   if the new slot cannot take it (its own seats are not counted against it)
         Returns the new row. `capacity=None` skips the capacity check (e.g. for a cancellation).
+        `outbox`: optional callable(old_row, new_row) -> [message dicts], queued in the same transaction.
+        A change of date, time or status also cancels the booking's pending reminders.
         """
         stamp = _stamp(now)
         with self.engine.begin() as conn:
@@ -367,10 +420,103 @@ class Store:
             if result.rowcount != 1:
                 raise Conflict(booking_id)
             conn.execute(insert(booking_events).values(**self._event(new, action, stamp)))
+            if any(new[k] != row[k] for k in ("date", "time", "status")):
+                self._cancel_pending(conn, booking_id, ["reminder"])
+            for message in (outbox(dict(row), new) if outbox else []):
+                self._enqueue(conn, message, now, daily_cap)
         return new
 
-    def cancel_booking(self, booking_id, now, expected_version):
-        return self.update_booking(booking_id, {"status": "cancelled"}, now, expected_version, action="cancelled")
+    def cancel_booking(self, booking_id, now, expected_version, outbox=None, daily_cap=None):
+        return self.update_booking(booking_id, {"status": "cancelled"}, now, expected_version, action="cancelled",
+                                   outbox=outbox, daily_cap=daily_cap)
+
+    # ---------- the notification outbox ----------
+    def _enqueue(self, conn, message, now, daily_cap=None):
+        """
+        Queue one message. `message`: booking_id, kind, channel, to_phone, body, dedupe_key and optionally
+        variables (dict) and send_after (datetime, default now). Idempotent on dedupe_key. If the phone already
+        received `daily_cap` messages in the last 24 hours the message is recorded as 'suppressed', not sent:
+        a booking made with someone else's number must not become an SMS-spam tool.
+        """
+        import json
+
+        if conn.execute(select(outbox.c.id).where(outbox.c.dedupe_key == message["dedupe_key"])).first():
+            return
+        status = "pending"
+        if daily_cap is not None:
+            recent = conn.execute(select(func.count()).select_from(outbox).where(
+                outbox.c.to_phone == message["to_phone"],
+                outbox.c.created_at >= _utc(now - timedelta(hours=24)),
+                outbox.c.status.notin_(["suppressed", "cancelled"]))).scalar()
+            if recent >= daily_cap:
+                status = "suppressed"
+        conn.execute(insert(outbox).values(
+            created_at=_utc(now), send_after=_utc(message.get("send_after") or now),
+            booking_id=message.get("booking_id"), kind=message["kind"], channel=message["channel"],
+            to_phone=message["to_phone"], body=message["body"],
+            variables=json.dumps(message["variables"]) if message.get("variables") else None,
+            status=status, attempts=0, dedupe_key=message["dedupe_key"]))
+
+    def enqueue_message(self, message, now, daily_cap=None):
+        with self.engine.begin() as conn:
+            self._enqueue(conn, message, now, daily_cap)
+
+    @staticmethod
+    def _cancel_pending(conn, booking_id, kinds):
+        conn.execute(update(outbox).where(
+            outbox.c.booking_id == booking_id, outbox.c.kind.in_(kinds), outbox.c.status == "pending"
+        ).values(status="cancelled"))
+
+    def cancel_pending(self, booking_id, kinds):
+        with self.engine.begin() as conn:
+            self._cancel_pending(conn, booking_id, kinds)
+
+    def claim_due_messages(self, now, limit=20, lease_seconds=120):
+        """
+        Take up to `limit` due messages for sending. Each is claimed by ONE worker (a lease): two workers
+        running at once never send the same message. A message whose worker died is picked up again once
+        its lease expires. Returns the claimed rows (attempts already counted).
+        """
+        now_s = _utc(now)
+        lease = _utc(now + timedelta(seconds=lease_seconds))
+        query = (select(outbox)
+                 .where(or_(and_(outbox.c.status == "pending", outbox.c.send_after <= now_s),
+                            and_(outbox.c.status == "sending", outbox.c.locked_until <= now_s)))
+                 .order_by(outbox.c.send_after, outbox.c.id).limit(limit)
+                 .with_for_update(skip_locked=True))       # Postgres: skip rows another worker holds; SQLite: ignored
+        with self.engine.begin() as conn:
+            rows = [dict(r) for r in conn.execute(query).mappings().all()]
+            for r in rows:
+                r["attempts"] += 1
+                conn.execute(update(outbox).where(outbox.c.id == r["id"]).values(
+                    status="sending", locked_until=lease, attempts=r["attempts"]))
+        return rows
+
+    def mark_sent(self, message_id, now, provider, provider_message_id=None):
+        with self.engine.begin() as conn:
+            conn.execute(update(outbox).where(outbox.c.id == message_id).values(
+                status="sent", sent_at=_utc(now), provider=provider, provider_message_id=provider_message_id,
+                locked_until=None, last_error=None))
+
+    def mark_retry(self, message_id, retry_at, error, provider=None):
+        with self.engine.begin() as conn:
+            conn.execute(update(outbox).where(outbox.c.id == message_id).values(
+                status="pending", send_after=_utc(retry_at), locked_until=None, last_error=str(error)[:500],
+                provider=provider))
+
+    def mark_failed(self, message_id, error, provider=None):
+        with self.engine.begin() as conn:
+            conn.execute(update(outbox).where(outbox.c.id == message_id).values(
+                status="failed", locked_until=None, last_error=str(error)[:500], provider=provider))
+
+    def outbox_rows(self, status=None, booking_id=None):
+        query = select(outbox).order_by(outbox.c.id)
+        if status:
+            query = query.where(outbox.c.status == status)
+        if booking_id:
+            query = query.where(outbox.c.booking_id == booking_id)
+        with self.engine.begin() as conn:
+            return [dict(r) for r in conn.execute(query).mappings().all()]
 
     # ---------- importing legacy data ----------
     def import_booking_versions(self, versions):
@@ -387,7 +533,8 @@ class Store:
                 return False
             for number, v in enumerate(versions, start=1):
                 row = {"booking_id": booking_id, "version": number, "created_at": versions[0]["created_at"],
-                       "updated_at": v["updated_at"], "seating": "", "occasion": "", "diet": "", "notes": "", **v}
+                       "updated_at": v["updated_at"], "seating": "", "occasion": "", "diet": "", "notes": "",
+                       "notify_channel": "sms", **v}
                 row.update(version=number, guests=int(row["guests"]))
                 action = "created" if number == 1 else ("cancelled" if row["status"] == "cancelled" else "modified")
                 conn.execute(insert(booking_events).values(**self._event(row, action, v["updated_at"])))

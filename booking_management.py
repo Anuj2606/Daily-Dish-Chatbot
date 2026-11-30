@@ -27,6 +27,7 @@ import re
 from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
+import notifications
 from canned_replies import RESTAURANT_PHONE
 from reservation import (
     _NO,
@@ -220,16 +221,18 @@ def _ask_changes():
 def _read_identity(state, text):
     """Take a phone number and a booking ID / name out of one message. Returns problems."""
     problems = []
+    # The booking ID is taken out FIRST: an ID ending in "91" followed by a phone number ("DD-698D91 98765 43210")
+    # would otherwise be read as a +91 country code and the phone extractor would swallow the end of the ID.
+    m = BOOKING_ID.search(text)
+    if m:
+        state.ref = ("id", "DD-" + m.group(1).upper())
+        text = text[: m.start()] + " " + text[m.end():]
     phone, rest, invalid = extract_phone(text)
     if phone:
         state.phone = phone
     if invalid:
         problems.append("invalid_phone")
-    m = BOOKING_ID.search(rest)
-    if m:
-        state.ref = ("id", "DD-" + m.group(1).upper())
-        rest = rest[: m.start()] + " " + rest[m.end():]
-    elif state.ref is None:
+    if not m and state.ref is None:
         # a bare reply is only taken as a NAME once we have the phone and are asking for it
         name = extract_name(rest, expecting_name=state.phone is not None and phone is None)
         if name:
@@ -426,14 +429,19 @@ def _do_cancel(state, now, store, cfg):
         state.reset()
         return reply
     try:
-        store.cancel_booking(row["booking_id"], now, row["version"])
+        cancelled = store.cancel_booking(
+            row["booking_id"], now, row["version"],
+            outbox=notifications.on_changed(now) if notifications.get_provider() else None,
+            daily_cap=notifications.NOTIFY["daily_cap_per_phone"])
     except (Conflict, NotFound):
         state.reset()
         return _CHANGED_ELSEWHERE
     line = booking_line(row)
     state.reset()
     state.attempts = 0
-    return f"✅ **Booking cancelled.**\n\n- {line}\n\nWe hope to see you another time. Dhanyavaad! 🙏"
+    sent = notifications.guest_line(cancelled, notifications.get_provider())
+    return (f"✅ **Booking cancelled.**\n\n- {line}\n\n" + (sent + "\n\n" if sent else "")
+            + "We hope to see you another time. Dhanyavaad! 🙏")
 
 
 def _do_modify(state, now, store, cfg):
@@ -459,7 +467,9 @@ def _do_modify(state, now, store, cfg):
     try:
         # the database re-checks capacity inside the same transaction as the write
         new_row = store.update_booking(row["booking_id"], updates, now, row["version"], action="modified",
-                                       capacity=cfg["capacity_per_slot"], dining_minutes=cfg["dining_minutes"])
+                                       capacity=cfg["capacity_per_slot"], dining_minutes=cfg["dining_minutes"],
+                                       outbox=notifications.on_changed(now) if notifications.get_provider() else None,
+                                       daily_cap=notifications.NOTIFY["daily_cap_per_phone"])
     except SlotFull:
         state.changes = {}
         state.stage = "modify_collect"
@@ -471,4 +481,5 @@ def _do_modify(state, now, store, cfg):
     line = booking_line(new_row)
     state.reset()
     state.attempts = 0
-    return f"✅ **Booking updated.**\n\n- {line}\n\nSee you then! Dhanyavaad! 🙏"
+    sent = notifications.guest_line(new_row, notifications.get_provider())
+    return f"✅ **Booking updated.**\n\n- {line}\n\n" + (sent + "\n\n" if sent else "") + "See you then! Dhanyavaad! 🙏"

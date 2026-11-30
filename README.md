@@ -204,6 +204,36 @@ Run the tests with `python -m pytest -q`.
 
 ---
 
+## 📨 SMS / WhatsApp confirmations
+
+When a guest books, changes or cancels, the bot can send them a message, and a reminder about 3 hours before the table.
+
+**Off by default.** Nothing is queued or sent until you set `NOTIFY_PROVIDER`.
+
+| `NOTIFY_PROVIDER` | What happens |
+|---|---|
+| unset | notifications off, chat behaves exactly as before |
+| `log` | development: messages are queued and logged (phone numbers masked); nothing is sent and the bot never claims it was |
+| `twilio` | real SMS / WhatsApp via Twilio. Needs `TWILIO_ACCOUNT_SID`, `TWILIO_AUTH_TOKEN`, and `TWILIO_SMS_FROM` or `TWILIO_MESSAGING_SERVICE_SID` (and `TWILIO_WHATSAPP_FROM` for WhatsApp) |
+
+**How it works (the transactional outbox pattern).** The messages are written to an `outbox` table *in the same database transaction* as the booking. A crash cannot lose a message, and a booking that fails (e.g. slot full) never sends one. A sender then delivers due messages:
+
+- the chat app sends confirmations right away in a background thread;
+- **reminders are future messages, and Streamlit has no scheduler**, so run `python scripts/send_notifications.py` regularly (`--loop 60` for a worker process, or cron). `.github/workflows/notify.yml` does this every 10 minutes on GitHub Actions once you add the secrets (it only runs from the default branch);
+- temporary failures (network, 429, 5xx) are retried with a growing delay (2, 10, 30, 120 min, 5 attempts); permanent ones (invalid number) are not;
+- messages are leased to one worker, so two workers never send the same message; a worker that dies mid-send is recovered after the lease expires;
+- changing or cancelling a booking cancels its pending reminder.
+
+The guest can say "no sms" / "mat bhejna" to opt out, or "whatsapp please" to choose WhatsApp.
+
+**Abuse limit.** Anyone can type any phone number into a booking, so a number receives at most 6 messages per 24 hours; the rest are recorded as `suppressed`. The real fix is a one-time code before a number is trusted. That is **not built yet**.
+
+**Before going live in India (not solved by code):**
+- Transactional SMS needs a sender ID and message templates registered under TRAI's **DLT** rules, done with your SMS provider. The SMS texts are fixed templates with placeholders so they can be registered, and are plain ASCII, one segment each (an emoji would double the cost).
+- WhatsApp outside a 24-hour customer window needs a Meta-approved template. Set `TWILIO_WA_TEMPLATE_CONFIRMATION`, `_MODIFIED`, `_CANCELLED`, `_REMINDER` to the approved Content SIDs; without them plain text is sent, which only works in Twilio's sandbox or inside the 24-hour window.
+
+**Testing status.** The queue, retries, leasing, concurrency and the Twilio adapter are tested (Twilio against a local fake server, on SQLite and Postgres). A real message has **not** been sent to a real phone: that needs your Twilio account, so do a manual test with your own number first.
+
 ## 🛠️ Technologies Used
 
 | Technology            | Purpose              |
@@ -227,6 +257,7 @@ Daily-Dish-Chatbot/
 ├── app.py
 ├── menu_search.py / menu.csv
 ├── reservation.py / booking_management.py / storage.py
+├── notifications.py       SMS / WhatsApp outbox, providers, sender
 ├── intent_classifier.py / canned_replies.py
 ├── faq_retrieval.py / eval_harness.py
 ├── routing.py

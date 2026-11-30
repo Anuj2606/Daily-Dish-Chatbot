@@ -50,10 +50,10 @@ def test_lookup_by_phone_orders_by_date_and_time(store):
 
 
 def test_schema_is_versioned_and_migrate_is_idempotent(store):
-    assert store.schema_versions() == [1]
+    assert store.schema_versions() == [1, 2]
     store.migrate()
     store.migrate()
-    assert store.schema_versions() == [1]
+    assert store.schema_versions() == [1, 2]
 
 
 def test_database_constraints_reject_nonsense_and_are_not_mistaken_for_id_collisions(store):
@@ -236,4 +236,4 @@ def test_data_survives_reopening_the_database(tmp_path):
     first.close()
     reopened = Store(url)
     assert reopened.get_booking(bid)["name"] == "Anuj Sawant"
-    assert reopened.schema_versions() == [1]
+    assert reopened.schema_versions() == [1, 2]

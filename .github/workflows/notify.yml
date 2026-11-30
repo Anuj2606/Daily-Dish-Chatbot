@@ -1,0 +1,35 @@
+name: Send due notifications
+
+# Reminders are scheduled messages and the chat app has no scheduler, so this job runs the sender
+# every 10 minutes. It needs these repository secrets (Settings -> Secrets and variables -> Actions):
+#   DATABASE_URL, NOTIFY_PROVIDER, TWILIO_ACCOUNT_SID, TWILIO_AUTH_TOKEN, TWILIO_SMS_FROM
+#   (or TWILIO_MESSAGING_SERVICE_SID), and optionally TWILIO_WHATSAPP_FROM.
+# Without NOTIFY_PROVIDER the script does nothing and succeeds, so this is safe to leave enabled.
+# GitHub may delay scheduled runs by several minutes; a reminder is "about 3 hours before", not exact.
+# Scheduled workflows run from the default branch (main) only.
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  send:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install only what the sender needs
+        run: pip install "sqlalchemy>=2.0" psycopg2-binary
+      - name: Send due notifications
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          NOTIFY_PROVIDER: ${{ secrets.NOTIFY_PROVIDER }}
+          TWILIO_ACCOUNT_SID: ${{ secrets.TWILIO_ACCOUNT_SID }}
+          TWILIO_AUTH_TOKEN: ${{ secrets.TWILIO_AUTH_TOKEN }}
+          TWILIO_SMS_FROM: ${{ secrets.TWILIO_SMS_FROM }}
+          TWILIO_MESSAGING_SERVICE_SID: ${{ secrets.TWILIO_MESSAGING_SERVICE_SID }}
+          TWILIO_WHATSAPP_FROM: ${{ secrets.TWILIO_WHATSAPP_FROM }}
+        run: python scripts/send_notifications.py

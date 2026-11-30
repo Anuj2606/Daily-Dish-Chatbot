@@ -44,6 +44,7 @@ from faq_retrieval import (
 )
 from intent_classifier import IntentClassifier
 from routing import FAQ_OVERRIDE_COSINE, ROUTE_OF_LABEL, decide_route
+import notifications
 from storage import get_store
 from menu_search import (
     build_menu_embeddings,
@@ -283,6 +284,16 @@ def _bookings_unavailable(error):
             f"or call us on **{RESTAURANT_PHONE}** and we'll help right away.")
 
 
+def _send_notifications():
+    """Hand due SMS/WhatsApp messages to the provider in the background (a no-op when notifications are off)."""
+    provider = notifications.get_provider()
+    if provider is not None:
+        try:
+            notifications.kick_async(get_store(), provider)
+        except SQLAlchemyError as error:
+            print(f"[notifications not dispatched] {type(error).__name__}")
+
+
 def retrieval_agent(processed_query):
     if processed_query["intent"] == "manage":
         try:
@@ -294,6 +305,7 @@ def retrieval_agent(processed_query):
         except SQLAlchemyError as error:
             reply = _bookings_unavailable(error)
         if reply is not None:
+            _send_notifications()
             return {"type": "reservation", "text": reply}
         processed_query["intent"] = processed_query["fallback_intent"]
         processed_query["resume"] = "manage"
@@ -308,6 +320,7 @@ def retrieval_agent(processed_query):
         except SQLAlchemyError as error:
             reply = _bookings_unavailable(error)
         if reply is not None:
+            _send_notifications()
             return {"type": "reservation", "text": reply}
         # Not about the booking (e.g. "do you have parking?"): answer it
         # normally, then remind the user their booking is still open.

@@ -389,3 +389,21 @@ def test_mask_phone_and_policy_text_come_from_config():
     assert "2 hours" in cancellation_policy_reply()
     one = cancellation_policy_reply({"change_cutoff_min": 60})                    # uses the supplied config
     assert "1 hour before" in one and "1 hours" not in one
+
+
+@pytest.mark.parametrize("sep", [" ", "  ", ", "])
+@pytest.mark.parametrize("bid_tail", ["91", "698D91", "123491"])
+def test_booking_id_ending_in_91_is_not_eaten_by_the_phone_parser(store, bid_tail, sep):
+    """'DD-698D91 9876543210': the phone parser used to read '91 9876543210' as +91 and swallow the ID's tail."""
+    bid = seed(store)
+    row = store.get_booking(bid)
+    fake_id = "DD-" + ("000000" + bid_tail)[-6:]
+    from sqlalchemy import text as sql
+    with store.engine.begin() as conn:
+        for table in ("bookings", "booking_events"):
+            conn.execute(sql(f"UPDATE {table} SET booking_id = :n WHERE booking_id = :o"), {"n": fake_id, "o": bid})
+    assert row
+    say = chat(store)
+    reply = say(f"cancel {fake_id}{sep}9876543210")
+    assert "couldn't find" not in reply and "booking ID" not in reply.split("?")[0]
+    assert fake_id in reply or "cancel" in reply.lower()

@@ -35,6 +35,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time, timedelta
 from zoneinfo import ZoneInfo
 
+import notifications
 from storage import SlotFull, get_store
 
 # All restaurant rules live here: change them, nothing else needs editing.
@@ -473,6 +474,15 @@ def extract_extras(low):
     elif re.search(r"\bpure veg", low):
         found["diet"] = "Pure vegetarian"
 
+    # how the guest wants the confirmation: "no sms" / "whatsapp please" / "text me"
+    if re.search(r"\bno (?:sms|message|messages|text|texts|whatsapp|confirmation)\b|\b(?:don'?t|do not|dont) (?:send|message|text)"
+                 r"|\bmat bhej|\bno need (?:of|for) (?:sms|message)", low):
+        found["notify"] = "none"
+    elif re.search(r"\bwhats ?app\b", low):
+        found["notify"] = "whatsapp"
+    elif re.search(r"\bsms\b|\btext me\b", low):
+        found["notify"] = "sms"
+
     if re.search(r"\blunch\b", low):
         found["meal_hint"] = "Lunch"
     elif re.search(r"\b(?:dinner|supper)\b", low):
@@ -548,6 +558,7 @@ def save_reservation(slots, now, store, cfg=CONFIG):
     transaction, so two guests can never both take the last seats. Raises storage.SlotFull
     if the slot filled up in the meantime.
     """
+    channel = slots.get("notify", "sms")
     return store.create_booking({
         "name": slots["name"],
         "phone": slots["phone"],
@@ -558,7 +569,11 @@ def save_reservation(slots, now, store, cfg=CONFIG):
         "occasion": slots.get("occasion", ""),
         "diet": slots.get("diet", ""),
         "notes": slots.get("notes", ""),
-    }, now, cfg["capacity_per_slot"], cfg["dining_minutes"])
+        "notify_channel": channel,
+    }, now, cfg["capacity_per_slot"], cfg["dining_minutes"],
+        # the confirmation and the reminder are queued in the SAME transaction as the booking
+        outbox=notifications.on_created(now) if notifications.get_provider() else None,
+        daily_cap=notifications.NOTIFY["daily_cap_per_phone"])
 
 
 # ============================================================
@@ -683,6 +698,13 @@ def summary(state):
                              ("diet", "Food", "🥗"), ("notes", "Note", "📝")):
         if s.get(key):
             lines.append(f"- {icon} {label}: {s[key]}")
+    provider = notifications.get_provider()
+    if provider is not None and provider.is_real:
+        channel = s.get("notify", "sms")
+        lines.append("- 📨 Confirmation: " + (
+            "none (as you asked)" if channel == "none"
+            else f"{notifications.channel_label(channel)} to {notifications.mask(notifications.to_e164(s['phone']))}"
+                 " (say *WhatsApp* or *no SMS* to change)"))
     lines.append(
         '\nReply **yes** to confirm, or tell me what to change '
         '(e.g. *"make it 5 people"*, *"9 pm"*, *"Sunday"*).'
@@ -762,10 +784,13 @@ def handle_message(state, text, now=None, store=None,
                         + question("time", state, cfg))
             s = state.slots
             state.reset()
+            sent = notifications.guest_line({"phone": s["phone"], "notify_channel": s.get("notify", "sms")},
+                                            notifications.get_provider())
             return (
                 f"✅ **Booking confirmed!** Your booking ID is **{booking_id}**.\n\n"
                 f"{s['party_size']} guests · {fmt_date(s['date'])} · {fmt_time(s['time'])}\n\n"
-                "We'll hold your table for 15 minutes after the booking time. "
+                + (sent + "\n\n" if sent else "")
+                + "We'll hold your table for 15 minutes after the booking time. "
                 "Dhanyavaad, we look forward to welcoming you! 🙏"
             )
         if _NO.fullmatch(low):
