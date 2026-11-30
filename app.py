@@ -43,6 +43,8 @@ from faq_retrieval import (
     load_aliases,
 )
 from intent_classifier import IntentClassifier
+from llm_providers import get_llm_provider
+from rag_answer import RagAnswerer, build_rag_index
 from routing import FAQ_OVERRIDE_COSINE, ROUTE_OF_LABEL, decide_route
 import notifications
 from storage import get_store
@@ -68,6 +70,8 @@ from reservation import (
 FAQ_PDF_PATH = "The-Daily-Dish-FAQ.pdf"
 MENU_FILE = "menu.csv"
 FAQ_ALIASES_FILE = "data/faq_aliases.csv"   # extra (mostly Hinglish) phrasings per FAQ
+KNOWLEDGE_DIR = "knowledge"                   # RAG documents (see knowledge_base.py)
+KB_ALIASES_FILE = "data/kb_aliases.csv"       # Hinglish phrasings per document chunk
 INTENT_MODEL_FILE = "models/intent_clf.joblib"
 # FAQ answers need cosine similarity >= FAQ_MIN_COSINE (see faq_retrieval.py
 # for how it was chosen and measured); otherwise "I don't know".
@@ -151,6 +155,25 @@ intent_model = load_intent_model()
 # entries are sent to the Claude API.
 verifier = make_verifier()
 VERIFY_FLOOR = FAQ_MIN_COSINE   # questions whose best score is below this never reach the verifier
+
+
+# Optional retrieval-augmented answers (RAG): OFF unless DAILY_DISH_RAG=1 and GEMINI_API_KEY are set.
+# The question (phone numbers / e-mails removed) and the retrieved restaurant text are sent to the Gemini API.
+# Every generated answer is validated (cited passages, numbers must appear in them) and falls back to the
+# plain passage on any problem. See rag_answer.py and the README. NOT YET EVALUATED for faithfulness (phase 5).
+@st.cache_resource
+def build_rag_knowledge():
+    return build_rag_index(load_model(), faq_pairs, load_aliases(FAQ_ALIASES_FILE), KNOWLEDGE_DIR, KB_ALIASES_FILE)
+
+
+rag = None
+_rag_provider = get_llm_provider()
+if _rag_provider is not None:
+    try:
+        _rag_chunks, _rag_retriever = build_rag_knowledge()
+        rag = RagAnswerer(_rag_retriever, _rag_chunks, _rag_provider)
+    except Exception as error:   # noqa: BLE001 - RAG is optional: the plain bot keeps working
+        print(f"[RAG unavailable, using the plain FAQ bot] {type(error).__name__}: {error}")
 
 
 # ============================================================
@@ -333,6 +356,13 @@ def retrieval_agent(processed_query):
         except SQLAlchemyError as error:
             print(f"[complaint not saved] {type(error).__name__}")
 
+    if rag is not None and processed_query["intent"] in ("faq", "out_of_scope"):
+        generated = rag.answer(processed_query["original_query"])
+        # "gated": nothing in our documents is close, so the normal paths handle it.
+        # "refused" on an out-of-scope message: the usual out-of-scope reply is better than "call us".
+        if generated.status in ("answered", "fallback") or (generated.status == "refused" and processed_query["intent"] == "faq"):
+            return {"type": "rag", "result": generated}
+
     if processed_query["intent"] in ("complaint", "smalltalk", "out_of_scope", "clarify"):
         return {
             "type": "canned",
@@ -432,6 +462,17 @@ def response_generation_agent(retrieved_data):
 
     if retrieved_data["type"] == "canned":
         return {"text": retrieved_data["text"], "confidence": None, "source": None}
+
+    if retrieved_data["type"] == "rag":
+        generated = retrieved_data["result"]
+        labels = "; ".join(c.label for c in generated.citations)
+        if generated.status == "answered":
+            source = f"Sources: {labels} (AI answer written from these passages)"
+        elif generated.status == "fallback":
+            source = f"Source: {labels} (shown as written)"
+        else:
+            source = None
+        return {"text": generated.text, "confidence": None, "source": source}
 
     if retrieved_data["type"] == "menu":
         return menu_response(retrieved_data)

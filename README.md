@@ -204,7 +204,7 @@ The guest can say "no sms" / "mat bhejna" to opt out, or "whatsapp please" to ch
 
 **Testing status.** The queue, retries, leasing, concurrency and the Twilio adapter are tested (Twilio against a local fake server, on SQLite and Postgres). A real message has **not** been sent to a real phone: that needs your Twilio account, so do a manual test with your own number first.
 
-## 📚 Knowledge base for RAG (phases 1–2 of 7 done)
+## 📚 Knowledge base for RAG (phases 1–3 of 7 built; faithfulness not yet measured)
 
 Goal: turn this from "retrieve a canned FAQ answer" into real Retrieval-Augmented Generation. Phase 1 builds what the generator will later be allowed to read.
 
@@ -225,7 +225,18 @@ Goal: turn this from "retrieve a canned FAQ answer" into real Retrieval-Augmente
 * Dev looked better than the holdout (Recall@3 0.98 vs 0.85): the aliases were written by someone who had seen the dev questions. That gap is why the holdout exists; quote the holdout number
 * Honest limits: top-1 gain is small (Recall@1 0.58 → 0.63; the MRR interval just touches 0); reranking does **not** help the "is this question answerable at all?" decision (AUROC 0.81 before and after), so phase 3 needs a deliberate refusal gate; the holdout is author-written and now also used as a regression floor in tests (do not tune against it); the first holdout run exposed a scoring bug (alternative key phrases), fixed and re-run with identical results, noted in the report
 * The menu already did "filter by hard rules, then rank by meaning" (filter parsing 0.98 exact-match on 45 queries), so it was left unchanged; exclusion questions ("no nuts", "without dairy") are answered from the allergens document instead
-* Not wired into the chat app yet: the app still uses the FAQ retriever. Generation (phase 3) will use Gemini's free tier through a provider interface; the free tier has rate limits and Google may use free-tier inputs to improve its products, so no names, phone numbers or booking details are ever sent, only the question and the retrieved text
+
+### Phase 3: grounded generation (`rag_answer.py`, `llm_providers.py`)
+
+* **Off by default.** Set `DAILY_DISH_RAG=1` and `GEMINI_API_KEY` (free key from Google AI Studio; `RAG_MODEL` picks the model, default `gemini-2.5-flash`, check the current model names). Try it without the app: `python scripts/rag_demo.py`
+* Pipeline: **retrieve** (reranked top 3) → **gate** (skip the model for clearly off-topic input) → **prompt** (numbered passages, "answer only from these, otherwise say you cannot") → **validate** → **answer with sources**, or **fall back** to the best passage as written
+* **Gate** (`reports/rag_gate.md`): cosine 0.36, keeping 98% of dev answerable questions and blocking 75% of off-topic messages. It cannot separate "restaurant question we don't cover" from "answerable" (their cosines overlap), so the model has to decide that, and **how well it does is not measured yet (phase 5)**
+* **Output checks** (plain code, no second model): valid JSON; citations must refer to passages that were really shown; every number (price, time, count) in the answer must appear in a cited passage, which catches invented prices and opening times; length cap. Any failure, a provider error, a safety block, a rate limit or a timeout shows the passage as written instead. The bot never shows an unchecked generated answer and never crashes on the model
+* **Injection**: the guest's message and the documents are marked as data in the prompt, and quotes and angle brackets are escaped so text cannot close a tag or leave an attribute (a test found and fixed an unescaped quote in a source label). The prompt rules are not a guarantee against a determined attacker; the number and citation checks are the backstop
+* **Privacy and the free tier**: only the question (phone numbers and e-mail addresses removed) and restaurant text are sent, never names or booking details. Google may use free-tier inputs to improve its products and the limits are low, so answers are cached on disk (`.cache/rag/`) and at most 8 calls per minute are made; beyond that the bot falls back instead of waiting
+* Strict by design: an answer that repeats a number from the *question* but is not in the passages also falls back (it is cheaper to show the passage than to guess whether the echo is safe). Phase 5 will count how often that happens
+* Tests: 50 new tests with a scripted model and a fake local Gemini server (request shape, key in a header not the URL, plain-mode retry, 400/401/429/5xx, safety blocks, truncation, timeouts), plus app-level tests; **no live call has been measured in the test suite**
+* With RAG off (the default) the app still uses the FAQ retriever exactly as before
 
 ## 🛠️ Technologies Used
 

@@ -323,9 +323,15 @@ class RerankedRetriever(Retriever):
         self.first, self.scorer, self.chunks, self.candidates, self.name = first_stage, scorer, chunks, candidates, name
 
     def search(self, query, k=3):
+        return self.search_detailed(query, k)[0]
+
+    def search_detailed(self, query, k=3):
+        """-> (hits, best_first_stage): the re-ordered top k, and the best FIRST-STAGE cosine among ALL candidates
+        (the value to gate on: the reranker may put a lower-cosine chunk first, but "is anything close at all?" is a
+        question about the first stage)."""
         found = self.first.search(query, self.candidates)
         if not found:
-            return []
+            return [], float("-inf")
         scores = np.asarray(self.scorer([(query, self.chunks[h.index].text) for h in found]), dtype=float)
         order = np.argsort(-scores, kind="stable")[:k]
         hits = []
@@ -333,7 +339,7 @@ class RerankedRetriever(Retriever):
             hit = Hit(found[j].index, float(scores[j]))
             hit.first_stage_score = found[j].score
             hits.append(hit)
-        return hits
+        return hits, max(h.score for h in found)
 
     def scores(self, query):
         out = np.full(len(self.chunks), -np.inf)
