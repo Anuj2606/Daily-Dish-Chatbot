@@ -1,0 +1,65 @@
+id,split,language,question,answer_phrase
+k001,dev,en,Can I cancel my booking an hour before I'm due to arrive?,until 2 hours before the booking time
+k002,test,en,Is there a fee if I cancel a reservation?,There is no charge for cancelling
+k003,dev,en,Are pets allowed inside?,Pets are not allowed inside the restaurant
+k004,test,en,Can I smoke on the premises?,Smoking is not permitted anywhere
+k005,dev,en,How long are gift vouchers valid for?,valid for 6 months
+k006,test,en,Can my company get a GST invoice?,GST invoice for a company can be issued
+k007,dev,en,Do you have high chairs for babies?,High chairs are available on request
+k008,test,en,Which dishes contain cashew? I am allergic.,cashew paste
+k009,dev,en,Is the Kerala prawn curry safe if I am allergic to shellfish?,The Kerala Prawn Curry contains prawns
+k010,test,en,I have coeliac disease. Can I eat here?,guests with coeliac disease should speak to the manager
+k011,dev,en,Which dishes are vegan?,"Chana Masala, Baingan Bharta, Aloo Gobi and Jeera Rice"
+k012,test,en,Is Jain food prepared in separate pans?,clean pans on request
+k013,dev,en,How long does the biryani take to arrive?,about 25 minutes
+k014,test,en,What does the hot spice level mean?,Hot is made for people who like real heat
+k015,dev,en,Is the dal makhani cooked fresh?,cooked overnight on a slow flame
+k016,test,en,How many dishes should four of us order?,"two starters, three mains, one biryani or rice, and four breads"
+k017,dev,en,When is the valet parking the most crowded?,between 8 PM and 9:30 PM
+k018,test,en,Is there a ramp for a wheelchair at the entrance?,There is a ramp at the entrance
+k019,dev,en,Where are the restrooms?,Restrooms are on the ground floor
+k020,test,en,Is the courtyard open when it rains?,not used during heavy rain
+k021,dev,en,I want to organise a kitty party for 25 people. Who do I talk to?,please call the events coordinator
+k022,test,en,What comes in a group set menu?,"a welcome drink, two starters"
+k023,dev,en,Can you serve a buffet for an office team?,buffet-style set menu
+k024,test,en,How is a catering order packed?,packed hot in sealed containers
+k025,dev,en,How long should I wait for a takeaway order?,25 to 35 minutes
+k026,test,en,Do you have your own delivery riders?,we do not run our own delivery service
+k027,dev,en,My food arrived cold. What should I do?,arrives cold
+k028,test,en,Are veg and non-veg dishes cooked separately?,separate utensils
+k029,dev,en,Where does your paneer come from?,paneer from a dairy in Pune
+k030,test,en,Do you have a special menu during Navratri?,satvik menu during Navratri
+k031,dev,en,Which oil do you cook in?,mustard oil only in a few dishes
+k032,test,en,I will come by auto. Where does it stop?,Auto-rickshaws and cabs can stop at the entrance
+k033,dev,en,Can you decorate the table for our anniversary?,simple table decor with balloons or flowers
+k034,test,en,What happens if I do not turn up for my booking?,treated as a no-show
+k035,dev,en,What time do you close at night?,dinner from 7:00 PM to 11:00 PM
+k036,test,en,Do you add a service charge?,do not charge any service charge
+k037,dev,hinglish,cake cutting fee kitne ka hai,cake-cutting fee of Rs. 500
+k038,test,hinglish,kya aap alcohol serve karte ho,do not serve alcohol
+k039,dev,en,Which payment apps do you accept?,"Google Pay, PhonePe"
+k040,test,hinglish,kya restaurant mein parking milegi,complimentary valet parking
+k041,dev,hinglish,wheelchair se aa sakte hain kya,wheelchair accessible
+k042,test,en,Is there free Wi-Fi?,complimentary Wi-Fi
+k043,dev,hinglish,mujhe nut allergy hai kaunsi dish avoid karu,cashew paste
+k044,test,hinglish,booking cancel karne ka kya process hai,2 hours before the booking time
+k045,dev,hinglish,bacchon ke liye kuch mild milega kya,Kids Mini Butter Chicken Bowl
+k046,test,hinglish,"jain khana milta hai kya, pyaaz lehsun ke bina","without onion, garlic or root vegetables"
+k047,dev,hinglish,12 se zyada log aane wale hain family function ke liye,events coordinator
+k048,test,hinglish,biryani ko kitna time lagta hai,about 25 minutes
+k049,dev,hinglish,delivery kaun karta hai,Swiggy and Zomato
+k050,test,hinglish,Navratri mein kya special milega,satvik menu
+k051,test,en,Can I come with my dog?,Pets are not allowed inside the restaurant
+k052,dev,en,Is it okay to wear shorts?,smart casual dress code
+k053,test,en,My grandmother uses a wheelchair. Can you keep an easy table for her?,reserve a table with easy access
+k054,dev,en,What if I am 20 minutes late for my table?,We hold a table for 15 minutes after the booking time
+k055,dev,en,Do you have a rooftop section?,
+k056,test,en,What is the head chef's name?,
+k057,dev,en,Do you offer cooking classes?,
+k058,test,en,Can I pay with cryptocurrency?,
+k059,dev,en,Is there live music on weekends?,
+k060,test,en,Do you have a branch in Mumbai?,
+k061,dev,en,How many calories are in the Butter Chicken?,
+k062,test,en,Can I rent the whole restaurant for a wedding?,
+k063,dev,en,Do you give student discounts?,
+k064,test,en,Is there a play area for children?,

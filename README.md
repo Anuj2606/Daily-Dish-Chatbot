@@ -204,6 +204,21 @@ The guest can say "no sms" / "mat bhejna" to opt out, or "whatsapp please" to ch
 
 **Testing status.** The queue, retries, leasing, concurrency and the Twilio adapter are tested (Twilio against a local fake server, on SQLite and Postgres). A real message has **not** been sent to a real phone: that needs your Twilio account, so do a manual test with your own number first.
 
+## 📚 Knowledge base for RAG (phase 1 of 7)
+
+Goal: turn this from "retrieve a canned FAQ answer" into real Retrieval-Augmented Generation. Phase 1 builds what the generator will later be allowed to read.
+
+* `knowledge/*.md`: 7 documents (menu guide, allergens and diets, policies, location and visiting, events and catering, takeaway/delivery/complaints, about us) plus the 31 FAQ entries = **76 chunks, 8 sources**. All **sample data** (marked `sample: true`; a test fails if you remove the flag without thinking). A test also checks the documents agree with the booking rules (hours, party size, cancellation cut-off, cake fee, phone)
+* `knowledge_base.py`: parse (front matter + `##` sections) → chunk → index. A section is split only when longer than 200 words, at sentence boundaries with overlap. Every chunk keeps its source and section for citations
+* `python scripts/ingest.py` rebuilds `data/kb_chunks.jsonl` (committed, so you can read exactly what the model will see; a test fails if it is stale)
+* **Chunking was measured, not guessed** (`reports/kb_chunking.md`, gold set `data/kb_gold.csv`: 64 questions, answer = a key phrase that must be in a retrieved chunk, so different chunkings compare fairly)
+  * Packing sections into bigger chunks **hurts**: Recall@3 0.78 → 0.44 at 400 words (paired difference -0.33, 95% CI -0.52 to -0.15)
+  * Keeping the documents' own sections works best. Splitting at 40 or 60 words made no measurable difference
+  * "Title > Section" header in the embedding: the pre-registered rule picked **no header** because dev Recall@3 was 0.93 vs 0.81, but that is 3 questions, and on test the two are identical (0.78 vs 0.78). Treat it as a coin-flip decision until there is more data
+  * Retrieval is weak on Hinglish questions about the new documents (Recall@3 0.58, n=12, vs 0.93 for English): the FAQ has aliases, the documents do not yet. That is the first thing phase 2 attacks
+* **Caveats:** the gold set was written by the project author after reading the documents (biased), and both of its halves have now been looked at, so it cannot be used again for an unbiased final number. Phase 5 needs fresh questions written by other people
+* Not wired into the chat app yet: the app still uses the FAQ retriever. Generation (phase 3) will use Gemini's free tier through a provider interface; the free tier has rate limits and Google may use free-tier inputs to improve its products, so no names, phone numbers or booking details are ever sent, only the question and the retrieved text
+
 ## 🛠️ Technologies Used
 
 | Technology            | Purpose              |
@@ -228,6 +243,7 @@ Daily-Dish-Chatbot/
 ├── menu_search.py / menu.csv
 ├── reservation.py / booking_management.py / storage.py
 ├── notifications.py       SMS / WhatsApp outbox, providers, sender
+├── knowledge_base.py / kb_eval.py / knowledge/   RAG knowledge base: documents, chunking, gold-set evaluation
 ├── intent_classifier.py / canned_replies.py
 ├── faq_retrieval.py / eval_harness.py
 ├── routing.py
