@@ -1,0 +1,136 @@
+chunk_id,alias
+about_us#our-story#0,restaurant ki kahani aur kaunsa khana milta hai
+about_us#our-story#0,what kind of food and which regions does the menu cover
+about_us#our-story#0,yeh restaurant kab se hai aur kya special hai
+about_us#the-kitchen#0,kitchen mein khana kaise banta hai
+about_us#the-kitchen#0,who cooks the food and how long does it take on a busy night
+about_us#the-kitchen#0,chef aur tandoor ke baare mein batao
+about_us#ingredients#0,saman kahan se aata hai sabzi doodh machhli
+about_us#ingredients#0,where do the ingredients come from
+about_us#ingredients#0,kaunsa tel ya ghee use karte ho khana banane mein
+about_us#festival-menus#0,tyohaar ke din koi khaas menu hota hai kya
+about_us#festival-menus#0,special menus on holidays like Eid Navratri
+about_us#festival-menus#0,festival pe timing aur menu kya rehta hai
+about_us#family-restaurant#0,kya yeh family restaurant hai drinks kya milte hain
+about_us#family-restaurant#0,is this a place for families and what do you serve to drink
+about_us#family-restaurant#0,bar ya sharab ki jagah hai kya
+allergens_and_diets#allergens-and-special-diets#0,allergy ho toh kya karna chahiye
+allergens_and_diets#allergens-and-special-diets#0,how do I tell the kitchen about a food allergy
+allergens_and_diets#allergens-and-special-diets#0,khane mein allergen ke baare mein jaankari
+allergens_and_diets#nuts#0,badam kaju moongphali nuts se allergy kaunsi dish mein hota hai
+allergens_and_diets#nuts#0,which dishes have nuts in them
+allergens_and_diets#nuts#0,nut free khana chahiye kya order karu
+allergens_and_diets#dairy#0,doodh makhan ghee paneer nahi khana kaunsi dish
+allergens_and_diets#dairy#0,dairy free or lactose options
+allergens_and_diets#dairy#0,bina cream aur butter ke kya mil sakta hai
+allergens_and_diets#gluten#0,gehun ya maida allergy celiac ke liye kya safe hai
+allergens_and_diets#gluten#0,which food has wheat and which is gluten free
+allergens_and_diets#gluten#0,wheat allergy celiac disease ke liye safe options
+allergens_and_diets#shellfish-and-fish#0,machhli ya jhinga se parhez kaunsi dish avoid karu
+allergens_and_diets#shellfish-and-fish#0,seafood allergy which dishes have fish or prawns
+allergens_and_diets#shellfish-and-fish#0,fish dishes alag pan mein banti hain kya
+allergens_and_diets#vegetarian-and-vegan-guests#0,shakahari aur vegan log ke liye kya options hain
+allergens_and_diets#vegetarian-and-vegan-guests#0,how much of the menu is vegetarian and is it cooked separately
+allergens_and_diets#vegetarian-and-vegan-guests#0,vegan dishes ka menu mein kaise pata chalega
+allergens_and_diets#jain-diet#0,jain customers ke liye special dishes aur thali
+allergens_and_diets#jain-diet#0,do you cook for jain customers
+allergens_and_diets#jain-diet#0,jain khana pehle se batana padta hai kya
+allergens_and_diets#children-and-mild-food#0,chhote bachon ke liye halka khana
+allergens_and_diets#children-and-mild-food#0,what can kids eat from the menu
+allergens_and_diets#children-and-mild-food#0,bachon ka menu aur kam teekha dishes
+events_and_catering#what-events-we-host#0,party aur celebration ke liye booking kaise hoti hai
+events_and_catering#what-events-we-host#0,can you host anniversaries and office events
+events_and_catering#what-events-we-host#0,kitne din pehle batana hota hai party ke liye
+events_and_catering#large-groups#0,bahut saare log aane wale hain badi booking
+events_and_catering#large-groups#0,what to do for a group bigger than a normal table
+events_and_catering#large-groups#0,family function ke liye kaise book karu
+events_and_catering#set-menus#0,group ke liye fixed menu mein kya milta hai
+events_and_catering#set-menus#0,what does a party set menu include
+events_and_catering#set-menus#0,veg jain non veg mix menu group ke liye
+events_and_catering#corporate-lunches#0,office ke logon ka lunch kaise arrange hota hai
+events_and_catering#corporate-lunches#0,business lunch for a team with company invoice
+events_and_catering#corporate-lunches#0,company ke liye bill GST number ke saath
+events_and_catering#catering-and-bulk-orders#0,bulk order aur catering ke liye kya process hai
+events_and_catering#catering-and-bulk-orders#0,large food order for an event how far in advance
+events_and_catering#catering-and-bulk-orders#0,bahut saara khana ghar ya office bhijwana hai
+events_and_catering#decor-and-cake-for-celebrations#0,birthday ya anniversary pe sajawat aur cake ka intezaam
+events_and_catering#decor-and-cake-for-celebrations#0,do you do table decoration for celebrations
+events_and_catering#decor-and-cake-for-celebrations#0,party ke liye decor ka kharcha aur cake lane ki fees
+location_and_visit#address-and-contact#0,restaurant ka pata aur phone number
+location_and_visit#address-and-contact#0,where exactly are you and when are you open
+location_and_visit#address-and-contact#0,kaunse time khulte ho aur band hote ho
+location_and_visit#getting-here#0,wahan kaise pahunche rickshaw cab ya map
+location_and_visit#getting-here#0,directions and how to find the restaurant
+location_and_visit#getting-here#0,raasta nahi mil raha kisse puchu
+location_and_visit#parking#0,gaadi kahan khadi karu parking ka kya system hai
+location_and_visit#parking#0,where do I leave my car and is it crowded
+location_and_visit#parking#0,weekend pe parking mein bheed hoti hai kya
+location_and_visit#seating-areas#0,andar aur bahar baithne ki jagah kaisi hai
+location_and_visit#seating-areas#0,indoor versus garden seating and the weather
+location_and_visit#seating-areas#0,bahar ka table pakka milega kya
+location_and_visit#accessibility#0,wheelchair ya bujurg log ke liye suvidha
+location_and_visit#accessibility#0,is the place easy for disabled or elderly guests
+location_and_visit#accessibility#0,sidhi ramp aur toilet ki suvidha hai kya
+location_and_visit#facilities#0,wifi toilet aur baby chair jaisi suvidhayein
+location_and_visit#facilities#0,what facilities do you have for guests
+location_and_visit#facilities#0,internet password aur washroom kahan hai
+menu_guide#how-the-menu-is-organised#0,menu kaise bata hai aur dishes ke marks ka matlab
+menu_guide#how-the-menu-is-organised#0,how to read the menu labels and categories
+menu_guide#how-the-menu-is-organised#0,kaunsi dish veg hai kaunsi jain ka nishan
+menu_guide#portion-sizes-and-sharing#0,ek dish mein kitne log kha sakte hain
+menu_guide#portion-sizes-and-sharing#0,how much food should we order for the group
+menu_guide#portion-sizes-and-sharing#0,quantity aur order kitna karna chahiye
+menu_guide#spice-levels-explained#0,teekhapan kam ya zyada kaise bataye
+menu_guide#spice-levels-explained#0,how spicy is hot medium and mild
+menu_guide#spice-levels-explained#0,teekha kitna hota hai aur badal sakte hain kya
+menu_guide#signature-dishes#0,sabse mashhoor dishes aur woh kaise banti hain
+menu_guide#signature-dishes#0,which are the famous dishes and how they are made
+menu_guide#signature-dishes#0,biryani kitni der mein aati hai
+menu_guide#tandoor-and-grill#0,tandoor wali cheezein aur kebab kaise pakate ho
+menu_guide#tandoor-and-grill#0,are the breads and kebabs made fresh in the clay oven
+menu_guide#tandoor-and-grill#0,garam roti naan tandoor se
+menu_guide#daily-specials-and-lunch-thali#0,aaj ki special thali aur lunch ka offer
+menu_guide#daily-specials-and-lunch-thali#0,weekday lunch deal and the chef's special
+menu_guide#daily-specials-and-lunch-thali#0,jaldi lunch chahiye office se kitna time lagega
+menu_guide#desserts-and-drinks#0,meethe mein kya milta hai aur peene ke liye
+menu_guide#desserts-and-drinks#0,what desserts and drinks do you have
+menu_guide#desserts-and-drinks#0,lassi chai aur mocktail ki list
+ordering_and_delivery#takeaway#0,parcel ke liye phone se order aur kitna time
+ordering_and_delivery#takeaway#0,how long for a pickup order and until when
+ordering_and_delivery#takeaway#0,khana ghar le jaane ke liye order kaise kare
+ordering_and_delivery#home-delivery#0,ghar pe khana kaun pahunchata hai
+ordering_and_delivery#home-delivery#0,which apps do you deliver through and charges
+ordering_and_delivery#home-delivery#0,kya aapki apni delivery service hai
+ordering_and_delivery#packaging#0,khana kis dabbe mein pack hota hai
+ordering_and_delivery#packaging#0,is the packing leak proof and microwave safe
+ordering_and_delivery#packaging#0,roti aur sabzi alag pack hoti hai kya
+ordering_and_delivery#if-something-is-wrong-with-an-order#0,order mein galti ya khana kharab aaya kya karu
+ordering_and_delivery#if-something-is-wrong-with-an-order#0,how to report a missing item or a problem with food
+ordering_and_delivery#if-something-is-wrong-with-an-order#0,shikayat karni hai kisse baat hogi
+ordering_and_delivery#food-safety-and-hygiene#0,kitchen staff cleanliness ke tareeke
+ordering_and_delivery#food-safety-and-hygiene#0,how clean is the kitchen and staff hygiene
+ordering_and_delivery#food-safety-and-hygiene#0,vegetarian khana alag section mein banta hai kya
+policies#making-and-holding-a-booking#0,reservation kaise karte hain aur kitni der table rukta hai
+policies#making-and-holding-a-booking#0,how far ahead can I reserve and how many people per booking
+policies#making-and-holding-a-booking#0,advance payment ya fees lagti hai kya booking pe
+policies#changing-or-cancelling-a-booking#0,plan badal gaya booking radd karni hai ya time badalna hai
+policies#changing-or-cancelling-a-booking#0,until when can I modify or cancel a reservation
+policies#changing-or-cancelling-a-booking#0,cancel karne ke liye kya details chahiye
+policies#late-arrivals-and-no-shows#0,der se pahunchne par table milega ya nahi
+policies#late-arrivals-and-no-shows#0,what happens if a guest does not show up
+policies#late-arrivals-and-no-shows#0,no show ka kya rule hai
+policies#bringing-a-cake#0,bahar ka cake lana allowed hai fees kitni
+policies#bringing-a-cake#0,can we bring our own cake and what does it cost
+policies#bringing-a-cake#0,celebration ke liye cake cutting charge
+policies#billing-gst-and-payment#0,bill mein tax aur payment ke tareeke UPI card cash
+policies#billing-gst-and-payment#0,payment options and any extra charges on the bill
+policies#billing-gst-and-payment#0,tax bill company name ke saath
+policies#gift-vouchers#0,gift card ya voucher ki validity aur istemal
+policies#gift-vouchers#0,how long is a voucher valid and can it be refunded
+policies#gift-vouchers#0,voucher se paise wapas milte hain kya
+policies#children-pets-and-conduct#0,bacchon pets aur smoking ke niyam
+policies#children-pets-and-conduct#0,are kids pets and photography allowed
+policies#children-pets-and-conduct#0,restaurant mein sigarette ya janwar ka kya rule hai
+policies#dress-code#0,kya pehen kar aa sakte hain dress code
+policies#dress-code#0,is there a dress code for dinner
+policies#dress-code#0,kaise kapde allowed hain

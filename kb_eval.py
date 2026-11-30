@@ -40,7 +40,9 @@ def load_gold(path):
 
 
 def contains(chunk_text, phrase):
-    return normalize(phrase) in normalize(chunk_text)
+    """True if the chunk contains the phrase, or ANY of several alternatives written as "a || b" (two chunks can both answer)."""
+    text = normalize(chunk_text)
+    return any(normalize(p).strip() in text for p in phrase.split("||") if p.strip())
 
 
 def first_relevant_rank(ranked_chunks, phrase):

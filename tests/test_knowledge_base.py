@@ -245,3 +245,109 @@ def test_real_model_retrieval_quality_floor(encoder, chunks, gold):
     retriever = kb.build_kb_retriever(encoder, chunks, load_aliases(ROOT / "data" / "faq_aliases.csv"))
     pooled = summarize(evaluate(retriever, chunks, gold))
     assert pooled["recall@3"] >= 0.70 and pooled["recall@5"] >= 0.78 and pooled["mrr"] >= 0.55
+
+
+# ============================================================
+# Phase 2: aliases, reranking, the fresh holdout
+# ============================================================
+
+def test_every_document_chunk_has_aliases_and_no_alias_points_nowhere(chunks):
+    aliases = kb.load_chunk_aliases(ROOT / "data" / "kb_aliases.csv")
+    doc_ids = {c.chunk_id for c in chunks if c.kind == "doc"}
+    assert set(aliases) == doc_ids                                   # none missing, none for a chunk that no longer exists
+    assert all(len(v) >= 3 for v in aliases.values())
+
+
+def test_aliases_do_not_echo_evaluation_questions():
+    """An alias that is a near-copy of a gold/holdout question would make the measured recall meaningless."""
+    import csv
+    from sklearn.feature_extraction.text import TfidfVectorizer
+    from sklearn.metrics.pairwise import cosine_similarity
+
+    aliases = [a for v in kb.load_chunk_aliases(ROOT / "data" / "kb_aliases.csv").values() for a in v]
+    queries = [g.question for f in ("kb_gold.csv", "kb_holdout.csv") for g in load_gold(ROOT / "data" / f)]
+    vec = TfidfVectorizer(analyzer="char_wb", ngram_range=(3, 5)).fit(aliases + queries)
+    sim = cosine_similarity(vec.transform(aliases), vec.transform(queries))
+    assert sim.max() < 0.60, f"alias too close to an evaluation question: {sim.max():.2f}"
+
+
+def test_holdout_is_sound_and_separate_from_the_dev_gold(corpus_text):
+    holdout = load_gold(ROOT / "data" / "kb_holdout.csv")
+    dev = load_gold(ROOT / "data" / "kb_gold.csv")
+    assert {g.split for g in holdout} == {"holdout"}
+    assert len({g.id for g in holdout}) == len(holdout) and not {g.id for g in holdout} & {g.id for g in dev}
+    assert not {g.question.lower() for g in holdout} & {g.question.lower() for g in dev}      # no question reused
+    assert sum(g.language == "hinglish" for g in holdout) >= 20
+    for g in holdout:
+        assert (not g.answerable) or contains(corpus_text, g.phrase), f"{g.id}: {g.phrase!r} not in the corpus"
+
+
+def test_alternative_phrases():
+    assert contains("Just type book a table in this chat.", "Bookings can be made in this chat || Just type book a table")
+    assert not contains("nothing here", "a || b")
+
+
+def test_reranker_reorders_candidates_and_keeps_the_first_stage_score(chunks):
+    first = kb.build_kb_retriever(FakeEncoder(), chunks, use_faiss=False)
+    seen = {}
+
+    def scorer(pairs):                       # prefers chunks that mention "valet"
+        seen["n"] = len(pairs)
+        return [10.0 if "valet" in text.lower() else 0.0 for _, text in pairs]
+
+    reranked = kb.RerankedRetriever(first, scorer, chunks, candidates=8)
+    plain = first.search("where do I leave my vehicle", 8)
+    hits = reranked.search("where do I leave my vehicle", 3)
+    assert seen["n"] == 8 and len(hits) == 3
+    assert all(isinstance(h.first_stage_score, float) for h in hits)
+    assert hits[0].score >= hits[1].score >= hits[2].score
+    if any("valet" in chunks[h.index].text.lower() for h in plain):
+        assert "valet" in chunks[hits[0].index].text.lower()
+
+
+def test_reranker_handles_k_larger_than_candidates_and_empty_input(chunks):
+    first = kb.build_kb_retriever(FakeEncoder(), chunks, use_faiss=False)
+    reranked = kb.RerankedRetriever(first, lambda pairs: [0.0] * len(pairs), chunks, candidates=4)
+    assert len(reranked.search("parking", 10)) == 4
+
+    class Empty:
+        def search(self, q, k):
+            return []
+
+    assert kb.RerankedRetriever(Empty(), lambda p: [], chunks).search("x", 3) == []
+
+
+def test_production_builder_without_reranker_is_the_first_stage(chunks):
+    r = kb.build_production_retriever(FakeEncoder(), chunks, {}, kb.load_chunk_aliases(ROOT / "data" / "kb_aliases.csv"),
+                                      scorer=False, use_faiss=False)
+    assert not isinstance(r, kb.RerankedRetriever)
+    r2 = kb.build_production_retriever(FakeEncoder(), chunks, {}, {}, scorer=lambda pairs: [0.0] * len(pairs), use_faiss=False)
+    assert isinstance(r2, kb.RerankedRetriever) and r2.candidates == kb.RERANK_CANDIDATES
+
+
+def test_lexical_options(chunks):
+    for option in ("tfidf", "bm25"):
+        r = kb.build_kb_retriever(FakeEncoder(), chunks, use_faiss=False, lexical=option)
+        assert kb.retrieve(r, chunks, "are pets allowed", 3)
+    with pytest.raises(ValueError):
+        kb.build_kb_retriever(FakeEncoder(), chunks, use_faiss=False, lexical="nope")
+
+
+@pytest.fixture(scope="module")
+def production(encoder, chunks):
+    try:
+        return kb.build_production_retriever(encoder, chunks, load_aliases(ROOT / "data" / "faq_aliases.csv"),
+                                             kb.load_chunk_aliases(ROOT / "data" / "kb_aliases.csv"))
+    except Exception as error:   # noqa: BLE001
+        pytest.skip(f"cross-encoder not available: {type(error).__name__}")
+
+
+def test_production_retrieval_floor_on_the_holdout(production, chunks):
+    """
+    Regression floor, NOT a tuning target: measured on the fresh holdout Recall@3 0.85, Hinglish 0.76 (reports/kb_retrieval_final.md).
+    Tuning anything against these questions would turn the holdout into development data.
+    """
+    holdout = load_gold(ROOT / "data" / "kb_holdout.csv")
+    result = evaluate(production, chunks, holdout)
+    hinglish = [v for g, v in zip(result["questions"], result["recall@3"]) if g.language == "hinglish"]
+    assert np.mean(result["recall@3"]) >= 0.75 and np.mean(hinglish) >= 0.60

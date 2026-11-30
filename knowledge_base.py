@@ -43,7 +43,18 @@ from pathlib import Path
 import numpy as np
 
 from faq_loader import split_question_answer
-from faq_retrieval import DenseRetriever, FaissRetriever, MaxPoolRetriever, texts_with_aliases
+from faq_retrieval import (
+    Bm25Retriever,
+    DenseRetriever,
+    FaissRetriever,
+    Hit,
+    LinearHybridRetriever,
+    MaxPoolRetriever,
+    Retriever,
+    RrfHybridRetriever,
+    TfidfRetriever,
+    texts_with_aliases,
+)
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parent / "knowledge"
 
@@ -250,19 +261,108 @@ def load_chunks(path):
 # SEARCHING
 # ============================================================
 
-def build_kb_retriever(encoder, chunks, faq_aliases=None, use_faiss=True, header=None):
-    """
-    One index over every chunk. FAQ chunks also get their Hinglish aliases (best-matching text wins,
-    exactly like the production FAQ retriever). Returns a retriever whose hit.index is an index into `chunks`.
-    """
+def load_chunk_aliases(path):
+    """data/kb_aliases.csv (chunk_id, alias) -> {chunk_id: [alias, ...]}"""
+    import csv
+
     aliases = {}
-    for faq_number, texts in (faq_aliases or {}).items():      # faq_aliases: {0-based FAQ index: [alias, ...]}
-        for i, chunk in enumerate(chunks):
-            if chunk.chunk_id == f"faq#{faq_number + 1}":
-                aliases[i] = texts
+    with open(path, newline="", encoding="utf-8") as f:
+        for row in csv.DictReader(f):
+            aliases.setdefault(row["chunk_id"], []).append(row["alias"].strip())
+    return aliases
+
+
+def build_kb_retriever(encoder, chunks, faq_aliases=None, use_faiss=True, header=None, chunk_aliases=None,
+                       lexical=None, alpha=0.7):
+    """
+    One index over every chunk. A chunk is indexed as its own text plus any alias phrasings, and scores as its
+    best-matching text (exactly like the production FAQ retriever). Returns a retriever whose hit.index indexes `chunks`.
+
+        faq_aliases    {0-based FAQ index: [alias, ...]}      (data/faq_aliases.csv)
+        chunk_aliases  {chunk_id: [alias, ...]}               (data/kb_aliases.csv)
+        lexical        None  -> dense only
+                       "tfidf" -> alpha * dense + (1 - alpha) * tf-idf cosine
+                       "bm25"  -> reciprocal-rank fusion of dense and BM25 (rank-based; scores are not cosines)
+    """
+    by_id = {c.chunk_id: i for i, c in enumerate(chunks)}
+    aliases = {}
+    for faq_number, texts in (faq_aliases or {}).items():
+        if f"faq#{faq_number + 1}" in by_id:
+            aliases.setdefault(by_id[f"faq#{faq_number + 1}"], []).extend(texts)
+    for chunk_id, texts in (chunk_aliases or {}).items():
+        if chunk_id in by_id:
+            aliases.setdefault(by_id[chunk_id], []).extend(texts)
     texts, owner = texts_with_aliases([c.embed(header) for c in chunks], aliases)
-    inner = (FaissRetriever if use_faiss else DenseRetriever)(encoder, texts)
+    dense = (FaissRetriever if use_faiss else DenseRetriever)(encoder, texts)
+    if lexical == "tfidf":
+        inner = LinearHybridRetriever(dense, TfidfRetriever(texts), alpha, name="dense+tfidf")
+    elif lexical == "bm25":
+        inner = RrfHybridRetriever([dense, Bm25Retriever(texts)], name="dense+bm25")
+    elif lexical is None:
+        inner = dense
+    else:
+        raise ValueError(f"unknown lexical option {lexical!r}")
     return MaxPoolRetriever(inner, owner, len(chunks), name="kb")
+
+
+class RerankedRetriever(Retriever):
+    """
+    Two-stage retrieval: a fast first stage fetches `candidates` chunks, then a cross-encoder reads each
+    (question, chunk) pair TOGETHER and re-orders them.
+
+    Why: the first stage compares two separately computed vectors (fast, approximate). A cross-encoder sees both texts at once
+    and can tell "Is the courtyard open when it rains?" from "The courtyard is the garden seating area", but it is far slower,
+    so it only ever looks at a short candidate list.
+
+    `scorer(list_of_(query, text)) -> list of floats` is injected (a CrossEncoder.predict in production, a fake in tests).
+    Hits carry the cross-encoder score; `first_stage_score` keeps the original cosine, which is the value to use for an
+    "I don't know" threshold (cross-encoder scores are not cosines).
+    """
+
+    def __init__(self, first_stage, scorer, chunks, candidates=10, name="reranked"):
+        self.first, self.scorer, self.chunks, self.candidates, self.name = first_stage, scorer, chunks, candidates, name
+
+    def search(self, query, k=3):
+        found = self.first.search(query, self.candidates)
+        if not found:
+            return []
+        scores = np.asarray(self.scorer([(query, self.chunks[h.index].text) for h in found]), dtype=float)
+        order = np.argsort(-scores, kind="stable")[:k]
+        hits = []
+        for j in order:
+            hit = Hit(found[j].index, float(scores[j]))
+            hit.first_stage_score = found[j].score
+            hits.append(hit)
+        return hits
+
+    def scores(self, query):
+        out = np.full(len(self.chunks), -np.inf)
+        for h in self.search(query, self.candidates):
+            out[h.index] = h.score
+        return out
+
+
+def cross_encoder_scorer(model_name="cross-encoder/ms-marco-MiniLM-L-6-v2"):
+    from sentence_transformers import CrossEncoder
+
+    model = CrossEncoder(model_name)
+    return lambda pairs: model.predict(pairs)
+
+
+RERANK_CANDIDATES = 10
+RERANK_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
+
+
+def build_production_retriever(encoder, chunks, faq_aliases, chunk_aliases, scorer=None, use_faiss=True):
+    """
+    The retriever the chat will use (system E of scripts/experiment_retrieval.py, see reports/kb_retrieval_final.md):
+    dense search over chunk text + Hinglish aliases, top RERANK_CANDIDATES re-ordered by a cross-encoder.
+    Pass `scorer=False` to skip the reranker (first stage only, e.g. if the model cannot be loaded).
+    """
+    first = build_kb_retriever(encoder, chunks, faq_aliases, use_faiss=use_faiss, chunk_aliases=chunk_aliases)
+    if scorer is False:
+        return first
+    return RerankedRetriever(first, scorer or cross_encoder_scorer(RERANK_MODEL), chunks, RERANK_CANDIDATES)
 
 
 def retrieve(retriever, chunks, query, k=4):

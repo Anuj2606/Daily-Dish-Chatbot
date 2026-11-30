@@ -204,7 +204,7 @@ The guest can say "no sms" / "mat bhejna" to opt out, or "whatsapp please" to ch
 
 **Testing status.** The queue, retries, leasing, concurrency and the Twilio adapter are tested (Twilio against a local fake server, on SQLite and Postgres). A real message has **not** been sent to a real phone: that needs your Twilio account, so do a manual test with your own number first.
 
-## 📚 Knowledge base for RAG (phase 1 of 7)
+## 📚 Knowledge base for RAG (phases 1–2 of 7 done)
 
 Goal: turn this from "retrieve a canned FAQ answer" into real Retrieval-Augmented Generation. Phase 1 builds what the generator will later be allowed to read.
 
@@ -217,6 +217,14 @@ Goal: turn this from "retrieve a canned FAQ answer" into real Retrieval-Augmente
   * "Title > Section" header in the embedding: the pre-registered rule picked **no header** because dev Recall@3 was 0.93 vs 0.81, but that is 3 questions, and on test the two are identical (0.78 vs 0.78). Treat it as a coin-flip decision until there is more data
   * Retrieval is weak on Hinglish questions about the new documents (Recall@3 0.58, n=12, vs 0.93 for English): the FAQ has aliases, the documents do not yet. That is the first thing phase 2 attacks
 * **Caveats:** the gold set was written by the project author after reading the documents (biased), and both of its halves have now been looked at, so it cannot be used again for an unbiased final number. Phase 5 needs fresh questions written by other people
+### Phase 2: better retrieval (`reports/kb_retrieval_dev.md`, `reports/kb_retrieval_final.md`)
+
+* Added 135 Hinglish / paraphrase **aliases for the document chunks** (`data/kb_aliases.csv`, same idea as the FAQ aliases; a test guards against aliases that echo evaluation questions) and a **cross-encoder reranker**: fetch 10 candidates, a model that reads question and chunk together re-orders them, keep the top 3 (`RerankedRetriever`)
+* Compared six systems on dev (aliases, tf-idf hybrid, BM25 fusion, rerank) with the selection rule and the ship criteria written down first; then ran **one check on a fresh holdout** (60 answerable questions, 21 Hinglish)
+* Holdout, baseline → chosen (aliases + rerank): Recall@3 **0.72 → 0.85** (paired gain +0.13, 95% CI +0.03 to +0.23); Hinglish **0.33 → 0.76** (+0.43, CI +0.24 to +0.62); English 0.92 → 0.90 (within noise); cost about 55 ms per query. **All 5 pre-registered criteria passed**
+* Dev looked better than the holdout (Recall@3 0.98 vs 0.85): the aliases were written by someone who had seen the dev questions. That gap is why the holdout exists; quote the holdout number
+* Honest limits: top-1 gain is small (Recall@1 0.58 → 0.63; the MRR interval just touches 0); reranking does **not** help the "is this question answerable at all?" decision (AUROC 0.81 before and after), so phase 3 needs a deliberate refusal gate; the holdout is author-written and now also used as a regression floor in tests (do not tune against it); the first holdout run exposed a scoring bug (alternative key phrases), fixed and re-run with identical results, noted in the report
+* The menu already did "filter by hard rules, then rank by meaning" (filter parsing 0.98 exact-match on 45 queries), so it was left unchanged; exclusion questions ("no nuts", "without dairy") are answered from the allergens document instead
 * Not wired into the chat app yet: the app still uses the FAQ retriever. Generation (phase 3) will use Gemini's free tier through a provider interface; the free tier has rate limits and Google may use free-tier inputs to improve its products, so no names, phone numbers or booking details are ever sent, only the question and the retrieved text
 
 ## 🛠️ Technologies Used
