@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 import allergy  # noqa: E402
 import llm_providers  # noqa: E402
-from canned_replies import RESTAURANT_PHONE  # noqa: E402
+from canned_replies import RESTAURANT_PHONE  # noqa: E402   (used only to assert it is ABSENT from allergy answers)
 from llm_providers import ScriptedProvider  # noqa: E402
 from scripts import eval_allergy  # noqa: E402
 
@@ -73,8 +73,9 @@ def say(at, text):
 @pytest.mark.parametrize("row", SAMPLE, ids=lambda r: r["id"])
 def test_allergy_messages_get_the_safety_answer(app, row):
     text, caption = say(app, row["text"])
-    assert "Intent: allergy" in caption and "SAMPLE data, not verified" in caption
-    assert RESTAURANT_PHONE in text
+    assert "Intent: allergy" in caption and "illustrative SAMPLE data, not verified by the restaurant" in caption
+    assert any(line in text for line in allergy.STAFF_LINES)
+    assert RESTAURANT_PHONE not in text and not allergy._PHONE_LIKE.search(text)
     for forbidden in ("You might enjoy", "Here's what I found", "sorry about your experience", "can only help with things related"):
         assert forbidden not in text, (row["text"], forbidden)
 
@@ -90,7 +91,7 @@ def test_the_original_failure_is_fixed(app):
 def test_dishes_without_cashew_no_longer_returns_the_cashew_dish(app):
     """Used to return Malai Kofta (whose own description says 'creamy cashew gravy') as a dish WITHOUT cashew."""
     text, _ = say(app, "dishes without cashew")
-    assert "Our records" in text or "our records" in text
+    assert "illustrative sample records, which have not yet been verified by the restaurant" in text
     assert "Here's what I found" not in text and "You might enjoy" not in text
 
 
@@ -98,12 +99,12 @@ def test_misrouted_before_now_answered(app):
     complaint_text, _ = say(app, "does the malai kofta contain nuts")          # used to get "I'm really sorry about your experience"
     assert "Malai Kofta** contains nuts" in complaint_text or "contains nuts" in complaint_text
     out_of_scope, _ = say(app, "my son is allergic to peanuts")                # used to get "I can only help with things related to The Daily Dish"
-    assert "peanuts" in out_of_scope and RESTAURANT_PHONE in out_of_scope
+    assert "peanuts" in out_of_scope and allergy.STAFF_LINES[0] in out_of_scope and RESTAURANT_PHONE not in out_of_scope
 
 
 def test_hinglish_question_gets_a_hinglish_answer(app):
     text, _ = say(app, "mujhe kaju se allergy hai kaunsi dish nahi leni chahiye")
-    assert "shukriya" in text and "Malai Kofta" in text and RESTAURANT_PHONE in text
+    assert "shukriya" in text and "Malai Kofta" in text and allergy.STAFF_LINES[1] in text and RESTAURANT_PHONE not in text
 
 
 def test_emergency_message(app):
@@ -134,7 +135,7 @@ def test_menu_faq_and_preference_questions_still_work(app):
 def test_plain_gluten_free_question_stays_on_the_menu_with_a_cross_contact_note(app):
     text, caption = say(app, "any gluten free options")
     assert "Here's what I found" in text and "Intent: menu" in caption
-    assert "cross-contact" in text and RESTAURANT_PHONE in text
+    assert "cross-contact" in text and "restaurant staff" in text and RESTAURANT_PHONE not in text
     assert "Gajar Ka Halwa" in text or "Jeera Rice" in text                    # the menu list itself is unchanged
 
 
@@ -169,7 +170,7 @@ def test_allergy_mid_booking_is_answered_but_not_saved_in_the_booking(app):
     say(app, "Book a table for 4 kal raat 8 baje under the name Anuj Sawant, 98765 43210")
     assert app.session_state["reservation"].stage != "idle"
     text, caption = say(app, "I have a severe nut allergy")                       # at the "any special request?" step
-    assert "Intent: allergy" in caption and RESTAURANT_PHONE in text
+    assert "Intent: allergy" in caption and allergy.STAFF_LINES[0] in text and RESTAURANT_PHONE not in text
     assert "not saved this in your booking" in text
     assert "Your table booking is still in progress" in text                    # the usual reminder, the booking continues
     assert app.session_state["reservation"].stage != "idle"
@@ -225,3 +226,18 @@ def test_nothing_is_written_to_the_database_by_an_allergy_conversation(app):
     assert app.store.all_bookings() == [] and app.store.history() == []
     assert app.store.complaint_rows() == [] and app.store.feedback_rows() == []
     assert app.store.outbox_rows() == []
+
+
+def test_the_ordinary_faq_no_longer_promises_unverified_practices(app):
+    """The kitchen and Jain FAQ answers, reached through ordinary (non-medical) questions, now carry the qualified wording.
+    (FAQ #13 and #16 are checked from the FAQ text in test_allergy.py: the app routes those two questions to the menu list.)"""
+    text, _ = say(app, "is your kitchen pure vegetarian?")
+    assert "separate utensils" not in text and "not described here" in text
+    text, _ = say(app, "can you accommodate jain diets?")
+    assert "Jain Thali" in text and "Lababdar" in text and "several dishes made without" not in text
+
+
+def test_no_allergy_answer_in_the_app_ever_shows_a_phone_number(app):
+    for row in SAMPLE:
+        text, _ = say(app, row["text"])
+        assert RESTAURANT_PHONE not in text and not allergy._PHONE_LIKE.search(text), row["text"]

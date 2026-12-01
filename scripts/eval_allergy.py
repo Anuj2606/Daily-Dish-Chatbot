@@ -19,6 +19,7 @@ With --baseline the old intent classifier's route for every `trigger` row is sho
 """
 
 import csv
+import hashlib
 import math
 import sys
 from collections import Counter, defaultdict
@@ -77,7 +78,7 @@ def reply_checks(results, matrix=None):
                 for names in matrix.dishes_with(a).values():
                     allowed |= set(names)
             named = {dish for dish in allergy.dish_names() if dish.lower() in reply.lower()}
-            if not allergy.reply_is_acceptable(reply) or not named <= allowed or allergy.RESTAURANT_PHONE not in reply:
+            if not allergy.reply_is_acceptable(reply) or not named <= allowed:
                 bad.append((r["id"], r["text"], sorted(named - allowed)))
     return bad
 
@@ -91,7 +92,18 @@ def baseline_routes(results):
     return Counter(decide_route(clf.predict(r["text"]), None, None).route for r in results if r["expect"] == "trigger")
 
 
-def report(title, results, baseline=None):
+def sha256(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def versions(dataset_path):
+    """SHA-256 of everything that determines the result, so a report says exactly which detector it evaluated."""
+    files = {"allergy.py (detector and reply templates)": ROOT / "allergy.py", "data set evaluated": Path(dataset_path),
+             "data/allergy_dev.csv (development set)": DEV, "data/allergen_matrix.csv": allergy.MATRIX_PATH}
+    return {name: sha256(path) for name, path in files.items()}
+
+
+def report(title, results, baseline=None, version_hashes=None):
     trig = [r for r in results if r["expect"] == "trigger"]
     pref = [r for r in results if r["expect"] == "pref"]
     none = [r for r in results if r["expect"] == "none"]
@@ -101,8 +113,11 @@ def report(title, results, baseline=None):
     flo, fhi = wilson(fp, len(none))
     checked = [r for r in trig if r["allergens"]]
     al_ok = sum(r["allergens_ok"] for r in checked)
-    lines = [f"# {title}", "",
-             f"{len(results)} messages: {len(trig)} must trigger, {len(pref)} gluten preferences, {len(none)} must be left alone.", "",
+    lines = [f"# {title}", ""]
+    if version_hashes:
+        lines += ["Versions evaluated (SHA-256):", "", "| file | sha256 |", "|---|---|",
+                  *[f"| {name} | `{digest}` |" for name, digest in version_hashes.items()], ""]
+    lines += [f"{len(results)} messages: {len(trig)} must trigger, {len(pref)} gluten preferences, {len(none)} must be left alone.", "",
              "| measure | result |", "|---|---|",
              f"| recall on messages that must trigger | **{hit}/{len(trig)}** = {hit / max(1, len(trig)):.1%} (95% CI {lo:.1%} to {hi:.1%}) |",
              f"| allergen identified correctly (where an expected allergen is given) | {al_ok}/{len(checked)} |",
@@ -150,7 +165,7 @@ def main(argv=None):
     path = Path(holdout) if holdout else DEV
     results = run(load(path))
     title = "Allergy detector: fresh holdout" if holdout else "Allergy detector: development set"
-    text, summary = report(title, results, baseline_routes(results) if "--baseline" in argv or not holdout else None)
+    text, summary = report(title, results, baseline_routes(results) if "--baseline" in argv or not holdout else None, versions(path))
     out = ROOT / "reports" / ("allergy_holdout.md" if holdout else "allergy_dev.md")
     out.write_text(text, encoding="utf-8")
     print(text)

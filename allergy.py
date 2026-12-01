@@ -25,9 +25,19 @@ must confirm with staff. NEVER: that a dish is safe, free of, suitable, or recom
 "unknown", and unknown is never read as "free". `reply_is_acceptable` is a last-line check that enforces this
 on every reply.
 
-The matrix is SAMPLE DATA. It was built only from facts in the project's sample documents
+The matrix is ILLUSTRATIVE SAMPLE DATA. It was built only from facts in the project's sample documents
 (knowledge/*.md and menu.csv descriptions); each row carries the sentence it came from. It MUST be verified by
-the restaurant before any real-world use; `MATRIX_VERIFIED` stays False until that has happened.
+the restaurant before any real-world use. Nothing in this module can mark it as verified: every reply says "illustrative
+sample records, which have not yet been verified by the restaurant", and no flag or setting changes that wording.
+Changing it is a deliberate edit of the templates below, to be made only after a real verification (see README).
+
+What the replies do and do not claim
+------------------------------------
+They state only (1) what the sample records say, always qualified as above, and (2) what the bot itself knows: that it
+cannot confirm anything is allergen-free, that cross-contact can happen in any kitchen, and that the guest should
+speak directly with restaurant staff. They never describe the restaurant's kitchen practices (separate pans, separate
+utensils, dedicated areas, changing a dish...), because nothing here verifies them, and they contain no phone number,
+because the only number in the project is a placeholder.
 
 What we do NOT store
 --------------------
@@ -43,14 +53,9 @@ from dataclasses import dataclass
 from functools import lru_cache
 from pathlib import Path
 
-from canned_replies import RESTAURANT_PHONE
-
 ROOT = Path(__file__).resolve().parent
 MATRIX_PATH = ROOT / "data" / "allergen_matrix.csv"
 MENU_PATH = ROOT / "menu.csv"
-
-# Flip to True ONLY after the restaurant has checked every row of data/allergen_matrix.csv.
-MATRIX_VERIFIED = False
 
 STATUSES = ("contains", "may_contain")      # there is deliberately NO "free" status: absence of a row means "unknown"
 
@@ -394,48 +399,69 @@ def _join(items, lang="en"):
     return ", ".join(items[:-1]) + word + items[-1] if len(items) > 1 else (items[0] if items else "")
 
 
+# The qualifier is part of EVERY sentence that reports a record. It is a constant on purpose: there is no setting that
+# turns it off.
+SAMPLE_RECORDS = "according to our illustrative sample records, which have not yet been verified by the restaurant,"
+SAMPLE_RECORDS_HI = "hamare illustrative sample records ke hisaab se, jinhe restaurant ne abhi verify nahi kiya hai,"
+
 _EN = {
-    "thanks": "Thank you for telling me. Your health matters more than anything else on our menu. 🙏",
-    "list": "**{a}**: our records list these dishes as containing it: {dishes}. {may}This list comes from sample records and may be incomplete, so other dishes can contain it too.",
+    "thanks": "Thank you for telling me. 🙏",
+    "list": "**{a}**: " + SAMPLE_RECORDS + " these dishes contain it: {dishes}. {may}This list may be incomplete or wrong, so other dishes can contain it too.",
     "may": "These may also contain it: {dishes}. ",
-    "nolist": "**{a}**: I have no dish-level records for this, so I cannot tell you which dishes contain it.",
-    "dish_contains": "Our records say **{dish}** contains {a}. Please avoid it.",
-    "dish_may": "Our records say **{dish}** may contain {a}. Please avoid it unless the kitchen tells you otherwise.",
-    "dish_unknown": "I do not have confirmed information on whether **{dish}** contains {a}. Please ask our staff before ordering.",
-    "dish_facts": "Our records for **{dish}**: {facts}. For anything not listed here I have no confirmed information.",
-    "dish_nofacts": "I have no confirmed allergen information for **{dish}**. Please ask our staff before ordering.",
+    "nolist": "**{a}**: my illustrative sample records, which have not yet been verified by the restaurant, have no dish-level information on this, so I cannot tell you which dishes contain it.",
+    "dish_contains": "According to our illustrative sample records, which have not yet been verified by the restaurant, **{dish}** contains {a}. Please avoid it.",
+    "dish_may": "According to our illustrative sample records, which have not yet been verified by the restaurant, **{dish}** may contain {a}. Please avoid it unless restaurant staff confirm otherwise.",
+    "dish_unknown": "I do not have confirmed information on whether **{dish}** contains {a}. Please ask restaurant staff before ordering.",
+    "dish_facts": "According to our illustrative sample records, which have not yet been verified by the restaurant, **{dish}** {facts}. I have no information on anything not listed.",
+    "dish_nofacts": "I have no confirmed allergen information for **{dish}**. Please ask restaurant staff before ordering.",
     "cannot": "I cannot confirm that any dish is free of {a}.",
-    "which": "Please tell me which ingredient you need to avoid (for example nuts, dairy, gluten, fish or shellfish) and I will share what our records say.",
-    "kitchen": "Our kitchen handles nuts, dairy, gluten and shellfish, so we cannot promise that any dish is completely free of traces.",
-    "escalate": "Please tell your server about the allergy before you order, or call us on {phone} so the kitchen can advise you.",
-    "emergency": "🚨 If you or someone with you is having a reaction right now, please call emergency services (112) immediately.",
-    "booking": "I have not saved this in your booking, so please mention it to your server or call us.",
-    "gluten_note": "ℹ️ **Gluten note:** \"gluten-free\" on our menu describes the recipe only. Our kitchen handles wheat, so we cannot guarantee there is no cross-contact. If you have celiac disease or a gluten allergy, please tell me, your server, or call us on {phone}.",
-    "allergen_note": "ℹ️ If you have an allergy, please tell your server before ordering or call us on {phone}. Our kitchen handles nuts, dairy, gluten and shellfish.",
+    "which": "Please tell me which ingredient you need to avoid (for example nuts, dairy, gluten, fish or shellfish) and I will share what our illustrative sample records say, although the restaurant has not yet verified them.",
+    "crosscontact": "Cross-contact between ingredients can happen in any kitchen, so I cannot promise that any dish is completely free of traces.",
+    "escalate": "Please speak directly with restaurant staff about your allergy before you order.",
+    "emergency": "🚨 If you or someone with you is having a reaction right now, please call emergency services immediately (112 in India).",
+    "booking": "I have not saved this in your booking, so please tell restaurant staff directly before you order.",
+    "gluten_note": "ℹ️ **Gluten note:** a \"gluten-free\" label on the menu is not a guarantee that a dish is safe for celiac disease or a gluten allergy, because cross-contact can happen in any kitchen. If this matters to you, please tell me or speak directly with restaurant staff before ordering.",
+    "allergen_note": "ℹ️ If you have an allergy, please speak directly with restaurant staff before ordering. Cross-contact can happen in any kitchen.",
 }
 _HI = {
-    "thanks": "Batane ke liye shukriya. Aapki sehat hamare menu se zyada zaroori hai. 🙏",
-    "list": "**{a}**: hamare records ke hisaab se in dishes mein yeh hota hai: {dishes}. {may}Yeh list sample records par based hai aur adhoori ho sakti hai, isliye doosri dishes mein bhi ho sakta hai.",
+    "thanks": "Batane ke liye shukriya. 🙏",
+    "list": "**{a}**: " + SAMPLE_RECORDS_HI + " in dishes mein yeh hota hai: {dishes}. {may}Yeh list adhoori ya galat ho sakti hai, isliye doosri dishes mein bhi ho sakta hai.",
     "may": "In mein bhi ho sakta hai: {dishes}. ",
-    "nolist": "**{a}**: iske liye mere paas dish-wise records nahi hain, isliye main nahi bata sakta ki kin dishes mein yeh hota hai.",
-    "dish_contains": "Hamare records ke hisaab se **{dish}** mein {a} hota hai. Kripya ise avoid karein.",
-    "dish_may": "Hamare records ke hisaab se **{dish}** mein {a} ho sakta hai. Jab tak kitchen alag se na bataye, ise avoid karein.",
-    "dish_unknown": "**{dish}** mein {a} hai ya nahi, iski pakki jaankari mere paas nahi hai. Order se pehle humare staff se zaroor poochhein.",
-    "dish_facts": "**{dish}** ke baare mein hamare records: {facts}. Jo yahan nahi likha, uski pakki jaankari mere paas nahi hai.",
-    "dish_nofacts": "**{dish}** ke allergen ki pakki jaankari mere paas nahi hai. Order se pehle humare staff se zaroor poochhein.",
+    "nolist": "**{a}**: hamare illustrative sample records mein (jinhe restaurant ne abhi verify nahi kiya hai) iske baare mein dish-wise jaankari nahi hai, isliye main nahi bata sakta ki kin dishes mein yeh hota hai.",
+    "dish_contains": "Hamare illustrative sample records ke hisaab se, jinhe restaurant ne abhi verify nahi kiya hai, **{dish}** mein {a} hota hai. Kripya ise avoid karein.",
+    "dish_may": "Hamare illustrative sample records ke hisaab se, jinhe restaurant ne abhi verify nahi kiya hai, **{dish}** mein {a} ho sakta hai. Jab tak restaurant ka staff pakka na bataye, ise avoid karein.",
+    "dish_unknown": "**{dish}** mein {a} hai ya nahi, iski pakki jaankari mere paas nahi hai. Order se pehle kripya restaurant staff se poochhein.",
+    "dish_facts": "Hamare illustrative sample records ke hisaab se, jinhe restaurant ne abhi verify nahi kiya hai, **{dish}** mein {facts}. Jo yahan nahi likha, uski mere paas koi jaankari nahi hai.",
+    "dish_nofacts": "**{dish}** ke allergen ki pakki jaankari mere paas nahi hai. Order se pehle kripya restaurant staff se poochhein.",
     "cannot": "Main kisi bhi dish ke baare mein pakka nahi keh sakta ki usmein {a} bilkul nahi hai.",
-    "which": "Kripya bataiye aapko kis cheez se bachna hai (jaise nuts, dairy, gluten, fish ya shellfish), main apne records ke hisaab se bata dunga.",
-    "kitchen": "Hamari kitchen mein nuts, dairy, gluten aur shellfish ka istemal hota hai, isliye hum kisi bhi dish ke liye poori guarantee nahi de sakte.",
-    "escalate": "Order se pehle apne server ko allergy ke baare mein zaroor batayein, ya humein {phone} par call karein taaki kitchen aapko sahi salah de sake.",
-    "emergency": "🚨 Agar abhi kisi ko reaction ho raha hai, toh turant emergency services (112) ko call karein.",
-    "booking": "Maine yeh aapki booking mein save nahi kiya hai, isliye kripya apne server ko bataiye ya humein call karein.",
-    "gluten_note": "ℹ️ **Gluten ke baare mein:** menu par \"gluten-free\" sirf recipe ke baare mein hai. Hamari kitchen mein gehun use hota hai, isliye cross-contact ki guarantee nahi di ja sakti. Agar aapko celiac ya gluten allergy hai, toh mujhe, apne server ko bataiye ya {phone} par call karein.",
-    "allergen_note": "ℹ️ Agar aapko koi allergy hai, toh order se pehle server ko batayein ya {phone} par call karein. Hamari kitchen mein nuts, dairy, gluten aur shellfish use hote hain.",
+    "which": "Kripya bataiye aapko kis cheez se bachna hai (jaise nuts, dairy, gluten, fish ya shellfish), main apne illustrative sample records ke hisaab se bata dunga, halaanki restaurant ne unhe abhi verify nahi kiya hai.",
+    "crosscontact": "Kisi bhi kitchen mein cheezon ka cross-contact ho sakta hai, isliye main kisi bhi dish ke liye poori guarantee nahi de sakta.",
+    "escalate": "Order se pehle kripya seedhe restaurant staff se baat karein aur unhein apni allergy ke baare mein batayein.",
+    "emergency": "🚨 Agar abhi kisi ko reaction ho raha hai, toh turant emergency services ko call karein (India mein 112).",
+    "booking": "Maine yeh aapki booking mein save nahi kiya hai, isliye order se pehle kripya restaurant staff ko seedhe bataiye.",
+    "gluten_note": "ℹ️ **Gluten ke baare mein:** menu par \"gluten-free\" ka label celiac ya gluten allergy ke liye surakshit hone ki guarantee nahi hai, kyunki kisi bhi kitchen mein cross-contact ho sakta hai. Agar yeh aapke liye zaroori hai, toh mujhe batayein ya order se pehle seedhe restaurant staff se baat karein.",
+    "allergen_note": "ℹ️ Agar aapko koi allergy hai, toh order se pehle seedhe restaurant staff se baat karein. Kisi bhi kitchen mein cross-contact ho sakta hai.",
 }
+STAFF_LINES = (_EN["escalate"], _HI["escalate"])        # every allergy reply must contain one of these
 
 
 def _t(lang):
     return _HI if lang == "hi" else _EN
+
+
+def _fact_phrase(facts, lang):
+    """{allergen: status} -> 'contains dairy and nuts; may contain gluten' (or the Hinglish equivalent)."""
+    sure = [a for a, st in facts.items() if st == "contains"]
+    maybe = [a for a, st in facts.items() if st == "may_contain"]
+    if lang == "hi":
+        parts = ([_names([a], lang) + " hota hai" for a in sure] + [_names([a], lang) + " ho sakta hai" for a in maybe])
+        return "; ".join(parts)
+    parts = []
+    if sure:
+        parts.append("contains " + _join([_names([a], lang) for a in sure], lang))
+    if maybe:
+        parts.append("may contain " + _join([_names([a], lang) for a in maybe], lang))
+    return "; ".join(parts)
 
 
 def build_reply(detection, matrix=None, booking_open=False):
@@ -455,13 +481,8 @@ def build_reply(detection, matrix=None, booking_open=False):
                     blocks.append(T[key].format(dish=dish, a=_names([a], lang)))
             else:
                 facts = matrix.facts_for_dish(dish)
-                if facts:
-                    phrases = [("contains " if s == "contains" else "may contain ") + _names([a], lang) for a, s in facts.items()]
-                    blocks.append(T["dish_facts"].format(dish=dish, facts="; ".join(phrases)) if lang == "en" else
-                                  T["dish_facts"].format(dish=dish, facts="; ".join(
-                                      ("mein " + _names([a], lang) + (" hota hai" if s == "contains" else " ho sakta hai")) for a, s in facts.items())))
-                else:
-                    blocks.append(T["dish_nofacts"].format(dish=dish))
+                blocks.append(T["dish_facts"].format(dish=dish, facts=_fact_phrase(facts, lang)) if facts
+                              else T["dish_nofacts"].format(dish=dish))
     elif allergens:
         for a in allergens:
             listed = matrix.dishes_with(a)
@@ -475,8 +496,8 @@ def build_reply(detection, matrix=None, booking_open=False):
 
     if allergens:
         blocks.append(T["cannot"].format(a=_names(allergens, lang)))
-    blocks.append(T["kitchen"])
-    blocks.append(T["escalate"].format(phone=RESTAURANT_PHONE))
+    blocks.append(T["crosscontact"])
+    blocks.append(T["escalate"])
     if detection.emergency:
         blocks.insert(1, T["emergency"])
     if booking_open:
@@ -488,7 +509,7 @@ def build_reply(detection, matrix=None, booking_open=False):
 def fallback_reply(lang="en"):
     """Used only if a reply ever fails `reply_is_acceptable`: a fixed, always-safe message."""
     T = _t(lang)
-    return "\n\n".join([T["thanks"], T["kitchen"], T["escalate"].format(phone=RESTAURANT_PHONE)])
+    return "\n\n".join([T["thanks"], T["crosscontact"], T["escalate"]])
 
 
 # ---- the last line of defence ------------------------------------------------------------
@@ -496,25 +517,36 @@ _FORBIDDEN = re.compile(
     r"\b(?:you might enjoy|here's what i found|here is what i found|i recommend|recommended|suggest\w*|try the|order the|"
     r"safe|safest|surakshit|suitable|free|without|gluten-free|nut-free|dairy-free|perfect for|good choice|enjoy)\b", re.I)
 
+# Claims about the restaurant that nothing verifies. They were removed from the templates and from the sample documents; this
+# list stops them coming back.
+RETIRED_CLAIMS = re.compile(
+    r"kitchen handles|our kitchen|the kitchen (?:can|will|tells)|so the (?:kitchen|chef)|chef can|separate (?:pan|section|utensil|kitchen)|"
+    r"dedicated (?:pan|area|kitchen|fryer)|naturally (?:gluten|nut|dairy)|(?:nut|dairy|gluten)[- ]free (?:option|dish|food|menu)|"
+    r"can be (?:prepared|made|cooked|changed) without|describes the recipe only|health matters more|clean pans|gloves|hairnet|"
+    r"(?:tandoor|bread station|equipment|fryer|grill)[^.]{0,40}\b(?:shared|separate|dedicated)", re.I)
+
+_PHONE_LIKE = re.compile(r"\+?\d[\d\s().-]{6,}\d")      # 112 is allowed; anything that looks like a phone number is not
+
 
 def _strip_allowed(text):
-    """Remove the fixed sentences that deny safety ("I cannot confirm that any dish is free of...") before scanning."""
+    """Remove the fixed sentences that DENY safety ("I cannot confirm that any dish is free of...") before scanning."""
     for template in (_EN["cannot"], _HI["cannot"]):
         pattern = re.escape(template).replace(re.escape("{a}"), r".+?")
         text = re.sub(pattern, " ", text)
-    for template in (_EN["gluten_note"], _HI["gluten_note"]):
-        text = text.replace(template.format(phone=RESTAURANT_PHONE), " ")
-    for fixed in (_EN["kitchen"], _HI["kitchen"]):            # "...cannot promise that any dish is completely free of traces"
+    for fixed in (_EN["gluten_note"], _HI["gluten_note"], _EN["crosscontact"], _HI["crosscontact"]):
         text = text.replace(fixed, " ")
     return text
 
 
 def reply_is_acceptable(reply):
     """
-    A reply to an allergy message must (1) tell the guest to confirm with staff (our phone number), and
-    (2) contain no recommendation or safety claim: no "safe", "free", "suitable", "you might enjoy"...
+    A reply to an allergy message must (1) tell the guest to speak directly with restaurant staff, (2) contain no phone
+    number, (3) contain none of the retired, unverified claims about the restaurant, and (4) contain no recommendation
+    or safety claim: no "safe", "free", "suitable", "you might enjoy"...
     """
-    if RESTAURANT_PHONE not in reply:
+    if not any(line in reply for line in STAFF_LINES):
+        return False
+    if _PHONE_LIKE.search(reply) or RETIRED_CLAIMS.search(reply):
         return False
     return not _FORBIDDEN.search(_strip_allowed(reply))
 
@@ -533,9 +565,9 @@ def safety_note(detection):
         return ""
     lang = "hi" if detection.hinglish else "en"
     if detection.gluten_preference:
-        return _t(lang)["gluten_note"].format(phone=RESTAURANT_PHONE)
+        return _t(lang)["gluten_note"]
     if detection.allergen_mentioned:
-        return _t(lang)["allergen_note"].format(phone=RESTAURANT_PHONE)
+        return _t(lang)["allergen_note"]
     return ""
 
 

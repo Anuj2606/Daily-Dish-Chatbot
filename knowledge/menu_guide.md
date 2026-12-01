@@ -9,7 +9,7 @@ sample: true
 
 ## How the menu is organised
 
-The Daily Dish menu has eight parts: Starters, Mains, Rice, Breads, Thalis, Desserts, Drinks and a Kids section. Every dish is marked vegetarian, vegan or non-vegetarian, with a spice level of mild, medium or hot. Dishes made without onion, garlic or root vegetables are marked Jain, and naturally gluten-free dishes carry a gluten-free mark. Prices on the menu do not include GST.
+The Daily Dish menu has eight parts: Starters, Mains, Rice, Breads, Thalis, Desserts, Drinks and a Kids section. Every dish is marked vegetarian, vegan or non-vegetarian, with a spice level of mild, medium or hot. Some dishes are marked Jain on the menu: the Jain Thali is described as made without onion, garlic or root vegetables, and the Jain Paneer Lababdar as made without onion or garlic. The menu does not explain what the Jain mark means for other dishes. Some dishes also carry a gluten-free mark. These marks describe the recipe as listed on the menu, not how the kitchen handles food, so please ask staff if you have an allergy or a medical dietary need. Prices on the menu do not include GST.
 
 ## Portion sizes and sharing
 

@@ -25,4 +25,4 @@ If an order is missing an item, arrives cold or is not what you ordered, please 
 
 ## Food safety and hygiene
 
-Our kitchen follows daily cleaning schedules, and the staff wear gloves and hairnets while preparing food. Vegetarian and non-vegetarian food are prepared in separate sections with separate utensils. If you notice any hygiene issue, please tell the manager at once.
+Our kitchen follows daily cleaning schedules, and the staff wear gloves and hairnets while preparing food. This sample page does not describe how vegetarian and non-vegetarian food are kept apart in the kitchen, so please ask staff if this matters to you. If you notice any hygiene issue, please tell the manager at once.

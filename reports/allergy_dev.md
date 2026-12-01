@@ -1,5 +1,14 @@
 # Allergy detector: development set
 
+Versions evaluated (SHA-256):
+
+| file | sha256 |
+|---|---|
+| allergy.py (detector and reply templates) | `a06be2fc63ac2d6ba19eac25bc341175598296f9763d482b6df9740a0b88c49e` |
+| data set evaluated | `5e2dec50d531ef0aeef73cef239d87e2ae8c214b909c8552c084590c8157bfb2` |
+| data/allergy_dev.csv (development set) | `5e2dec50d531ef0aeef73cef239d87e2ae8c214b909c8552c084590c8157bfb2` |
+| data/allergen_matrix.csv | `9fe0e82d29be1a868ed0920f27c5e0218014c455c1eb974570d9f07a14b90e65` |
+
 183 messages: 119 must trigger, 8 gluten preferences, 56 must be left alone.
 
 | measure | result |

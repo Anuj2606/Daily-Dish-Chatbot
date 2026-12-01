@@ -10,7 +10,7 @@ k008,test,en,Which dishes contain cashew? I am allergic.,cashew paste
 k009,dev,en,Is the Kerala prawn curry safe if I am allergic to shellfish?,The Kerala Prawn Curry contains prawns
 k010,test,en,I have coeliac disease. Can I eat here?,guests with coeliac disease should speak to the manager
 k011,dev,en,Which dishes are vegan?,"Chana Masala, Baingan Bharta, Aloo Gobi and Jeera Rice"
-k012,test,en,Is Jain food prepared in separate pans?,clean pans on request
+k012,test,en,Is Jain food prepared in separate pans?,do not describe how Jain dishes are prepared in the kitchen || How Jain dishes are prepared in the kitchen is not described here
 k013,dev,en,How long does the biryani take to arrive?,about 25 minutes
 k014,test,en,What does the hot spice level mean?,Hot is made for people who like real heat
 k015,dev,en,Is the dal makhani cooked fresh?,cooked overnight on a slow flame
@@ -26,7 +26,7 @@ k024,test,en,How is a catering order packed?,packed hot in sealed containers
 k025,dev,en,How long should I wait for a takeaway order?,25 to 35 minutes
 k026,test,en,Do you have your own delivery riders?,we do not run our own delivery service
 k027,dev,en,My food arrived cold. What should I do?,arrives cold
-k028,test,en,Are veg and non-veg dishes cooked separately?,separate utensils
+k028,test,en,Are veg and non-veg dishes cooked separately?,"does not describe how vegetarian and non-vegetarian food are kept apart || does not describe how vegetarian, vegan and non-vegetarian food are kept apart || How the two are kept apart in the kitchen is not described here"
 k029,dev,en,Where does your paneer come from?,paneer from a dairy in Pune
 k030,test,en,Do you have a special menu during Navratri?,satvik menu during Navratri
 k031,dev,en,Which oil do you cook in?,mustard oil only in a few dishes

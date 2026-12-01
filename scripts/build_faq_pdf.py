@@ -86,18 +86,25 @@ FAQ = [
          "Our Butter Chicken with Butter Naan, Dal Makhani and Hyderabadi Chicken Dum "
          "Biryani are consistent guest favourites!"),
         ("Do you have vegetarian or vegan options?",
-         "Absolutely! More than half of our menu is vegetarian, and many dishes are vegan. "
-         "Ask your server to prepare dishes without butter, ghee or cream."),
+         "Absolutely! More than half of our menu is vegetarian, and some dishes are marked "
+         "vegan. If you need to avoid dairy or any other ingredient, please ask restaurant "
+         "staff before ordering; we cannot promise that a dish can be changed."),
         ("Is your kitchen pure vegetarian?",
-         "We serve both vegetarian and non-vegetarian food. Vegetarian dishes are prepared "
-         "in a separate section of the kitchen with separate utensils."),
+         "We serve both vegetarian and non-vegetarian food. How the two are kept apart in "
+         "the kitchen is not described here, so please ask restaurant staff."),
         ("Can you accommodate Jain diets?",
-         "Yes. We have a Jain Thali and several dishes made without onion, garlic or root "
-         "vegetables. Please tell your server, or mention it while booking."),
+         "For guests who avoid onion and garlic, the illustrative sample menu lists a Jain "
+         "Thali, described as made without onion, garlic or root vegetables, and a Jain "
+         "Paneer Lababdar, described as made without onion or garlic. These are sample menu "
+         "descriptions and have not been verified by the restaurant. Whether other dishes can "
+         "be modified to exclude onion and garlic is not established here. Please confirm "
+         "directly with restaurant staff before ordering."),
         ("Do you have gluten-free options?",
-         "Yes, many of our curries, rice dishes and desserts are naturally gluten-free. "
-         "Our breads are made with wheat flour, so please inform your server about any "
-         "dietary restriction."),
+         "Many dishes carry a gluten-free mark on our menu, but the mark describes the recipe "
+         "as listed, not how the kitchen handles food, so we cannot promise that any dish is "
+         "free of gluten or of cross-contact. Our breads are made with wheat flour. If you "
+         "have celiac disease or a gluten allergy, please speak to restaurant staff before "
+         "ordering."),
         ("Can I choose the spice level?",
          "Of course! Every dish can be made mild, medium or spicy. Just let your server know."),
         ("Do you have a kids' menu?",

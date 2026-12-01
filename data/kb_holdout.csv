@@ -7,10 +7,10 @@ h005,holdout,en,Do vouchers work for drinks?,food and drinks
 h006,holdout,en,Can I bring my toddler?,Children are welcome
 h007,holdout,en,Do you allow taking photos?,Photography for personal use is fine
 h008,holdout,en,What should I wear?,Traditional and formal clothes are welcome
-h009,holdout,en,Is there something for people avoiding dairy?,Dishes without dairy
+h009,holdout,en,Is there something for people avoiding dairy?,is not a verified statement that a dish is free of dairy
 h010,holdout,en,Which breads have wheat in them?,"Our breads, thalis and some starters contain wheat flour"
 h011,holdout,en,Is there fish in the Amritsari starter?,Amritsari Fish Fry contain fish
-h012,holdout,en,Can someone who does not eat potatoes or carrots eat here?,"root vegetables such as potato, carrot and beetroot"
+h012,holdout,en,Can someone who does not eat potatoes or carrots eat here?,"without onion, garlic or root vegetables"
 h013,holdout,en,What would a child eat here?,Kids Paneer Kathi Roll
 h014,holdout,en,How many people can I book for at once?,can seat up to 12 guests || up to 12 guests
 h015,holdout,en,Can you arrange balloons for a party?,balloons or flowers
@@ -45,7 +45,7 @@ h043,holdout,hinglish,bill mein GST alag se lagta hai kya,exclusive of GST
 h044,holdout,hinglish,gift voucher kitne mahine tak chalta hai,valid for 6 months
 h045,holdout,hinglish,chhote bacche ke liye high chair milti hai kya,High chairs are available on request
 h046,holdout,hinglish,kya pet dog andar le ja sakte hain,Pets are not allowed
-h047,holdout,hinglish,dairy se allergy hai kya khaun,Dishes without dairy
+h047,holdout,hinglish,dairy se allergy hai kya khaun,is not a verified statement that a dish is free of dairy
 h048,holdout,hinglish,shellfish se allergy hai kaunsi dish nahi leni chahiye,The Kerala Prawn Curry contains prawns
 h049,holdout,hinglish,gluten free roti milti hai kya,"Our breads, thalis and some starters contain wheat flour"
 h050,holdout,hinglish,hum pyaaz lehsun nahi khate,"without onion, garlic or root vegetables"
@@ -58,7 +58,7 @@ h056,holdout,hinglish,baarish mein bahar baithne ko milega kya,not used during h
 h057,holdout,hinglish,kam mirch wala mild khana chahiye,no noticeable chilli heat
 h058,holdout,hinglish,Diwali pe special thali hoti hai kya,festive thali at Diwali
 h059,holdout,hinglish,kitchen mein safai ka kya dhyan rakhte ho,daily cleaning schedules
-h060,holdout,hinglish,veg aur non veg alag pakta hai kya,separate utensils
+h060,holdout,hinglish,veg aur non veg alag pakta hai kya,"does not describe how vegetarian and non-vegetarian food are kept apart || does not describe how vegetarian, vegan and non-vegetarian food are kept apart || How the two are kept apart in the kitchen is not described here"
 h061,holdout,en,Do you have a magician for kids' birthday parties?,
 h062,holdout,en,Is there a dance floor?,
 h063,holdout,en,What are the nutritional values of the Dal Tadka?,

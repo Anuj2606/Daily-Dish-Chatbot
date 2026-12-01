@@ -495,8 +495,8 @@ def response_generation_agent(retrieved_data):
         return {"text": retrieved_data["text"], "confidence": None, "source": None}
 
     if retrieved_data["type"] == "allergy":
-        source = ("Allergen records (restaurant-verified); always confirm with staff" if allergy.MATRIX_VERIFIED
-                  else "Allergen records (SAMPLE data, not verified); always confirm with staff")
+        # Always the sample wording: nothing in the code can mark these records as verified (see allergy.py).
+        source = "Allergen records (illustrative SAMPLE data, not verified by the restaurant); always confirm with staff"
         return {"text": retrieved_data["text"], "confidence": None, "source": source}
 
     if retrieved_data["type"] == "rag":
