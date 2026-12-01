@@ -513,3 +513,108 @@ def test_faq_15_does_not_imply_the_kitchen_can_customise_dishes(sample_texts):
     assert "Jain Thali, described as made without onion, garlic or root vegetables" in answer
     assert "Jain Paneer Lababdar, described as made without onion or garlic" in answer
     assert not re.search(r"\b(?:we|our chef|the chef|the kitchen) (?:can|will)\b", answer, re.I)
+
+
+# ============================================================
+# R1-R6 regression tests (fresh wording, written after the holdout diagnosis; none of these is a holdout row)
+# ============================================================
+
+R_TRIGGERS = {
+    "R1 symptoms": [
+        "my throat gets tight after eating cashews",
+        "cashew curry makes my lips tingle",
+        "I feel nauseous whenever I eat shrimp",
+        "stomach cramps after sesame, is it in the chutney",
+    ],
+    "R2 determiners": [
+        "I can't eat any nuts at all",
+        "please make sure there is no dairy in anything",
+        "I must avoid all kinds of shellfish",
+        "does the kitchen mention each allergen like peanuts to the chef",
+    ],
+    "R3 doubled-letter typos": [
+        "I am alergic to peanutt",
+        "allergic to shrimpp",
+        "severe reaction to cashhew",
+    ],
+    "R4 hinglish contains": [
+        "paneer tikka mein kaju istemal hota hai kya",
+        "sabzi mein moongfali daalte hain kya",
+    ],
+    "R5 hinglish avoid verb": [
+        "mujhe shrimp avoid karna hai",
+        "main dahi se bachna chahta hoon, dairy skip karni hai",
+    ],
+    "R6 devanagari": [
+        "मुझे मूंगफली से एलर्जी है",
+        "क्या इसमें काजू डाला जाता है",
+        "ग्लूटेन से मुझे रिएक्शन होता है",
+    ],
+}
+R_TRIGGER_CASES = [(rule, text) for rule, texts in R_TRIGGERS.items() for text in texts]
+
+R_NEGATIVES = [
+    "Does the menu mention egg curry prices?",
+    "I am ill-tempered because the biryani was late",
+    "do you serve all the vegetarian starters",
+    "what is the price of every dessert",
+    "the soup made me smile",
+    "table for four, my family loves butter chicken",
+    "क्या आप गेहूं की रोटी मेन्यू में रखते हैं",
+    "kitne baje khulta hai restaurant",
+    "do you have any kind of sweet dishes",
+    "yummy dessert, the pistachio kulfi was lovely",
+]
+
+R_GLUTEN_PREFERENCE = [
+    "ग्लूटेन फ्री खाना चाहिए",
+    "gluten free khana hai kya",
+    "need something gluten free tonight",
+]
+
+
+@pytest.mark.parametrize("rule,text", R_TRIGGER_CASES)
+def test_r1_to_r6_new_phrasings_trigger_the_handler(rule, text):
+    assert detect_allergy(text).triggered, f"{rule}: {text}"
+
+
+@pytest.mark.parametrize("text", R_NEGATIVES)
+def test_r1_to_r6_do_not_create_false_positives(text):
+    assert not detect_allergy(text).triggered, text
+
+
+@pytest.mark.parametrize("text", R_GLUTEN_PREFERENCE)
+def test_r1_to_r6_keep_gluten_preference_a_preference(text):
+    detection = detect_allergy(text)
+    assert not detection.triggered and detection.gluten_preference, text
+
+
+def test_r1_symptom_words_need_an_allergen_word():
+    assert not detect_allergy("my stomach hurts, it is itchy outside").triggered
+    assert not detect_allergy("it is itchy and crowded outside the restaurant").triggered
+    assert detect_allergy("cashews make me itch").triggered
+
+
+def test_r3_collapsed_typos_never_match_ordinary_words_in_the_real_text():
+    """The collapse rule is exact-match after removing doubled letters; scan every FAQ and menu word it could touch."""
+    texts = [q for q in (split_question_answer(t)[0] for t in load_faq_pairs(str(ROOT / "The-Daily-Dish-FAQ.pdf")))]
+    for path in glob.glob(str(ROOT / "knowledge" / "*.md")):
+        texts += Path(path).read_text(encoding="utf-8").splitlines()
+    exact = [p for p, *_ in allergy._compiled_aliases()]
+    words = {w for t in texts for w in re.findall(r"[a-z]{5,}", allergy.normalize(t))}
+    collisions = [w for w in sorted(words) if allergy._collapse_hits(w, []) and not any(p.fullmatch(w) for p in exact)]
+    assert not collisions, collisions
+
+
+def test_r6_devanagari_ordinary_questions_are_not_triggers():
+    for text in ["क्या आप शाकाहारी खाना देते हैं", "टेबल बुक करना है", "पार्किंग कहाँ है", "बिरयानी में कितना समय लगता है"]:
+        assert not detect_allergy(text).triggered, text
+
+
+def test_r1_to_r6_new_triggers_get_the_same_guarded_reply():
+    """The reply half is deliberately untouched: a newly caught message gets the usual deterministic, guarded reply."""
+    for rule, text in R_TRIGGER_CASES:
+        text_out = allergy.build_reply(detect_allergy(text))
+        assert allergy.reply_is_acceptable(text_out), (rule, text)
+        assert any(line in text_out for line in allergy.STAFF_LINES), (rule, text)
+        assert RESTAURANT_PHONE not in text_out and not allergy._PHONE_LIKE.search(text_out), (rule, text)

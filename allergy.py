@@ -100,9 +100,24 @@ DEVANAGARI = {
     "काजू": "tree_nuts", "बादाम": "tree_nuts", "पिस्ता": "tree_nuts", "अखरोट": "tree_nuts",
     "मूंगफली": "peanuts", "मुंगफली": "peanuts", "दूध": "dairy", "गेहूं": "gluten", "गेहू": "gluten", "मैदा": "gluten",
     "मछली": "fish", "झींगा": "shellfish", "अंडा": "egg", "अंडे": "egg", "सोया": "soy",
+    # transliterations of the English words, which is how many guests write them
+    "ग्लूटेन": "gluten", "ग्लूटन": "gluten", "ग्लुटेन": "gluten", "डेयरी": "dairy", "नट्स": "tree_nuts", "पीनट": "peanuts",
+    "प्रॉन": "shellfish", "झींगे": "shellfish", "शेलफिश": "shellfish", "फिश": "fish", "सरसों": "mustard",
 }
 DEVANAGARI_CUE = re.compile(r"[एऐअ]लर्ज")                 # एलर्जी / ऐलर्जी / अलर्जी
-DEVANAGARI_AVOID = ("नहीं", "बिना", "मत", "नही")
+# "free" in a gluten-free / dairy-free label, and "to avoid": an explicit avoidance cue in Devanagari
+DEVANAGARI_FREE = ("फ्री", "फ़्री")
+DEVANAGARI_AVOID = ("नहीं", "बिना", "मत", "नही", "बचना", "बचें", "बचता", "बचती") + DEVANAGARI_FREE
+# health words that only count NEXT TO an allergen word (reaction, itching, swelling, vomiting, discomfort, illness, avoidance advice)
+DEVANAGARI_SOFT = re.compile(r"रिएक्शन|रिऐक्शन|प्रतिक्रिया|खुजली|सूजन|उल्टी|परेशानी|बीमार|तकलीफ|परहेज")
+# "does X contain ...": the allergen must sit INSIDE the question: "में ... <allergen> ... है / होता / इस्तेमाल" (within one sentence),
+# "<allergen> है क्या", or "<allergen> ... होता / इस्तेमाल". An allergen BEFORE में ("क्या आप गेहूं की रोटी मेन्यू में रखते हैं": do you keep
+# wheat roti on the menu) is an availability question and does not match.
+_DEV_ALLERGENS = "|".join(sorted((re.escape(g) for g in DEVANAGARI), key=len, reverse=True))
+DEVANAGARI_CONTAINS = re.compile(
+    r"(?:में|मे|इसमें|उसमें|इनमें)[^।?!]*?(?:" + _DEV_ALLERGENS + r")[^।?!]*?(?:है|हैं|होता|होते|होती|डाल\w*|इस्तेमाल|मिला\w*)"
+    r"|(?:" + _DEV_ALLERGENS + r")\s*(?:है|हैं)\s*क्या"
+    r"|(?:" + _DEV_ALLERGENS + r")[^।?!]{0,20}(?:होता|होते|होती|डालते|डालता|इस्तेमाल)")
 
 # ---- cues that say "this is about health" (enough on their own)
 MEDICAL = [re.compile(p) for p in (
@@ -124,23 +139,43 @@ SOFT = re.compile(
     r"\b(?:safe|surakshit|harmless|harm|nuksan\w*|dikkat|taklif|pareshani|bimar\w*|sick|react\w*|sensitiv\w*|"
     r"doctor|physician|medical\w*|nutritionist|dietician|dietitian)\b")
 
+# symptoms: a soft cue ONLY next to a strong allergen word ("my lips swell when I have peanuts"). Illness counts only in the
+# phrase "makes me ill" etc.: the bare word would match "I'll" once apostrophes are removed.
+SOFT_SYMPTOMS = re.compile(
+    r"\b(?:itch\w*|swell\w*|tingl\w*|unwell|nausea\w*|nauseous|cramp\w*|diarrh\w*|bloat\w*|dizz\w*|"
+    r"(?:makes?|made|feels?|felt|gets?|got|am|is|was|feeling)\s+(?:me\s+)?(?:really\s+|very\s+)?ill|stomach\s+(?:ache|pain|upset|hurts?)|tight\s+throat|throat\s+(?:\w+\s+)?(?:tight|closing|closes))\b")
+
 # ---- avoidance / contains syntax around an allergen mention (needs a STRONG allergen word)
-_FILLER = r"(?:(?:any|the|a|an|kisi|koi|ke|ka|ki|bhi|more|extra|added|kind of|type of)\s+){0,2}"
+# R2: quantifiers and possessives may stand between the avoid word and the allergen ("avoid ALL tree nuts", "no MY ...")
+_FILLER = (r"(?:(?:any|the|a|an|kisi|koi|ke|ka|ki|bhi|more|extra|added|kind of|type of|all|every|each|my|these|those|all kinds of|"
+           r"any kind of|sab|saare|saari|poore|kisi bhi|koi bhi)\s+){0,2}")
 BEFORE_AVOID = re.compile(
     r"(?:\b(?:without|w/o|wo|no|zero|avoid(?:ing)?|skip|exclud(?:e|ing)|except|minus|remove|removing|bina|binaa|bagair|"
     r"free (?:of|from)|(?:dont|do not|doesnt|does not|never|wont|will not) (?:eat|have|take|want|like|touch))\b\s*"
     + _FILLER + r")\s*$")
 AFTER_AVOID = re.compile(
     r"^\s*(?:(?:bilkul|zara|bhi|ek bhi|thoda|thodi|bilkul bhi)\s+){0,2}"
-    r"(?:free\b|nahi\b|nahin\b|nai\b|mat\b|na (?:ho|daalna|dalna|daalo|dalo)\b|ke bina\b|se bach\w*|(?:ko )?hata\w*)")
+    r"(?:free\b|nahi\b|nahin\b|nai\b|mat\b|na (?:ho|daalna|dalna|daalo|dalo)\b|ke bina\b|se bach\w*|(?:ko )?hata\w*)"
+    r"|^\s*(?:ko\s+)?(?:avoid|skip|exclude|chhod|chod)\s+(?:karna|karni|karne|karo|kar|karein|karen|kijiye|karte|karta|karti|hai|hoon|chahta|chahti)\b")
 BEFORE_CONTAINS = re.compile(
     r"(?:\b(?:contains?|containing|made (?:with|from|using)|cooked (?:in|with)|uses?|using|includes?|including|ingredients?)\b\s*"
     + _FILLER + r"(?:\w+\s+){0,3})\s*$")
+# R2: "does the menu mention almonds" is an ingredient question, but "does the menu mention egg curry prices" is not: an allergen word
+# immediately followed by a dish-type noun or a price word names a dish, so the "mention" frame ignores it.
+BEFORE_MENTION = re.compile(r"\bmention(?:s|ed)?\b\s*" + _FILLER + r"(?:\w+\s+){0,3}\s*$")
+DISH_NOUN_AFTER = re.compile(
+    r"^\s*(?:curry|curries|biryani|biryanis|tikka|masala|kebab|kebabs|soup|salad|starter|starters|dessert|desserts|roll|rolls|"
+    r"sandwich|burger|pizza|price|prices|rate|rates|cost|costs)\b")
 BEFORE_HAS = re.compile(r"\bdish\s+(?:has|have|had|got)\s+(?:any\s+)?\s*$", re.I)    # also the DISH placeholder      # "does the <dish> have dairy"
 AFTER_CONTAINS = re.compile(
     r"^\s*(?:(?:oil|butter|paste|tel|tail|ka|ki|ke)\s+){0,2}(?:use\b|in it\b|in (?:the |this |that )?dish\b|in (?:the |this |that )?\w+|inside\b|"
     r"(?:is |are |was )?used\b|wali\b|wale\b|wala\b|hai kya\b|hain kya\b|hai\b|hain\b|hota\b|hoti\b|hote\b|daalte\b|dalte\b|"
     r"daalta\b|dalta\b|use karte\b|istemal\b|padta\b|padti\b|mein hai\b)")
+
+# R4: Hinglish word order puts the verb late: "wheat kisi dish mein use hota hai kya". Allow up to five words between the allergen
+# and the verb. It stands down when an explicit free/avoid cue follows the allergen (see detect_allergy), so "gluten free khana hai kya"
+# stays a preference question.
+CONTAINS_HI = re.compile(r"^(?:\s+\w+){0,5}\s+(?:use|istemal|daalte|dalte|daalta|dalta|hota|hoti|hote|hai kya|hain kya|mein hai)\b")
 
 HINGLISH_MARKERS = {
     "hai", "hain", "kya", "nahi", "nahin", "mujhe", "mere", "meri", "mera", "kaunsi", "kaunse", "kaun", "wali", "wale", "wala",
@@ -268,6 +303,35 @@ def _fuzzy_hits(text, taken):
     return hits
 
 
+def _collapse(word):
+    return re.sub(r"(.)\1+", r"\1", word)
+
+
+@lru_cache(maxsize=1)
+def _typo_targets():
+    """collapsed spelling -> (allergen, alias), for single-word strong aliases of 5+ letters once doubled letters are collapsed."""
+    targets = {}
+    for key, (_, _, strong, _) in ALLERGENS.items():
+        for alias in strong:
+            if " " not in alias and len(_collapse(alias)) >= 5:
+                targets.setdefault(_collapse(alias), (key, alias))
+    return targets
+
+
+def _collapse_hits(text, taken):
+    """A word that is an allergen once its doubled letters are collapsed ("wheatt", "peanutt", "cashhew"). Needs an EXACT match after
+    the collapse, not a similarity score, so "what", "wheel" or "mild" can never match. Words that are already allergen words are skipped."""
+    hits = []
+    for match in re.finditer(r"[a-z]{5,}", text):
+        if any(s <= match.start() < e for s, e in taken):
+            continue
+        collapsed = _collapse(match.group(0))
+        if collapsed != match.group(0) and collapsed in _typo_targets():
+            key, alias = _typo_targets()[collapsed]
+            hits.append((match.start(), match.end(), key, True, alias, True))
+    return hits
+
+
 def _mentions(text):
     """Every allergen mention in the (dish-masked) text: (start, end, key, strong, alias, fuzzy)."""
     found, taken = [], []
@@ -278,6 +342,7 @@ def _mentions(text):
             taken.append((m.start(), m.end()))
             found.append((m.start(), m.end(), key, strong, alias, False))
     found += _fuzzy_hits(text, taken)
+    found += _collapse_hits(text, taken + [(f[0], f[1]) for f in found if f[5]])
     for m in re.finditer(r"\bsea ?food\b", text):
         found.append((m.start(), m.end(), "fish", True, "seafood", False))
         found.append((m.start(), m.end(), "shellfish", True, "seafood", False))
@@ -307,12 +372,17 @@ def detect_allergy(text):
         if glyphs in raw:
             allergens.add(key)
     strong_mentions = [m for m in mentions if m[3]]
-    allergen_mentioned = bool(strong_mentions) or any(g in raw for g in DEVANAGARI)
+    dev_hit = any(g in raw for g in DEVANAGARI)
+    allergen_mentioned = bool(strong_mentions) or dev_hit
 
     medical = any(p.search(masked) for p in MEDICAL) or bool(DEVANAGARI_CUE.search(raw))
     if re.search(r"\bc[eo]*l[ie]*a[ck]\w*", masked):
         allergens.add("gluten")                              # celiac disease is about gluten
     soft = bool(SOFT.search(masked)) and bool(allergens)
+    if SOFT_SYMPTOMS.search(masked) and (strong_mentions or dev_hit):                      # R1
+        soft = True
+    if dev_hit and DEVANAGARI_SOFT.search(raw):                                             # R6
+        soft = True
     emergency = bool(EMERGENCY.search(masked))
 
     avoid = contains = False
@@ -320,12 +390,20 @@ def detect_allergy(text):
         if not strong:
             continue                              # "without butter" / "I don't like paneer": a taste, not an allergy
         before, after = masked[max(0, start - 45):start], masked[end:end + 30]
-        if alias == "eggless" or BEFORE_AVOID.search(before) or AFTER_AVOID.search(after):
+        avoid_after = bool(AFTER_AVOID.search(after))
+        if alias == "eggless" or BEFORE_AVOID.search(before) or avoid_after:
             avoid = True
         if BEFORE_CONTAINS.search(before) or BEFORE_HAS.search(before) or AFTER_CONTAINS.search(after):
             contains = True
-    if any(g in raw for g in DEVANAGARI) and any(w in raw for w in DEVANAGARI_AVOID):
-        avoid = True
+        if BEFORE_MENTION.search(before) and not DISH_NOUN_AFTER.search(after):
+            contains = True
+        if hinglish and not avoid_after and CONTAINS_HI.search(masked[end:end + 60]):        # R4
+            contains = True
+    if dev_hit:                                                                              # R6
+        if any(w in raw for w in DEVANAGARI_AVOID):
+            avoid = True
+        if DEVANAGARI_CONTAINS.search(raw) and not any(w in raw for w in DEVANAGARI_FREE):
+            contains = True
 
     base = dict(allergens=tuple(k for k in ALLERGEN_ORDER if k in allergens), dishes=tuple(dishes), emergency=emergency,
                 hinglish=hinglish, allergen_mentioned=allergen_mentioned)

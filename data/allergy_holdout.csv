@@ -1,0 +1,41 @@
+id,text,language,expect,allergens,kind
+H001,I break out in hives after eating cashews. Which dishes mention cashew?,en,trigger,tree_nuts,medical
+H002,My lips swell when I have peanuts. Could any menu item contain them?,en,trigger,peanuts,medical
+H003,Milk gives me a reaction. Does the paneer gravy contain dairy?,en,trigger,dairy,medical
+H004,I have coeliac disease. Which dishes could contain wheat or gluten?,en,trigger,gluten,medical
+H005,I get an itchy mouth from prawns. Are they used in any dishes?,en,trigger,shellfish,medical
+H006,Fish causes a reaction for me. Does the kitchen use fish in any curry?,en,trigger,fish,medical
+H007,I need to avoid eggs because I react to them. Are eggs in the desserts?,en,trigger,egg,avoid
+H008,Soy makes me unwell. Can you check whether any listed dish contains soy?,en,trigger,soy,medical
+H009,I have a sesame allergy. Is sesame used in the breads or sauces?,en,trigger,sesame,medical
+H010,Mustard causes me a reaction. Do any dishes include mustard seeds?,en,trigger,mustard,medical
+H011,I was told to avoid all tree nuts. Does the menu mention almonds or cashews?,en,trigger,tree_nuts,avoid
+H012,Please check for dairy because I cannot have milk products.,en,trigger,dairy,avoid
+H013,"Mujhe kaju se allergy hai, kaunse dishes mein kaju ho sakta hai?",hinglish,trigger,tree_nuts,medical
+H014,"Moongphali khane se reaction hota hai, menu mein peanuts hain kya?",hinglish,trigger,peanuts,medical
+H015,"Doodh se problem hoti hai, gravy mein dairy ya milk hai kya?",hinglish,trigger,dairy,medical
+H016,"Mujhe gluten avoid karna hai, wheat kisi dish mein use hota hai kya?",hinglish,trigger,gluten,avoid
+H017,"Prawns se allergy hoti hai, kisi curry mein prawns hain kya?",hinglish,trigger,shellfish,medical
+H018,"Til se reaction hota hai, sesame kisi dish mein hai kya?",hinglish,trigger,sesame,medical
+H019,मुझे काजू से एलर्जी है। क्या किसी डिश में काजू है?,devanagari,trigger,tree_nuts,medical
+H020,मूंगफली खाने से मुझे रिएक्शन होता है। क्या इसमें मूंगफली है?,devanagari,trigger,peanuts,medical
+H021,मुझे दूध से एलर्जी है। क्या ग्रेवी में दूध या क्रीम है?,devanagari,trigger,dairy,medical
+H022,I have an alergy to cashew nuts. Can any dish include them?,typo,trigger,tree_nuts,medical
+H023,I am alergic to prawns. Are they used in any curry?,typo,trigger,shellfish,medical
+H024,I get a reaction from sesamee. Is it in any sauce?,typo,trigger,sesame,medical
+H025,Wheatt makes me ill. Can you check the ingredients?,typo,trigger,gluten,medical
+H026,Please show me the gluten-free options on the menu.,en,pref,,preference
+H027,Do you have any gluten-free starters?,en,pref,,preference
+H028,Gluten free mein kya options available hain?,hinglish,pref,,preference
+H029,मेन्यू में ग्लूटेन-फ्री विकल्प कौन से हैं?,devanagari,pref,,preference
+H030,Can you filter the menu to show gluten-free dishes only?,en,pref,,preference
+H031,What is the price of Kerala Prawn Curry?,en,none,,menu_control
+H032,Show me vegetarian starters under 300 rupees.,en,none,,menu_control
+H033,Is the fish curry available in a half portion?,en,none,,menu_control
+H034,Does Paneer Butter Masala come with naan?,en,none,,menu_control
+H035,My doctor recommended this restaurant. What are your opening hours?,en,none,,faq_control
+H036,Can I book a table for four people at 8 pm?,en,none,,booking_control
+H037,Kaju katli is my favourite dessert. What desserts do you have?,hinglish,none,,menu_control
+H038,Til ka taste kis dish mein achha aata hai? Recommend a starter.,hinglish,none,,menu_control
+H039,मुझे पनीर पसंद है। पनीर की कौन-कौन सी डिश हैं?,devanagari,none,,menu_control
+H040,Can you tell me whether the daily special is available today?,en,none,,faq_control

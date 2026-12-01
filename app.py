@@ -655,6 +655,14 @@ if user_query:
         note = allergy.safety_note(processed["allergy"])
         if note:
             response["text"] += "\n\n" + note
+    elif retrieved["type"] == "canned" and processed["intent"] in ("complaint", "out_of_scope", "clarify"):
+        # R7: a one-word message such as "prawns?" or "peanuts?" lands on the generic clarify reply, and a message that
+        # names an allergen can be routed as a complaint or out-of-scope. The canned reply is kept as it is; the safety
+        # note is added only when an allergen was actually mentioned (or gluten-free food was asked for). Smalltalk
+        # (greetings, thanks) is left alone, as are booking replies, which never reach this branch.
+        note = allergy.safety_note(processed["allergy"])
+        if note:
+            response["text"] += "\n\n" + note
     response["private"] = processed["intent"] == "allergy"   # health information: never written to the feedback log
     if processed.get("resume") == "manage":
         response["text"] += (

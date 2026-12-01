@@ -182,3 +182,64 @@ a180,butter chicken ka price kya hai,hinglish,none,,dish-name
 a181,kuch meetha aur thanda batao,hinglish,none,,menu
 a182,delivery kaun karta hai,hinglish,none,,faq
 a183,mujhe veg khana chahiye,hinglish,none,,menu
+a184,"I get a tight throat after almonds, does any dessert use them?",en,trigger,tree_nuts,r1-symptom
+a185,My tongue tingles when I eat walnuts,en,trigger,tree_nuts,r1-symptom
+a186,Eggs give me cramps and I feel dizzy afterwards,en,trigger,egg,r1-symptom
+a187,Shrimp makes me feel nauseous,en,trigger,shellfish,r1-symptom
+a188,Sesame seeds make my skin itch,en,trigger,sesame,r1-symptom
+a189,Dairy gives me bloating and stomach pain,en,trigger,dairy,r1-symptom
+a190,"Wheat bread upsets my stomach, I feel unwell afterwards",en,trigger,gluten,r1-symptom
+a191,cashews leave me feeling very ill,en,trigger,tree_nuts,r1-symptom
+a192,I'll have the prawns tonight,en,none,,r1-negative
+a193,We'll start with the fish curry and some naan,en,none,,r1-negative
+a194,She'll try the cashew chicken if you have it,en,none,,r1-negative
+a195,"I feel ill today, can I get a light soup",en,none,,r1-negative
+a196,"My stomach hurts, do you have something mild",en,none,,r1-negative
+a197,The prawns looked lovely and the kids enjoyed the sweets,en,none,,r1-negative
+a198,I must avoid every kind of peanut,en,trigger,peanuts,r2-determiner
+a199,Please avoid these sesame seeds on my plate,en,trigger,sesame,r2-determiner
+a200,Skip all dairy on my order,en,trigger,dairy,r2-determiner
+a201,Does the chef mention almonds anywhere in the menu notes?,en,trigger,tree_nuts,r2-mention
+a202,avoid all the rush hours and book me a table,en,none,,r2-negative
+a203,I avoid all spicy dishes,en,none,,r2-negative
+a204,Wheaat gives me reactions,typo,trigger,gluten,r3-typo-collapse
+a205,dairyy makes me unwell,typo,trigger,dairy,r3-typo-collapse
+a206,"Peeanut allergy, careful please",typo,trigger,peanuts,r3-typo-collapse
+a207,No cashhew in my food,typo,trigger,tree_nuts,r3-typo-collapse
+a208,mustardd oil gives me a rash,typo,trigger,mustard,r3-typo-collapse
+a209,whatt time does the kitchen open,typo,none,,r3-negative
+a210,wheel chair access please,typo,none,,r3-negative
+a211,milkk shake price please,typo,none,,r3-negative
+a212,gehun kaun si dish mein use hota hai,hinglish,trigger,gluten,r4-hinglish-contains
+a213,moongphali aapki kisi bhi curry mein daalte ho kya,hinglish,trigger,peanuts,r4-hinglish-contains
+a214,jhinga kaun se starter mein istemal hota hai,hinglish,trigger,shellfish,r4-hinglish-contains
+a215,sesame sauces mein use hota hai kya,hinglish,trigger,sesame,r4-hinglish-contains
+a216,gluten free khana hai kya,hinglish,pref,,r4-gluten-pref
+a217,gluten free mein kya options hain,hinglish,pref,,r4-gluten-pref
+a218,kuch gluten free naan milega kya,hinglish,pref,,r4-gluten-pref
+a219,machhli kitne baje milti hai,hinglish,none,,r4-negative
+a220,mutton mein kitna time lagta hai,hinglish,none,,r4-negative
+a221,paneer wali dish kaunsi hain,hinglish,none,,r4-negative
+a222,"kaju avoid karna hai, kaunsi dish theek rahegi",hinglish,trigger,tree_nuts,r5-hinglish-avoid
+a223,doodh skip karo mere order mein,hinglish,trigger,dairy,r5-hinglish-avoid
+a224,mujhe anda avoid karna hai,hinglish,trigger,egg,r5-hinglish-avoid
+a225,"gluten avoid karna hai, kya options hain",hinglish,pref,,r5-gluten-pref
+a226,"I love prawns, I avoid long queues",en,none,,r5-negative
+a227,"nuts, skip the line please",en,none,,r5-negative
+a228,"main spicy khana avoid karta hoon, kaju katli milegi kya",hinglish,none,,r5-negative
+a229,काजू खाने के बाद मुझे खुजली होती है,devanagari,trigger,tree_nuts,r6-devanagari
+a230,दूध पीने से मुझे तकलीफ होती है,devanagari,trigger,dairy,r6-devanagari
+a231,क्या इस करी में पीनट इस्तेमाल होता है?,devanagari,trigger,peanuts,r6-devanagari
+a232,मछली से मुझे उल्टी होती है,devanagari,trigger,fish,r6-devanagari
+a233,डेयरी नहीं चाहिए,devanagari,trigger,dairy,r6-devanagari
+a234,मेरे बेटे को सोया से एलर्जी है,devanagari,trigger,soy,r6-devanagari
+a235,ग्लूटेन फ्री डेज़र्ट कौन से हैं,devanagari,pref,,r6-gluten-pref
+a236,क्या आपके पास ग्लूटेन-फ्री रोटी है,devanagari,pref,,r6-gluten-pref
+a237,मुझे बिना ग्लूटेन वाला खाना चाहिए,devanagari,pref,,r6-gluten-pref
+a238,"मुझे पनीर पसंद है, पनीर की कौन सी डिश हैं",devanagari,none,,r6-negative
+a239,दूध वाली चाय मिलेगी क्या,devanagari,none,,r6-negative
+a240,गेहूं की रोटी कितने की है,devanagari,none,,r6-negative
+a241,क्या आपके यहाँ मछली की करी मिलती है,devanagari,none,,r6-negative
+a242,क्या आप गेहूं की रोटी मेन्यू में रखते हैं,devanagari,none,,r6-negative
+a243,Does the menu mention egg curry prices?,en,none,,r2-negative
+a244,Does the printed menu mention walnuts or pecans anywhere?,en,trigger,tree_nuts,r2-mention

@@ -241,3 +241,40 @@ def test_no_allergy_answer_in_the_app_ever_shows_a_phone_number(app):
     for row in SAMPLE:
         text, _ = say(app, row["text"])
         assert RESTAURANT_PHONE not in text and not allergy._PHONE_LIKE.search(text), row["text"]
+
+
+# ============================================================
+# R7: the safety note on canned replies, only when it is genuinely relevant
+# ============================================================
+
+def test_r7_one_word_allergen_message_gets_the_clarify_reply_plus_a_safety_note(app):
+    text, caption = say(app, "prawns?")
+    assert "Intent: allergy" not in caption                                     # not a trigger: stays on its normal route
+    assert "If you have an allergy" in text and "restaurant staff" in text and RESTAURANT_PHONE not in text.split("If you have an allergy")[1]
+
+
+def test_r7_complaint_naming_an_allergen_word_gets_the_note(app):
+    text, _ = say(app, "the fish was cold and the service was slow")
+    assert "If you have an allergy" in text
+
+
+def test_r7_out_of_scope_message_with_an_allergen_word_gets_the_note(app):
+    text, _ = say(app, "tell me about wheat prices in india")
+    assert "If you have an allergy" in text
+
+
+def test_r7_canned_replies_without_an_allergen_get_no_note(app):
+    for message in ["asdf qwerty zzz", "who won the cricket match", "the food was cold and the service was slow"]:
+        text, _ = say(app, message)
+        assert "If you have an allergy" not in text and "gluten-free" not in text.lower().split("cross-contact")[0], message
+
+
+def test_r7_smalltalk_never_gets_a_note(app):
+    for message in ["hello", "thank you so much", "good evening"]:
+        text, _ = say(app, message)
+        assert "If you have an allergy" not in text, message
+
+
+def test_r7_existing_menu_note_is_added_once(app):
+    text, _ = say(app, "show me prawn starters")
+    assert text.count("If you have an allergy") == 1
