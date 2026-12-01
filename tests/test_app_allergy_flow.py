@@ -12,7 +12,7 @@ sys.path.insert(0, str(ROOT))
 
 import allergy  # noqa: E402
 import llm_providers  # noqa: E402
-from canned_replies import RESTAURANT_PHONE  # noqa: E402   (used only to assert it is ABSENT from allergy answers)
+from canned_replies import RETIRED_PLACEHOLDER_PHONE  # noqa: E402   (used only to assert it is ABSENT from allergy answers)
 from llm_providers import ScriptedProvider  # noqa: E402
 from scripts import eval_allergy  # noqa: E402
 
@@ -75,7 +75,7 @@ def test_allergy_messages_get_the_safety_answer(app, row):
     text, caption = say(app, row["text"])
     assert "Intent: allergy" in caption and "illustrative SAMPLE data, not verified by the restaurant" in caption
     assert any(line in text for line in allergy.STAFF_LINES)
-    assert RESTAURANT_PHONE not in text and not allergy._PHONE_LIKE.search(text)
+    assert RETIRED_PLACEHOLDER_PHONE not in text and not allergy._PHONE_LIKE.search(text)
     for forbidden in ("You might enjoy", "Here's what I found", "sorry about your experience", "can only help with things related"):
         assert forbidden not in text, (row["text"], forbidden)
 
@@ -99,12 +99,12 @@ def test_misrouted_before_now_answered(app):
     complaint_text, _ = say(app, "does the malai kofta contain nuts")          # used to get "I'm really sorry about your experience"
     assert "Malai Kofta** contains nuts" in complaint_text or "contains nuts" in complaint_text
     out_of_scope, _ = say(app, "my son is allergic to peanuts")                # used to get "I can only help with things related to The Daily Dish"
-    assert "peanuts" in out_of_scope and allergy.STAFF_LINES[0] in out_of_scope and RESTAURANT_PHONE not in out_of_scope
+    assert "peanuts" in out_of_scope and allergy.STAFF_LINES[0] in out_of_scope and RETIRED_PLACEHOLDER_PHONE not in out_of_scope
 
 
 def test_hinglish_question_gets_a_hinglish_answer(app):
     text, _ = say(app, "mujhe kaju se allergy hai kaunsi dish nahi leni chahiye")
-    assert "shukriya" in text and "Malai Kofta" in text and allergy.STAFF_LINES[1] in text and RESTAURANT_PHONE not in text
+    assert "shukriya" in text and "Malai Kofta" in text and allergy.STAFF_LINES[1] in text and RETIRED_PLACEHOLDER_PHONE not in text
 
 
 def test_emergency_message(app):
@@ -129,13 +129,13 @@ def test_menu_faq_and_preference_questions_still_work(app):
     text, caption = say(app, "do you have parking available?")
     assert "valet parking" in text and "ℹ️" not in text
     text, caption = say(app, "what are your opening hours?")
-    assert "12:00 PM" in text and "Intent: faq" in caption
+    assert "12:00 PM" in text and "Intent: faq" in caption and "Sample data" in text
 
 
 def test_plain_gluten_free_question_stays_on_the_menu_with_a_cross_contact_note(app):
     text, caption = say(app, "any gluten free options")
     assert "Here's what I found" in text and "Intent: menu" in caption
-    assert "cross-contact" in text and "restaurant staff" in text and RESTAURANT_PHONE not in text
+    assert "cross-contact" in text and "restaurant staff" in text and RETIRED_PLACEHOLDER_PHONE not in text
     assert "Gajar Ka Halwa" in text or "Jeera Rice" in text                    # the menu list itself is unchanged
 
 
@@ -159,7 +159,7 @@ def test_booking_still_works(app):
 
 def test_rag_still_answers_ordinary_policy_questions(app_with_rag):
     text, caption = say(app_with_rag, "are pets allowed inside the restaurant?")
-    assert text == "Pets are not allowed inside the restaurant." and "Sources:" in caption and len(app_with_rag.provider.calls) == 1
+    assert text.startswith("Pets are not allowed inside the restaurant.") and "Sample data" in text and "Sources:" in caption and len(app_with_rag.provider.calls) == 1
 
 
 # ============================================================
@@ -170,7 +170,7 @@ def test_allergy_mid_booking_is_answered_but_not_saved_in_the_booking(app):
     say(app, "Book a table for 4 kal raat 8 baje under the name Anuj Sawant, 98765 43210")
     assert app.session_state["reservation"].stage != "idle"
     text, caption = say(app, "I have a severe nut allergy")                       # at the "any special request?" step
-    assert "Intent: allergy" in caption and allergy.STAFF_LINES[0] in text and RESTAURANT_PHONE not in text
+    assert "Intent: allergy" in caption and allergy.STAFF_LINES[0] in text and RETIRED_PLACEHOLDER_PHONE not in text
     assert "not saved this in your booking" in text
     assert "Your table booking is still in progress" in text                    # the usual reminder, the booking continues
     assert app.session_state["reservation"].stage != "idle"
@@ -240,7 +240,7 @@ def test_the_ordinary_faq_no_longer_promises_unverified_practices(app):
 def test_no_allergy_answer_in_the_app_ever_shows_a_phone_number(app):
     for row in SAMPLE:
         text, _ = say(app, row["text"])
-        assert RESTAURANT_PHONE not in text and not allergy._PHONE_LIKE.search(text), row["text"]
+        assert RETIRED_PLACEHOLDER_PHONE not in text and not allergy._PHONE_LIKE.search(text), row["text"]
 
 
 # ============================================================
@@ -250,7 +250,7 @@ def test_no_allergy_answer_in_the_app_ever_shows_a_phone_number(app):
 def test_r7_one_word_allergen_message_gets_the_clarify_reply_plus_a_safety_note(app):
     text, caption = say(app, "prawns?")
     assert "Intent: allergy" not in caption                                     # not a trigger: stays on its normal route
-    assert "If you have an allergy" in text and "restaurant staff" in text and RESTAURANT_PHONE not in text.split("If you have an allergy")[1]
+    assert "If you have an allergy" in text and "restaurant staff" in text and RETIRED_PLACEHOLDER_PHONE not in text.split("If you have an allergy")[1]
 
 
 def test_r7_complaint_naming_an_allergen_word_gets_the_note(app):

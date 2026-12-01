@@ -28,7 +28,7 @@ from dataclasses import dataclass, field
 from datetime import date, datetime, time
 
 import notifications
-from canned_replies import RESTAURANT_PHONE
+from canned_replies import CALL_US
 from reservation import (
     _NO,
     _YES,
@@ -168,7 +168,7 @@ def cancellation_policy_reply(cfg=CONFIG):
     return (
         f"You can cancel or change a table booking right here in this chat, up to {_hours_text(cfg)} before the "
         "booking time. I'll need the mobile number it was booked with, plus the booking ID or the name on it.\n\n"
-        f"Inside that window, or for anything about charges, please call us on **{RESTAURANT_PHONE}**. 🙏\n\n"
+        f"Inside that window, or for anything about charges, please {CALL_US}. 🙏\n\n"
         "To start, just say *cancel my booking* or *change my booking*."
     )
 
@@ -176,12 +176,12 @@ def cancellation_policy_reply(cfg=CONFIG):
 def _too_late_reply(row, now, cfg):
     return (f"Sorry, bookings can only be changed or cancelled up to {_hours_text(cfg)} before the booking time, and "
             f"this one ({fmt_date(_slots(row)['date'])}, {fmt_time(_slots(row)['time'])}) is closer than that. "
-            f"Please call us on **{RESTAURANT_PHONE}** and we'll help. 🙏")
+            f"Please {CALL_US} and we'll help. 🙏")
 
 
 def _locked_reply():
     return ("For security I can't look up more bookings in this chat. "
-            f"Please call us on **{RESTAURANT_PHONE}** and we'll help you. 🙏")
+            f"Please {CALL_US} and we'll help you. 🙏")
 
 
 def current_prompt(state):

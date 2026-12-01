@@ -15,7 +15,7 @@ sys.path.insert(0, str(ROOT))
 
 import knowledge_base as kb  # noqa: E402
 import rag_answer as ra  # noqa: E402
-from canned_replies import RESTAURANT_PHONE  # noqa: E402
+from canned_replies import CALL_US  # noqa: E402
 from faq_loader import load_faq_pairs  # noqa: E402
 from llm_providers import GeminiProvider, LLMResult, RateLimiter, ScriptedProvider, get_llm_provider  # noqa: E402
 from rag_answer import RagAnswerer  # noqa: E402
@@ -115,7 +115,7 @@ def test_validate_shapes():
 
 def test_extractive_answer_strips_the_faq_question(chunks):
     faq = next(c for c in chunks if c.chunk_id == "faq#3")
-    assert ra.extractive_answer(faq).startswith("You can reach us") and "Q:" not in ra.extractive_answer(faq)
+    assert ra.extractive_answer(faq).startswith("The sample records do not give a verified phone number") and "Q:" not in ra.extractive_answer(faq)
 
 
 # ---------- the pipeline ----------
@@ -133,7 +133,7 @@ def test_grounded_answer_with_citations_and_a_safe_prompt(retriever, chunks, tmp
 def test_model_can_say_it_does_not_know(retriever, chunks, tmp_path):
     rag, _ = make(retriever, chunks, [answer_json(False, "", [])], tmp_path)
     result = rag.answer("do you have a rooftop")
-    assert result.status == "refused" and RESTAURANT_PHONE in result.text and not result.citations
+    assert result.status == "refused" and CALL_US in result.text and "1234 5678" not in result.text and not result.citations
 
 
 def test_gate_blocks_without_calling_the_model(retriever, chunks, tmp_path):

@@ -57,7 +57,7 @@ def test_verified_answer_is_marked_and_shows_no_misleading_similarity_score(make
     fake = FakeVerifier(choice=1)
     at = make_app(fake)
     text, caption = ask(at, "do you accept upi?")
-    assert "UPI" in text and "checked by Claude" in caption
+    assert "payment methods" in text and "checked by Claude" in caption
     assert "Match confidence" not in caption
     question, candidates = fake.calls[0]
     assert question == "do you accept upi?" and 2 <= len(candidates) <= 3
@@ -68,7 +68,7 @@ def test_the_verifiers_pick_wins_even_when_it_is_not_retrievals_top_hit(make_app
     at = make_app(fake)
     text, caption = ask(at, "do you accept upi?")
     runner_up = fake.calls[0][1][1]
-    assert text == runner_up.answer
+    assert text.startswith(runner_up.answer)
     assert runner_up.question in caption
 
 
@@ -82,7 +82,7 @@ def test_none_of_the_candidates_answers_so_the_bot_says_it_does_not_know(make_ap
 def test_a_failing_verifier_falls_back_to_the_retrieval_only_answer(make_app):
     at = make_app(FakeVerifier(available=False))
     text, caption = ask(at, "do you accept upi?")
-    assert "UPI" in text and "checked by Claude" not in caption
+    assert "payment methods" in text and "checked by Claude" not in caption
     assert "Match confidence" in caption       # the old behaviour, untouched
 
 
@@ -98,4 +98,4 @@ def test_verifier_is_not_called_for_questions_that_are_not_faq_questions(make_ap
 def test_without_a_verifier_nothing_changes(make_app):
     at = make_app(None)
     text, caption = ask(at, "do you accept upi?")
-    assert "UPI" in text and "checked by Claude" not in caption and "Match confidence" in caption
+    assert "payment methods" in text and "checked by Claude" not in caption and "Match confidence" in caption

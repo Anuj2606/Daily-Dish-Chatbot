@@ -1,7 +1,7 @@
 ---
 title: Location, parking and visiting
 doc_id: location_and_visit
-updated: 2026-11-01
+updated: 2026-12-01
 sample: true
 ---
 
@@ -9,24 +9,24 @@ sample: true
 
 ## Address and contact
 
-The Daily Dish is at 123 Culinary Avenue, Foodie Nagar, Pune, Maharashtra 411001. The phone number is +91 20 1234 5678. We are open every day, with lunch from 12:00 PM to 3:30 PM and dinner from 7:00 PM to 11:00 PM. The last table is seated 30 minutes before closing. The kitchen is closed between lunch and dinner, so we cannot seat guests in the afternoon gap.
+The sample records do not give a verified street address or phone number for the restaurant, so I do not list one. Please get the address and phone number from the restaurant's own official channels before visiting. The booking system accepts tables in two windows, the same every day: lunch from 12:00 PM to 3:30 PM and dinner from 7:00 PM to 11:00 PM. The last table is seated 30 minutes before closing. Bookings in this chat are accepted only inside these windows, so a table cannot be booked in the gap between lunch and dinner. The sample records do not state whether the hours change on a particular day.
 
 ## Getting here
 
-We are on the main road of Foodie Nagar, close to the central market. Auto-rickshaws and cabs can stop at the entrance. If you are using a map app, search for The Daily Dish, Culinary Avenue. If you cannot find us, call the number above and our host will guide you.
+The sample records do not describe the neighbourhood, nearby landmarks, public transport or how to find the restaurant. Please ask the restaurant directly.
 
 ## Parking
 
-We offer complimentary valet parking at the entrance for cars and two-wheelers. Valet parking is busiest on weekend evenings between 8 PM and 9:30 PM, so please arrive a little early at that time. Street parking is also available nearby, but it can be full on weekend evenings.
+The sample records do not say whether parking, valet parking or street parking is available, or whether it is free, so I cannot confirm any parking arrangement. Please ask the restaurant directly.
 
 ## Seating areas
 
-The restaurant has an air-conditioned indoor dining area and a garden courtyard for outdoor seating. The courtyard is open weather permitting, and it is not used during heavy rain. Please request outdoor seating when you book, and we will do our best to keep it for you, but we cannot guarantee it. Tables for 2 and 4 are the most common, and larger tables can be arranged for a group of up to 12.
+The sample records do not describe the seating areas, such as indoor or outdoor seating, and the booking system does not take a seating-area choice. A booking in this chat can be for 1 to 12 guests. Please ask the restaurant directly.
 
 ## Accessibility
 
-The Daily Dish is fully wheelchair accessible. There is a ramp at the entrance, wide aisles, and an accessible restroom on the ground floor. Please mention at the time of booking if a guest uses a wheelchair so that we can reserve a table with easy access.
+The sample records do not state whether the restaurant is wheelchair accessible or what accessibility features it has, so I cannot confirm any. Please ask restaurant staff before you visit, and mention an accessibility need in the special request when you book so that it is noted with your booking.
 
 ## Facilities
 
-Complimentary Wi-Fi is available; ask your server for the password. High chairs are available on request. Restrooms are on the ground floor near the courtyard. The restaurant does not have a separate bar.
+The sample records do not state which facilities the restaurant has, such as Wi-Fi, high chairs or restrooms. Please ask the restaurant directly.

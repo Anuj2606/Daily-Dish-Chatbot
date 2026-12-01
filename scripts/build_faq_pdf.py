@@ -10,8 +10,10 @@ Rules so the chatbot can parse the PDF (see faq_loader.py):
   * every section heading starts with "Section:"
   * no "Q:" or "A:" inside a question or an answer
 
-PLACEHOLDERS: address, phone number and policies are SAMPLE data.
-Replace them with the real restaurant's details.
+SAMPLE DATA: this FAQ is illustrative and has not been verified by the restaurant. It states only facts that
+the booking system (reservation.py CONFIG) or the menu file (menu.csv) state; everything else says "not stated".
+Never put an invented address, phone number, policy or kitchen practice here. Add a detail only when the
+restaurant has verified it.
 Keep the opening hours in sync with CONFIG["windows"] in reservation.py
 (tests/test_faq_pdf.py checks this).
 """
@@ -39,58 +41,60 @@ FONT_CANDIDATES = [
 ]
 
 TITLE = "The Daily Dish - Frequently Asked Questions"
-SUBTITLE = "Authentic Indian cuisine"
+SUBTITLE = "Illustrative sample data, not verified by the restaurant"
 
 FAQ = [
     ("General Information & Location", [
         ("What are your hours of operation?",
-         "The Daily Dish is open every day. Lunch is served from 12:00 PM to 3:30 PM "
-         "and dinner from 7:00 PM to 11:00 PM. Our last table is seated 30 minutes "
-         "before closing."),
+         "Bookings are accepted every day in two windows: lunch from 12:00 PM to 3:30 PM "
+         "and dinner from 7:00 PM to 11:00 PM. The last table is seated 30 minutes "
+         "before closing. The sample records do not say whether the hours change on a particular day."),
         ("Where are you located?",
-         "We are located at 123 Culinary Avenue, Foodie Nagar, Pune, Maharashtra 411001."),
+         "The sample records do not give a verified street address, so I do not list one. "
+         "Please get the address from the restaurant's own official channels before visiting."),
         ("What is your phone number?",
-         "You can reach us at +91 20 1234 5678."),
+         "The sample records do not give a verified phone number, so I do not list one. "
+         "Please get it from the restaurant's own official channels."),
         ("Do you have parking available?",
-         "Yes, we offer complimentary valet parking. Street parking is also available nearby."),
+         "The sample records do not say whether parking, valet parking or street parking is "
+         "available, so I cannot confirm any. Please ask the restaurant directly."),
     ]),
     ("Reservations & Seating", [
         ("Do I need a reservation?",
-         "Walk-ins are welcome, but reservations are highly recommended, especially on "
-         "weekends, festival days and for larger family groups. You can book a table "
-         "right here in this chat, on our website or by calling us."),
+         "The sample records do not say whether walk-ins are accepted. You can book a table "
+         "right here in this chat. Please ask the restaurant directly about walk-ins."),
         ("How can I make a reservation?",
          "Just type book a table in this chat, for example Book a table for 4 tomorrow "
-         "at 8 pm. You can also call us on +91 20 1234 5678. Bookings are open up to "
-         "60 days in advance."),
+         "at 8 pm. Bookings are open up to 60 days in advance. The sample records do not "
+         "describe other ways to book."),
         ("What is the largest party size you can accommodate?",
-         "We can comfortably seat up to 12 guests on a single booking. For larger groups "
-         "such as family functions or kitty parties, please contact our events coordinator."),
+         "A single booking in this chat can seat 1 to 12 guests. For larger groups, "
+         "please contact the restaurant directly."),
         ("Do you have outdoor seating?",
-         "Yes, we have a lovely garden courtyard, weather permitting. Please request "
-         "outdoor seating when making your reservation. Our indoor dining area is "
-         "fully air-conditioned."),
+         "The sample records do not describe the seating areas, such as indoor or outdoor "
+         "seating, and the booking system does not take a seating-area choice. "
+         "Please ask the restaurant directly."),
         ("How long will you hold my table?",
-         "We hold reserved tables for 15 minutes after the booking time. Please call us "
-         "if you are running late."),
+         "The sample records do not state how long a table is held after the booking time. "
+         "Please contact the restaurant directly if you are running late."),
         ("Do you host birthdays and private events?",
-         "Yes, we host birthdays, anniversaries, kitty parties and corporate lunches. "
-         "Our events coordinator can help with decor, set menus and custom thalis. "
-         "Please book at least 3 days in advance."),
+         "The sample records do not say whether the restaurant hosts birthdays, anniversaries "
+         "or other private events. Please ask the restaurant directly."),
     ]),
     ("Menu & Dietary Needs", [
         ("What type of cuisine do you offer?",
-         "The Daily Dish serves authentic Indian cuisine: North Indian tandoor and "
-         "curries, Hyderabadi biryani and coastal favourites from Goa and Kerala."),
+         "The menu covers North Indian tandoor dishes and curries, Hyderabadi biryani and "
+         "coastal dishes from Goa and Kerala."),
         ("What is your most popular dish?",
-         "Our Butter Chicken with Butter Naan, Dal Makhani and Hyderabadi Chicken Dum "
-         "Biryani are consistent guest favourites!"),
+         "The sample records do not name a most popular dish. The menu includes the Butter "
+         "Chicken, the Dal Makhani and the Hyderabadi Chicken Dum Biryani, among many others."),
         ("Do you have vegetarian or vegan options?",
-         "Absolutely! More than half of our menu is vegetarian, and some dishes are marked "
-         "vegan. If you need to avoid dairy or any other ingredient, please ask restaurant "
-         "staff before ordering; we cannot promise that a dish can be changed."),
+         "Yes. Every dish on the menu is marked vegetarian, vegan or non-vegetarian, and the "
+         "menu has many vegetarian and vegan dishes. If you need to avoid dairy or any other "
+         "ingredient, please ask restaurant staff before ordering; we cannot promise that a "
+         "dish can be changed."),
         ("Is your kitchen pure vegetarian?",
-         "We serve both vegetarian and non-vegetarian food. How the two are kept apart in "
+         "The menu includes both vegetarian and non-vegetarian dishes. How the two are kept apart in "
          "the kitchen is not described here, so please ask restaurant staff."),
         ("Can you accommodate Jain diets?",
          "For guests who avoid onion and garlic, the illustrative sample menu lists a Jain "
@@ -102,50 +106,53 @@ FAQ = [
         ("Do you have gluten-free options?",
          "Many dishes carry a gluten-free mark on our menu, but the mark describes the recipe "
          "as listed, not how the kitchen handles food, so we cannot promise that any dish is "
-         "free of gluten or of cross-contact. Our breads are made with wheat flour. If you "
+         "free of gluten or of cross-contact. If you "
          "have celiac disease or a gluten allergy, please speak to restaurant staff before "
          "ordering."),
         ("Can I choose the spice level?",
-         "Of course! Every dish can be made mild, medium or spicy. Just let your server know."),
+         "The menu marks every dish as mild, medium or hot. The sample records do not say "
+         "whether a dish can be made milder or spicier. Please ask your server when you order."),
         ("Do you have a kids' menu?",
-         "Yes, we have a special menu for our younger guests with mild, kid-friendly dishes."),
+         "Yes, the menu has a Kids section with three dishes, all marked mild: the Kids Mini "
+         "Butter Chicken Bowl, the Kids Paneer Kathi Roll and the Kids Cheese Naan."),
         ("Is your menu available online?",
-         "Yes, you can view our current menu, including prices, on our website. You can "
-         "also ask this chatbot to recommend dishes by diet, spice level or budget."),
+         "The sample records do not say whether the menu is published online. "
+         "You can ask this chatbot about dishes by diet, spice level or budget."),
         ("Do you offer takeout or delivery?",
-         "We offer takeaway, and you can place your order by phone. We deliver through "
-         "Swiggy and Zomato."),
+         "The sample records do not say whether takeaway or delivery is offered. "
+         "Please ask the restaurant directly."),
         ("Do you serve alcohol?",
-         "We are a family restaurant and do not serve alcohol. We have a range of "
-         "mocktails, lassi, chaas and fresh lime sodas."),
+         "The menu lists no alcoholic drinks. The Drinks section has lassi, chaas, chai, "
+         "fresh lime soda and jaljeera. The sample records do not state a policy on alcohol, "
+         "so please ask the restaurant directly."),
         ("What payment methods do you accept?",
-         "We accept UPI (Google Pay, PhonePe, Paytm), credit and debit cards, and cash."),
+         "The sample records do not state which payment methods are accepted. "
+         "Please ask the restaurant directly."),
         ("Are the menu prices inclusive of GST?",
-         "Menu prices are exclusive of GST, which is added to the bill at 5 percent. "
-         "We do not charge any service charge."),
+         "The menu file lists a price for each dish and does not say whether GST or a "
+         "service charge is included or added. Please ask the restaurant directly."),
         ("Do you have Wi-Fi?",
-         "Yes, we offer complimentary Wi-Fi for our guests. Please ask your server for "
-         "the password."),
+         "The sample records do not say whether Wi-Fi is available. Please ask the restaurant directly."),
         ("Are you wheelchair accessible?",
-         "Yes, The Daily Dish is fully wheelchair accessible."),
+         "The sample records do not state whether the restaurant is wheelchair accessible, "
+         "so I cannot confirm it. Please ask restaurant staff before you visit."),
         ("Do you sell gift vouchers?",
-         "Yes, gift vouchers are available at the restaurant and on our website."),
+         "The sample records do not say whether gift vouchers are sold. Please ask the restaurant directly."),
     ]),
     ("Specific to The Daily Dish", [
         ("Do you have any daily specials?",
-         "Yes! Our chef prepares a Daily Dish Special thali on weekdays and a regional "
-         "specialty on weekends. Please ask your server or check the specials board."),
+         "The sample records do not list any daily or weekend specials. The menu has three "
+         "thalis: the Veg Thali, the Non-Veg Thali and the Jain Thali."),
         ("Do you have a lunch offer?",
-         "Yes, our Express Lunch Thali is served Monday to Friday during lunch hours "
-         "and reaches your table within 20 minutes."),
+         "The sample records do not list any lunch offer. Please ask the restaurant directly."),
         ("Can I bring my own cake for a celebration?",
-         "We have a selection of delicious desserts. If you wish to bring your own cake, "
-         "a cake-cutting fee of Rs. 500 applies."),
+         "The sample records do not state whether guests may bring their own cake, or whether "
+         "a fee applies. Please ask the restaurant directly."),
         ("What is the dress code?",
-         "We have a smart casual dress code."),
+         "The sample records do not state a dress code."),
         ("Do you take bulk or catering orders?",
-         "Yes, we cater for 20 or more guests. Please place bulk orders at least 48 hours "
-         "in advance by calling us."),
+         "The sample records do not say whether the restaurant takes bulk or catering orders. "
+         "Please ask the restaurant directly."),
     ]),
 ]
 

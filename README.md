@@ -123,7 +123,8 @@ Re-run the experiments: `python scripts/experiment_routing.py`, `python scripts/
 * `menu.csv`: 48 dishes with ₹ prices, Veg / Non-veg / Vegan labels, spice level, gluten-free and **Jain** flags
 * Menu search understands `veg starters under ₹250`, `kuch teekha 400 se kam`, `jain options`, `biryani`, `naan`
 * `The-Daily-Dish-FAQ.pdf` is generated from `scripts/build_faq_pdf.py`. Edit the FAQ text there, then run `pip install reportlab && python scripts/build_faq_pdf.py`
-* The address, phone number and policies (alcohol, GST, cake fee) are **sample data**: replace them with the real restaurant's details
+* **Everything about the restaurant is sample data and none of it is verified** (menu, prices, hours, booking rules). A sample-data banner is shown once per session and every FAQ / generated answer ends with a sample-data footer. The sample no longer states an address, a phone number or any kitchen, sourcing, hygiene, accessibility, payment, delivery or policy claim: those answers say "the sample records do not state this, please ask the restaurant" (`reports/sample_data_audit.md`)
+* A phone number is shown to guests **only** if you set `DAILY_DISH_PHONE` to a number the restaurant has verified; otherwise replies say "contact the restaurant directly". Nothing in the project invents one. Add other verified details to `scripts/build_faq_pdf.py` and `knowledge/*.md` only after the restaurant confirms them
 * `tests/test_faq_pdf.py` fails if the FAQ opening hours stop matching the booking rules in `reservation.py`
 
 ---
@@ -224,6 +225,7 @@ Goal: turn this from "retrieve a canned FAQ answer" into real Retrieval-Augmente
 * Holdout, baseline → chosen (aliases + rerank): Recall@3 **0.72 → 0.85** (paired gain +0.13, 95% CI +0.03 to +0.23); Hinglish **0.33 → 0.76** (+0.43, CI +0.24 to +0.62); English 0.92 → 0.90 (within noise); cost about 55 ms per query. **All 5 pre-registered criteria passed**
 * Dev looked better than the holdout (Recall@3 0.98 vs 0.85): the aliases were written by someone who had seen the dev questions. That gap is why the holdout exists; quote the holdout number
 * Honest limits: top-1 gain is small (Recall@1 0.58 → 0.63; the MRR interval just touches 0); reranking does **not** help the "is this question answerable at all?" decision (AUROC 0.81 before and after), so phase 3 needs a deliberate refusal gate; the holdout is author-written and now also used as a regression floor in tests (do not tune against it); the first holdout run exposed a scoring bug (alternative key phrases), fixed and re-run with identical results, noted in the report
+* **Sample-data audit (later change).** After the audit, 84 of the 133 evaluation rows (41 of 64 in `kb_gold.csv`, 43 of 69 in `kb_holdout.csv`) had their expected answer changed because the fact they asked about was removed (the new expected text is the "not stated" sentence in the same section). Re-measured on that text: production retrieval (aliases + rerank) holdout Recall@3 **0.85 → 0.83**, MRR 0.74 → 0.71; dev Recall@3 0.98 → 0.87 (dev was inspected during tuning). FAQ retrieval at the unchanged 0.43 threshold: Hit@1 0.84 both, test utility 0.470 → 0.479. The holdout rows were edited, so treat them as a regression floor, not an independent test any more. Details and the one open decision (FAQ threshold drift alarm) are in `reports/sample_data_audit.md`; the numbers just below and in `reports/kb_retrieval_*.md` are historical
 * **Measured on the earlier document text.** The allergens document, FAQ #13 to #16 and two other sources were reworded afterwards to remove unverified claims (see *Allergy safety* below). Re-measured: knowledge-base ranks are unchanged on every row whose expected answer did not change, FAQ retrieval lost one correct answer that was recovered by rewording FAQ #15 (no aliases or thresholds were changed; answer/refuse outcomes are identical to before), and 6 evaluation rows had their expected answer updated (`reports/knowledge_claims_revision.md`). The numbers in this section and in `reports/kb_retrieval_*.md` are historical
 * The menu already did "filter by hard rules, then rank by meaning" (filter parsing 0.98 exact-match on 45 queries), so it was left unchanged; exclusion questions ("no nuts", "without dairy") are answered from the allergens document instead
 
@@ -369,7 +371,7 @@ A full booking in one message plus a special-requests step, confirmed with a boo
 
 ## ⚠️ Known limitations
 
-* FAQ text, address, phone and prices are **sample data**
+* The menu, prices, opening hours and booking rules are **sample data** that the restaurant has not verified (banner and footer say so). Address, phone and most policies are deliberately not stated until verified; this makes many answers "not stated" (`reports/sample_data_audit.md`)
 * Real SMS / WhatsApp delivery has not been tested against a live Twilio account
 * The evaluation sets are small (62–155 queries) and hand-written by the author; confidence intervals are wide and are reported
 * Unanswerable questions that closely resemble one FAQ can still be answered confidently

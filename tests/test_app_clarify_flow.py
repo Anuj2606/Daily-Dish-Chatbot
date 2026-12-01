@@ -61,9 +61,9 @@ def test_unanswered_options_expire_when_the_user_asks_something_new(app):
     assert option_buttons(app)                   # unclear question -> options shown
     ask(app, "what is the dress code")
     assert option_buttons(app) == []             # a new question clears the old prompt
-    assert "smart casual" in last_reply(app)
+    assert "do not state a dress code" in last_reply(app)
 
 
 def test_a_clear_question_is_answered_directly(app):
     ask(app, "do you accept upi?")
-    assert "UPI" in last_reply(app) and option_buttons(app) == []
+    assert "payment methods" in last_reply(app) and option_buttons(app) == []

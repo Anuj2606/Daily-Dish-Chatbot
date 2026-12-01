@@ -14,7 +14,7 @@ import llm_providers  # noqa: E402
 from llm_providers import LLMResult, ScriptedProvider  # noqa: E402
 
 
-def reply(answerable=True, answer="Pets are not allowed inside the restaurant, except trained service animals.", citations=(1,)):
+def reply(answerable=True, answer="Bookings can be made in this chat up to 60 days in advance.", citations=(1,)):
     return json.dumps({"answerable": answerable, "answer": answer, "citations": list(citations)})
 
 
@@ -58,28 +58,28 @@ def test_off_by_default_nothing_changes(make_app):
 def test_generated_answer_shows_its_sources(make_app):
     provider = ScriptedProvider([reply()])
     at = make_app(provider)
-    text, caption = ask(at, "are pets allowed inside the restaurant?")
-    assert text == "Pets are not allowed inside the restaurant, except trained service animals."
+    text, caption = ask(at, "how far in advance can I book a table?")
+    assert text.startswith("Bookings can be made in this chat up to 60 days in advance.")
     assert "Sources:" in caption and "AI answer" in caption and len(provider.calls) == 1
-    assert "are pets allowed inside the restaurant?" in provider.calls[0]["user"]
+    assert "how far in advance can I book a table?" in provider.calls[0]["user"]
 
 
 def test_a_provider_outage_shows_the_passage_as_written(make_app):
     at = make_app(ScriptedProvider([LLMResult(ok=False, error="HTTP 503")]))
-    text, caption = ask(at, "are pets allowed inside the restaurant?")
-    assert "Pets are not allowed" in text and "{" not in text and "shown as written" in caption
+    text, caption = ask(at, "how far in advance can I book a table?")
+    assert "60 days in advance" in text and "{" not in text and "shown as written" in caption
 
 
 def test_an_invented_number_is_caught_and_the_passage_is_shown(make_app):
-    at = make_app(ScriptedProvider([reply(answer="Bringing a cake costs Rs. 9999.", citations=(1,))]))
-    text, caption = ask(at, "what is the fee to bring my own cake?")
-    assert "9999" not in text and "500" in text and "shown as written" in caption
+    at = make_app(ScriptedProvider([reply(answer="You can book up to 9999 days in advance.", citations=(1,))]))
+    text, caption = ask(at, "how far in advance can I book a table?")
+    assert "9999" not in text and "60 days in advance" in text and "shown as written" in caption
 
 
 def test_model_says_unanswerable_so_the_bot_says_it_does_not_know(make_app):
     at = make_app(ScriptedProvider([reply(False, "", [])]))
     text, _ = ask(at, "do you have a rooftop section?")
-    assert "not sure" in text and "1234 5678" in text
+    assert "not sure" in text and "contact the restaurant" in text and "1234 5678" not in text
 
 
 def test_booking_menu_and_off_topic_never_reach_the_model(make_app):

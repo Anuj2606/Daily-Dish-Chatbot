@@ -589,7 +589,7 @@ def validate(state, now, store, cfg=CONFIG, exclude_id=None):
     if n is not None and not 1 <= n <= cfg["max_party"]:
         msgs.append(
             f"I can book tables for 1 to {cfg['max_party']} guests here. "
-            "For larger groups, please call our events coordinator. 🙏"
+            "For larger groups, please contact the restaurant directly. 🙏"
         )
         del s["party_size"]
 
@@ -679,9 +679,8 @@ def question(slot, state, cfg=CONFIG):
         return "May I have a name for the booking?"
     if slot == "phone":
         return "Please share your 10-digit mobile number so we can reach you if needed."
-    return ("Any special request? e.g. birthday / anniversary, Jain or no "
-            "onion-garlic food, high chair, wheelchair access, outdoor seating. "
-            "Say *no* to skip.")
+    return ("Any special request? For example a birthday or anniversary. I will note it with your booking, "
+            "but the restaurant has to confirm whether it can be met. Say *no* to skip.")
 
 
 def summary(state):
@@ -790,8 +789,7 @@ def handle_message(state, text, now=None, store=None,
                 f"✅ **Booking confirmed!** Your booking ID is **{booking_id}**.\n\n"
                 f"{s['party_size']} guests · {fmt_date(s['date'])} · {fmt_time(s['time'])}\n\n"
                 + (sent + "\n\n" if sent else "")
-                + "We'll hold your table for 15 minutes after the booking time. "
-                "Dhanyavaad, we look forward to welcoming you! 🙏"
+                + "Dhanyavaad, we look forward to welcoming you! 🙏"
             )
         if _NO.fullmatch(low):
             return "Sure, what would you like to change? (or say *cancel*)"

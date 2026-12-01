@@ -63,7 +63,7 @@ def test_asking_how_to_cancel_starts_the_flow_but_the_policy_gets_a_direct_answe
     assert is_cancel_request("can i cancel my booking?")
     state = ManageState()
     reply = handle_manage_message(state, "what is your cancellation policy", NOW, store=store)
-    assert "2 hours" in reply and "+91" in reply and state.stage == "idle"
+    assert "2 hours" in reply and "contact the restaurant" in reply and "1234 5678" not in reply and state.stage == "idle"
 
 
 # ---------- storage: versions, not overwrites ----------
@@ -189,10 +189,10 @@ def test_three_failed_attempts_lock_the_session(store):
     assert "2 tries left" in say(f"cancel {bid} 9123456781")
     assert "1 try left" in say("9123456782 DD-AAAAAA")
     locked = say("9123456783 DD-BBBBBB")
-    assert "call us" in locked and say.state.locked and say.state.stage == "idle"
+    assert "contact the restaurant" in locked and say.state.locked and say.state.stage == "idle"
     # even with the right details the lock holds for this session
     again = say(f"cancel my booking {bid} 9876543210")
-    assert "call us" in again and latest_rows(path)[bid]["status"] == "confirmed"
+    assert "contact the restaurant" in again and latest_rows(path)[bid]["status"] == "confirmed"
 
 
 def test_success_resets_the_attempt_counter(store):
@@ -220,7 +220,7 @@ def test_too_close_to_the_booking_time_sends_the_guest_to_the_phone(store):
     soon = seed(path, d=NOW.date(), t=time(13, 0))          # one hour from NOW; the cutoff is two
     say = chat(path)
     r = say(f"cancel {soon} 9876543210")
-    assert "2 hours" in r and "+91" in r and say.state.stage == "idle"
+    assert "2 hours" in r and "contact the restaurant" in r and "1234 5678" not in r and say.state.stage == "idle"
     assert latest_rows(path)[soon]["status"] == "confirmed"
     exactly = seed(path, name="Riya", d=NOW.date(), t=time(14, 0))    # exactly two hours: allowed
     assert "Shall I **cancel**" in chat(path)(f"cancel {exactly} 9876543210")

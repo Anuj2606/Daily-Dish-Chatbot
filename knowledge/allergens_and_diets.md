@@ -1,7 +1,7 @@
 ---
 title: Allergens and special diets
 doc_id: allergens_and_diets
-updated: 2026-11-01
+updated: 2026-12-01
 sample: true
 ---
 
@@ -35,4 +35,4 @@ The menu describes the Jain Thali as made without onion, garlic or root vegetabl
 
 ## Children and mild food
 
-The Kids section has mild dishes such as the Kids Mini Butter Chicken Bowl, the Kids Paneer Kathi Roll and the Kids Cheese Naan. Any other mild dish can be served in a smaller portion for a child on request.
+The Kids section has mild dishes such as the Kids Mini Butter Chicken Bowl, the Kids Paneer Kathi Roll and the Kids Cheese Naan.

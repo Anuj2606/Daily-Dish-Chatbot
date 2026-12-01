@@ -278,7 +278,7 @@ def test_past_far_and_same_day_dates(chat):
 
 def test_party_too_large(chat):
     r = chat("book a table for 20 people")
-    assert "events coordinator" in r and "How many guests" in r
+    assert "contact the restaurant" in r and "coordinator" not in r and "How many guests" in r
 
 
 def test_capacity_full(chat):

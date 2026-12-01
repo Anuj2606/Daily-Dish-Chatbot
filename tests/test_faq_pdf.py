@@ -70,8 +70,16 @@ def test_advance_booking_matches_config(faqs):
 
 def test_indian_content_present(faqs):
     text = " ".join(a for _, a in faqs).lower()
-    for word in ("jain", "upi", "gst", "swiggy", "zomato", "+91", "biryani"):
+    for word in ("jain", "gst", "biryani"):
         assert word in text
     # leftovers from the old American FAQ must be gone
     for word in ("(555)", "doordash", "uber eats", "$"):
         assert word not in text
+
+
+def test_unverified_claims_were_removed_from_the_faq(faqs):
+    """The sample FAQ must not state an address, a phone number, a payment method, a delivery partner or a tax rate."""
+    text = " ".join(a for _, a in faqs).lower()
+    for phrase in ("+91", "1234 5678", "culinary avenue", "foodie nagar", "swiggy", "zomato", "upi", "complimentary valet",
+                   "5 percent", "rs. 500", "gloves", "hairnet", "complimentary"):
+        assert phrase not in text, phrase

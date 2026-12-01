@@ -1,7 +1,7 @@
 ---
 title: Menu guide
 doc_id: menu_guide
-updated: 2026-11-01
+updated: 2026-12-01
 sample: true
 ---
 
@@ -9,28 +9,28 @@ sample: true
 
 ## How the menu is organised
 
-The Daily Dish menu has eight parts: Starters, Mains, Rice, Breads, Thalis, Desserts, Drinks and a Kids section. Every dish is marked vegetarian, vegan or non-vegetarian, with a spice level of mild, medium or hot. Some dishes are marked Jain on the menu: the Jain Thali is described as made without onion, garlic or root vegetables, and the Jain Paneer Lababdar as made without onion or garlic. The menu does not explain what the Jain mark means for other dishes. Some dishes also carry a gluten-free mark. These marks describe the recipe as listed on the menu, not how the kitchen handles food, so please ask staff if you have an allergy or a medical dietary need. Prices on the menu do not include GST.
+The Daily Dish menu has eight parts: Starters, Mains, Rice, Breads, Thalis, Desserts, Drinks and a Kids section. Every dish is marked vegetarian, vegan or non-vegetarian, with a spice level of mild, medium or hot. Some dishes are marked Jain on the menu: the Jain Thali is described as made without onion, garlic or root vegetables, and the Jain Paneer Lababdar as made without onion or garlic. The menu does not explain what the Jain mark means for other dishes. Some dishes also carry a gluten-free mark. These marks describe the recipe as listed on the menu, not how the kitchen handles food, so please ask staff if you have an allergy or a medical dietary need. The menu file lists a price for each dish and does not say whether tax is included.
 
 ## Portion sizes and sharing
 
-Starters are sized for one or two people. Mains are sized for one hungry guest or to share between two when ordered with rice or bread. A biryani is a full meal for one guest and comes with raita. Thalis are a complete single-person meal and cannot be shared. For a table of four, the usual order is two starters, three mains, one biryani or rice, and four breads.
+The sample records do not state portion sizes, how many people a dish serves, or whether dishes can be shared. Please ask the restaurant directly.
 
 ## Spice levels explained
 
-Mild means no noticeable chilli heat and is suitable for children and older guests. Medium has a gentle warmth that most guests enjoy. Hot is made for people who like real heat, as in the Chicken Chettinad, Goan Fish Curry and Kerala Prawn Curry. Any dish can be made milder or spicier on request, so tell your server when you order.
+The menu marks every dish as mild, medium or hot. The sample records do not explain these levels further, and they do not say whether a dish can be made milder or spicier. Please ask your server when you order.
 
 ## Signature dishes
 
-The Butter Chicken is made from chicken roasted in the tandoor and finished in a tomato and butter gravy. The Dal Makhani is cooked overnight on a slow flame with butter and cream, which is why it is rich and smooth. The Hyderabadi Chicken Dum Biryani is sealed and cooked on dum, so please allow about 25 minutes for it to arrive fresh. Regional favourites include the Chicken Chettinad from Tamil Nadu, the Goan Fish Curry, the Kerala Prawn Curry and the Mutton Rogan Josh from Kashmir.
+The sample records do not name any dish as a signature or most popular dish. The menu includes the Butter Chicken, described as tandoori chicken in a tomato and butter gravy, the Dal Makhani, described as black lentils and kidney beans slow-cooked with butter and cream, and the Hyderabadi Chicken Dum Biryani. Regional dishes on the menu include the Chicken Chettinad, the Goan Fish Curry, the Kerala Prawn Curry and the Mutton Rogan Josh.
 
 ## Tandoor and grill
 
-Starters such as Paneer Tikka, Chicken Tikka and Mutton Seekh Kebab are cooked in a clay tandoor. Breads such as Butter Naan, Garlic Naan, Tandoori Roti and Lachha Paratha are also baked fresh in the tandoor and arrive hot, so they are never pre-cooked.
+The menu describes the Paneer Tikka, the Chicken Tikka and the Mutton Seekh Kebab as made in the tandoor, and the Butter Naan, the Garlic Naan and the Tandoori Roti as baked in the tandoor. The Lachha Paratha is described as cooked on the tawa. The sample records do not describe how long these dishes take or how they are prepared in the kitchen.
 
 ## Daily specials and lunch thali
 
-On weekdays the chef prepares a Daily Dish Special thali, and on weekends a regional speciality. The Express Lunch Thali is served Monday to Friday during lunch hours and reaches the table within 20 minutes, which suits office guests with limited time.
+The sample records do not list any daily specials, weekend specials or lunch offers. The menu has three thalis: the Veg Thali, the Non-Veg Thali and the Jain Thali. Please ask the restaurant directly.
 
 ## Desserts and drinks
 
-Desserts include Gulab Jamun, Rasmalai, Gajar Ka Halwa in winter, Pistachio Kulfi and a vegan Nariyal Ladoo made with coconut milk and jaggery. Drinks include Sweet Lassi, Mango Lassi, Masala Chaas, Masala Chai, Fresh Lime Soda and Jaljeera. We do not serve alcohol; mocktails are available instead.
+Desserts on the menu are Gulab Jamun, Rasmalai, Gajar Ka Halwa, Pistachio Kulfi and Nariyal Ladoo, which the menu describes as a vegan sweet. Drinks are Sweet Lassi, Mango Lassi, Masala Chaas, Masala Chai, Fresh Lime Soda and Jaljeera. The menu lists no alcoholic drinks.

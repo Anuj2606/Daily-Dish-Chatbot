@@ -142,7 +142,7 @@ def test_thumbs_feedback_lands_in_the_database(app_factory):
     at.get("feedback")[-1].set_value(1).run()
     rows = app_factory.store.feedback_rows()
     assert len(rows) == 1 and rows[0]["question"] == "do you accept upi?"
-    assert rows[0]["feedback"] == "thumbs_up" and "UPI" in rows[0]["answer"]
+    assert rows[0]["feedback"] == "thumbs_up" and "payment methods" in rows[0]["answer"]
 
 
 def test_complaints_are_kept_for_the_manager_but_other_messages_are_not(app_factory):
@@ -185,9 +185,9 @@ def test_when_the_database_is_down_bookings_say_so_and_everything_else_keeps_wor
         monkeypatch.setattr(module, "get_store", down)
 
     reply = say(at, "book a table for 4 kal raat 8 baje")
-    assert "temporarily unavailable" in reply and "+91" in reply
+    assert "temporarily unavailable" in reply and "contact the restaurant" in reply and "1234 5678" not in reply
     assert at.session_state.reservation.stage == "idle"       # no half-finished booking left behind
-    assert "UPI" in say(at, "do you accept upi?")             # the FAQ is unaffected
+    assert "payment methods" in say(at, "do you accept upi?")             # the FAQ is unaffected
     assert "Veg" in say(at, "Show me veg starters under ₹250")          # the menu is unaffected too
     reply = say(at, "cancel my booking")
     assert "temporarily unavailable" in reply

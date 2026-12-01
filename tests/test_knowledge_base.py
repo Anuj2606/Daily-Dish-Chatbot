@@ -11,7 +11,6 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 import knowledge_base as kb  # noqa: E402
-from canned_replies import RESTAURANT_PHONE  # noqa: E402
 from faq_loader import load_faq_pairs  # noqa: E402
 from faq_retrieval import load_aliases  # noqa: E402
 from kb_eval import contains, evaluate, load_gold, summarize  # noqa: E402
@@ -173,15 +172,16 @@ def test_rules_quoted_in_the_documents_match_the_booking_config(corpus_text):
     assert numbers_near(corpus_text, r"up to (\d+) guests") >= {CONFIG["max_party"]}
     assert numbers_near(corpus_text, r"up to (\d+) days in advance") == {CONFIG["max_days_ahead"]}
     assert numbers_near(corpus_text, r"(\d+) hours before the booking time") == {CONFIG["change_cutoff_min"] // 60}
-    assert RESTAURANT_PHONE in corpus_text
-    assert "123 Culinary Avenue" in corpus_text
-    assert {500} == numbers_near(corpus_text, r"Rs\. (\d+)")           # the one cake-cutting fee, everywhere
+    # the retired placeholder contact details and the invented fee are gone from every document
+    assert "1234 5678" not in corpus_text and "Culinary Avenue" not in corpus_text and "Foodie Nagar" not in corpus_text
+    assert not numbers_near(corpus_text, r"Rs\. (\d+)")
 
 
 def test_no_document_contradicts_the_alcohol_or_gst_policy(corpus_text):
     low = corpus_text.lower()
-    assert "do not serve alcohol" in low and "5 percent" in low
-    assert "serves alcohol" not in low and "happy hour" not in low
+    # No document may assert an alcohol policy or a tax rate: the sample records state neither.
+    assert "do not state a policy on alcohol" in low and "5 percent" not in low
+    assert "do not serve alcohol" not in low and "serves alcohol" not in low and "happy hour" not in low
 
 
 # ---------- the gold set ----------
@@ -220,8 +220,8 @@ class FakeEncoder:
 
 def test_retrieval_with_fake_encoder_finds_the_right_chunk(chunks):
     retriever = kb.build_kb_retriever(FakeEncoder(), chunks, use_faiss=False)
-    top = kb.retrieve(retriever, chunks, "are pets allowed inside the restaurant", k=3)
-    assert any(c.doc_id == "policies" and "Pets" in c.text for c, _ in top)
+    top = kb.retrieve(retriever, chunks, "how many days in advance can I book a table", k=3)
+    assert any(c.doc_id == "policies" and "60 days in advance" in c.text for c, _ in top)
     assert all(isinstance(score, float) for _, score in top)
 
 

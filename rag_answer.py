@@ -28,7 +28,7 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from canned_replies import RESTAURANT_PHONE
+from canned_replies import CALL_US
 from llm_providers import RateLimiter
 
 # Chosen with scripts/calibrate_rag_gate.py (see reports/rag_gate.md): keeps >= 98% of the dev answerable questions.
@@ -182,11 +182,11 @@ def extractive_answer(chunk):
 # ============================================================
 
 class RagAnswerer:
-    def __init__(self, retriever, chunks, provider, cfg=None, gate=GATE_MIN_COSINE, limiter=None, phone=RESTAURANT_PHONE,
+    def __init__(self, retriever, chunks, provider, cfg=None, gate=GATE_MIN_COSINE, limiter=None, contact=CALL_US,
                  use_cache=True):
         self.retriever, self.chunks, self.provider = retriever, chunks, provider
         self.cfg = {**RAG, **(cfg or {})}
-        self.gate, self.phone = gate, phone
+        self.gate, self.contact = gate, contact
         self.limiter = limiter or RateLimiter(self.cfg["max_calls_per_minute"], 60.0)
         self.use_cache = use_cache
 
@@ -214,7 +214,7 @@ class RagAnswerer:
             pass                                       # a cache problem must never break an answer
 
     def refusal_text(self):
-        return (f"I'm not sure about that from what I have. Please call us on {self.phone} and we'll be glad to help. 🙏")
+        return (f"I'm not sure about that from what I have. Please {self.contact} and we'll be glad to help. 🙏")
 
     # ----- the pipeline
     def answer(self, question):

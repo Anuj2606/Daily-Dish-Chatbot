@@ -1,7 +1,7 @@
 ---
 title: About The Daily Dish
 doc_id: about_us
-updated: 2026-11-01
+updated: 2026-12-01
 sample: true
 ---
 
@@ -9,20 +9,20 @@ sample: true
 
 ## Our story
 
-The Daily Dish is a family restaurant in Pune that serves authentic Indian cuisine. The menu brings together North Indian tandoor and curries, Hyderabadi biryani, and coastal dishes from Goa and Kerala. Recipes are cooked in small batches, and gravies are made fresh every morning.
+The Daily Dish is the restaurant in this sample project. Its menu covers North Indian tandoor dishes and curries, Hyderabadi biryani, and coastal dishes from Goa and Kerala, such as the Goan Fish Curry and the Kerala Prawn Curry. The sample records do not describe the restaurant's history, its owners or its team.
 
 ## The kitchen
 
-Our head chef leads a team that grinds spices in house and cooks the biryani on dum, sealed with dough. The tandoor is lit before lunch and dinner service. Dishes are prepared to order, which is why a busy evening may mean a wait of 20 to 30 minutes for mains.
+The sample records do not describe how the kitchen works: how dishes are prepared, how long they take, who cooks them or what equipment is used are not stated, so I cannot confirm any of it. The menu describes some dishes in its own words, for example the Hyderabadi Chicken Dum Biryani as slow-cooked on dum. Please ask the restaurant directly.
 
 ## Ingredients
 
-We buy vegetables from local markets and paneer from a dairy in Pune. Fish and prawns are delivered fresh on the day. We use refined oil and ghee for cooking, and mustard oil only in a few dishes such as the Amritsari Fish Fry.
+The sample records do not say where ingredients are bought, which oils or fats are used for cooking, or how fresh any ingredient is. The menu lists a short description for each dish, for example ghee in the Dal Tadka and the Gajar Ka Halwa. For any allergy or dietary need, please speak to restaurant staff before ordering.
 
 ## Festival menus
 
-On festival days we may offer special menus: a satvik menu during Navratri, a festive thali at Diwali, and an Eid thali with biryani and kebabs. Festival menus and booking rules for those days are announced in the restaurant and on the website. Opening hours on festival days are normally the same, unless announced.
+The sample records do not list any festival menus, festival-day booking rules or changes to opening hours on festival days. Please ask the restaurant directly.
 
 ## Family restaurant
 
-The Daily Dish is a family restaurant. We do not serve alcohol, and we offer mocktails, lassi, chaas, chai and fresh lime sodas instead. We welcome families, groups of friends and office teams.
+The sample records do not say whether the restaurant is aimed at families or at other groups. The menu lists no alcoholic drinks. The Drinks section has Sweet Lassi, Mango Lassi, Masala Chaas, Masala Chai, Fresh Lime Soda and Jaljeera. The sample records do not state a policy on alcohol, so I cannot confirm whether any is served. Please ask the restaurant directly.

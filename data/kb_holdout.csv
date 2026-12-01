@@ -1,63 +1,63 @@
 id,split,language,question,answer_phrase
 h001,holdout,en,Can I change my table booking from the chat?,change or cancel a booking in this chat
 h002,holdout,en,How early can I reserve a table?,up to 60 days in advance
-h003,holdout,en,How much extra do I pay if I bring a birthday cake?,A cake-cutting fee of Rs. 500
-h004,holdout,en,Is GST included in the price shown?,exclusive of GST
-h005,holdout,en,Do vouchers work for drinks?,food and drinks
-h006,holdout,en,Can I bring my toddler?,Children are welcome
-h007,holdout,en,Do you allow taking photos?,Photography for personal use is fine
-h008,holdout,en,What should I wear?,Traditional and formal clothes are welcome
+h003,holdout,en,How much extra do I pay if I bring a birthday cake?,"The sample records do not state whether guests may bring their own cake, or whether any fee applies. || The sample records do not state whether guests may bring their own cake, or whether a fee applies."
+h004,holdout,en,Is GST included in the price shown?,The menu file lists a price for each dish and does not say whether tax is included. || The menu file lists a price for each dish and does not say whether GST or a service charge is included or added.
+h005,holdout,en,Do vouchers work for drinks?,"The sample records do not say whether gift vouchers are sold, or how they work."
+h006,holdout,en,Can I bring my toddler?,"The sample records do not state policies on high chairs, pets, smoking or photography"
+h007,holdout,en,Do you allow taking photos?,"The sample records do not state policies on high chairs, pets, smoking or photography."
+h008,holdout,en,What should I wear?,The sample records do not state a dress code.
 h009,holdout,en,Is there something for people avoiding dairy?,is not a verified statement that a dish is free of dairy
 h010,holdout,en,Which breads have wheat in them?,"Our breads, thalis and some starters contain wheat flour"
 h011,holdout,en,Is there fish in the Amritsari starter?,Amritsari Fish Fry contain fish
 h012,holdout,en,Can someone who does not eat potatoes or carrots eat here?,"without onion, garlic or root vegetables"
 h013,holdout,en,What would a child eat here?,Kids Paneer Kathi Roll
 h014,holdout,en,How many people can I book for at once?,can seat up to 12 guests || up to 12 guests
-h015,holdout,en,Can you arrange balloons for a party?,balloons or flowers
-h016,holdout,en,How soon must I order catering?,at least 48 hours in advance || at least 48 hours
-h017,holdout,en,Can you send food to an office address for an event?,We deliver catering orders within the city
-h018,holdout,en,Until when can I order takeaway at night?,until 30 minutes before closing time
-h019,holdout,en,Who delivers your food?,Swiggy and Zomato
-h020,holdout,en,How are curries packed for delivery?,microwave-safe containers
-h021,holdout,en,Who will call me back if I complain here?,"the manager, who will call you back"
-h022,holdout,en,Do your kitchen staff wear gloves?,wear gloves and hairnets
-h023,holdout,en,How is the biryani cooked?,sealed with dough
-h024,holdout,en,Where do you get your fish from?,Fish and prawns are delivered fresh
-h025,holdout,en,What is the express lunch thali?,reaches the table within 20 minutes
-h026,holdout,en,What are your festival specials?,festive thali at Diwali
-h027,holdout,en,Which part of town is the restaurant in?,Foodie Nagar
-h028,holdout,en,Is the parking free?,complimentary valet parking
-h029,holdout,en,Can I park my scooter with the valet?,cars and two-wheelers
-h030,holdout,en,Can we sit outdoors?,garden courtyard
-h031,holdout,en,Is there an accessible washroom?,accessible restroom
+h015,holdout,en,Can you arrange balloons for a party?,The sample records do not describe decor or cake arrangements for celebrations.
+h016,holdout,en,How soon must I order catering?,"The sample records do not say whether the restaurant takes catering or bulk orders, what the minimum size or notice is, or whether it delivers them. || The sample records do not say whether the restaurant takes bulk or catering orders."
+h017,holdout,en,Can you send food to an office address for an event?,"The sample records do not say whether the restaurant takes catering or bulk orders, what the minimum size or notice is, or whether it delivers them."
+h018,holdout,en,Until when can I order takeaway at night?,"The sample records do not say whether takeaway is offered, how to place a takeaway order, or how long one takes."
+h019,holdout,en,Who delivers your food?,"The sample records do not say whether the restaurant delivers, which delivery services it uses, or what delivery costs. || The sample records do not say whether takeaway or delivery is offered."
+h020,holdout,en,How are curries packed for delivery?,The sample records do not describe how food is packed for takeaway or delivery.
+h021,holdout,en,Who will call me back if I complain here?,"If you type a complaint in this chat, the message is saved so that the manager can read it later."
+h022,holdout,en,Do your kitchen staff wear gloves?,"The sample records do not describe the restaurant's cleaning, hygiene or food-safety practices"
+h023,holdout,en,How is the biryani cooked?,"The menu describes some dishes in its own words, for example the Hyderabadi Chicken Dum Biryani as slow-cooked on dum."
+h024,holdout,en,Where do you get your fish from?,"The sample records do not say where ingredients are bought, which oils or fats are used for cooking, or how fresh any ingredient is."
+h025,holdout,en,What is the express lunch thali?,"The sample records do not describe corporate lunches, buffet menus or invoicing for companies. || The sample records do not list any daily specials, weekend specials or lunch offers."
+h026,holdout,en,What are your festival specials?,"The sample records do not list any festival menus, festival-day booking rules or changes to opening hours on festival days."
+h027,holdout,en,Which part of town is the restaurant in?,"The sample records do not give a verified street address or phone number for the restaurant, so I do not list one. || The sample records do not describe the neighbourhood, nearby landmarks, public transport or how to find the restaurant. || Please get the address from the restaurant's own official channels before visiting."
+h028,holdout,en,Is the parking free?,"The sample records do not say whether parking, valet parking or street parking is available, or whether it is free, so I cannot confirm any parking arrangement. || The sample records do not say whether parking, valet parking or street parking is available, so I cannot confirm any."
+h029,holdout,en,Can I park my scooter with the valet?,"The sample records do not say whether parking, valet parking or street parking is available, or whether it is free, so I cannot confirm any parking arrangement."
+h030,holdout,en,Can we sit outdoors?,"The sample records do not describe the seating areas, such as indoor or outdoor seating, and the booking system does not take a seating-area choice."
+h031,holdout,en,Is there an accessible washroom?,"The sample records do not state whether the restaurant is wheelchair accessible or what accessibility features it has, so I cannot confirm any."
 h032,holdout,en,How do I spot the Jain dishes on the menu?,marked Jain
-h033,holdout,en,Which dishes are good to share between two people?,share between two
-h034,holdout,en,What does mild mean on the menu?,no noticeable chilli heat
-h035,holdout,en,Is the naan baked fresh?,baked fresh in the tandoor
+h033,holdout,en,Which dishes are good to share between two people?,"The sample records do not state portion sizes, how many people a dish serves, or whether dishes can be shared."
+h034,holdout,en,What does mild mean on the menu?,"The menu marks every dish as mild, medium or hot."
+h035,holdout,en,Is the naan baked fresh?,"The menu describes the Paneer Tikka, the Chicken Tikka and the Mutton Seekh Kebab as made in the tandoor, and the Butter Naan, the Garlic Naan and the Tandoori Roti as baked in the tandoor."
 h036,holdout,en,What is the latest I can arrive for dinner?,last table is seated 30 minutes before closing
-h037,holdout,en,What if I want to cancel at the last minute?,please call the restaurant instead
-h038,holdout,en,Will you give my table away if I am late?,may be given to waiting guests
-h039,holdout,en,Is there a smoking area?,Smoking is not permitted anywhere
+h037,holdout,en,What if I want to cancel at the last minute?,You can change or cancel a booking in this chat until 2 hours before the booking time.
+h038,holdout,en,Will you give my table away if I am late?,"The sample records do not state what happens if a guest arrives late or does not arrive, or how long a table is held"
+h039,holdout,en,Is there a smoking area?,"The sample records do not state policies on high chairs, pets, smoking or photography."
 h040,holdout,hinglish,table book kaise karu,Bookings can be made in this chat || Just type book a table
 h041,holdout,hinglish,kitne din pehle booking kar sakte hain,up to 60 days in advance
-h042,holdout,hinglish,birthday pe apna cake la sakte hain kya,bring your own cake
-h043,holdout,hinglish,bill mein GST alag se lagta hai kya,exclusive of GST
-h044,holdout,hinglish,gift voucher kitne mahine tak chalta hai,valid for 6 months
-h045,holdout,hinglish,chhote bacche ke liye high chair milti hai kya,High chairs are available on request
-h046,holdout,hinglish,kya pet dog andar le ja sakte hain,Pets are not allowed
+h042,holdout,hinglish,birthday pe apna cake la sakte hain kya,"The sample records do not describe decor or cake arrangements for celebrations. || The sample records do not state whether guests may bring their own cake, or whether any fee applies. || The sample records do not state whether guests may bring their own cake, or whether a fee applies."
+h043,holdout,hinglish,bill mein GST alag se lagta hai kya,"The sample records do not state whether GST or a service charge is added to the menu prices, which payment methods are accepted, or whether a GST invoice can be issued. || The menu file lists a price for each dish and does not say whether GST or a service charge is included or added."
+h044,holdout,hinglish,gift voucher kitne mahine tak chalta hai,"The sample records do not say whether gift vouchers are sold, or how they work."
+h045,holdout,hinglish,chhote bacche ke liye high chair milti hai kya,"The sample records do not state which facilities the restaurant has, such as Wi-Fi, high chairs or restrooms. || The sample records do not state policies on high chairs, pets, smoking or photography."
+h046,holdout,hinglish,kya pet dog andar le ja sakte hain,"The sample records do not state policies on high chairs, pets, smoking or photography."
 h047,holdout,hinglish,dairy se allergy hai kya khaun,is not a verified statement that a dish is free of dairy
 h048,holdout,hinglish,shellfish se allergy hai kaunsi dish nahi leni chahiye,The Kerala Prawn Curry contains prawns
 h049,holdout,hinglish,gluten free roti milti hai kya,"Our breads, thalis and some starters contain wheat flour"
 h050,holdout,hinglish,hum pyaaz lehsun nahi khate,"without onion, garlic or root vegetables"
-h051,holdout,hinglish,kitty party ke liye 20 log hain kisse baat karu,please call the events coordinator
-h052,holdout,hinglish,catering ke liye kitne ghante pehle bataana padega,at least 48 hours in advance || at least 48 hours
-h053,holdout,hinglish,takeaway ka order raat ko kab tak lete ho,until 30 minutes before closing time
-h054,holdout,hinglish,khana thanda aaya kisko batau,arrives cold
-h055,holdout,hinglish,valet parking free hai kya,complimentary valet parking
-h056,holdout,hinglish,baarish mein bahar baithne ko milega kya,not used during heavy rain
-h057,holdout,hinglish,kam mirch wala mild khana chahiye,no noticeable chilli heat
-h058,holdout,hinglish,Diwali pe special thali hoti hai kya,festive thali at Diwali
-h059,holdout,hinglish,kitchen mein safai ka kya dhyan rakhte ho,daily cleaning schedules
+h051,holdout,hinglish,kitty party ke liye 20 log hain kisse baat karu,"For a group larger than 12, please contact the restaurant directly || For larger groups, please contact the restaurant directly"
+h052,holdout,hinglish,catering ke liye kitne ghante pehle bataana padega,"The sample records do not say whether the restaurant takes catering or bulk orders, what the minimum size or notice is, or whether it delivers them. || The sample records do not say whether the restaurant takes bulk or catering orders."
+h053,holdout,hinglish,takeaway ka order raat ko kab tak lete ho,"The sample records do not say whether takeaway is offered, how to place a takeaway order, or how long one takes."
+h054,holdout,hinglish,khana thanda aaya kisko batau,"To report a problem with an order or a visit, please contact the restaurant directly."
+h055,holdout,hinglish,valet parking free hai kya,"The sample records do not say whether parking, valet parking or street parking is available, or whether it is free, so I cannot confirm any parking arrangement. || The sample records do not say whether parking, valet parking or street parking is available, so I cannot confirm any."
+h056,holdout,hinglish,baarish mein bahar baithne ko milega kya,"The sample records do not describe the seating areas, such as indoor or outdoor seating, and the booking system does not take a seating-area choice."
+h057,holdout,hinglish,kam mirch wala mild khana chahiye,"The menu marks every dish as mild, medium or hot."
+h058,holdout,hinglish,Diwali pe special thali hoti hai kya,"The sample records do not list any festival menus, festival-day booking rules or changes to opening hours on festival days."
+h059,holdout,hinglish,kitchen mein safai ka kya dhyan rakhte ho,"The sample records do not describe the restaurant's cleaning, hygiene or food-safety practices, so I cannot confirm any."
 h060,holdout,hinglish,veg aur non veg alag pakta hai kya,"does not describe how vegetarian and non-vegetarian food are kept apart || does not describe how vegetarian, vegan and non-vegetarian food are kept apart || How the two are kept apart in the kitchen is not described here"
 h061,holdout,en,Do you have a magician for kids' birthday parties?,
 h062,holdout,en,Is there a dance floor?,

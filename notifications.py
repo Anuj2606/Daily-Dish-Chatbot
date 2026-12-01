@@ -41,13 +41,13 @@ import urllib.request
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 
-from canned_replies import RESTAURANT_PHONE
+from canned_replies import RESTAURANT_PHONE as _VERIFIED_PHONE
 
 logger = logging.getLogger(__name__)
 
 NOTIFY = {
     "brand": "Daily Dish",                 # short name: SMS length (and cost) matters
-    "phone": RESTAURANT_PHONE,
+    "phone": _VERIFIED_PHONE or "the restaurant",   # read as "call {phone}": a number only if one is configured
     "reminder_hours_before": 3,
     "daily_cap_per_phone": 6,              # messages per number per 24 hours; more are 'suppressed'
     "max_attempts": 5,

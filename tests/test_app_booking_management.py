@@ -94,7 +94,7 @@ def test_a_side_question_in_the_middle_is_answered_and_the_cancel_stays_open(app
     booking_id = book(app)
     say(app, f"cancel my booking {booking_id} 9876543210")
     text, _ = say(app, "do you accept upi?")
-    assert "UPI" in text and "Your booking change is still open" in text
+    assert "payment methods" in text and "Your booking change is still open" in text
     text, _ = say(app, "yes")
     assert "Booking cancelled" in text
 

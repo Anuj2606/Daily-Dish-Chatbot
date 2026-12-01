@@ -14,7 +14,7 @@ sys.path.insert(0, str(ROOT))
 
 import allergy  # noqa: E402
 from allergy import AllergenMatrix, detect_allergy  # noqa: E402
-from canned_replies import RESTAURANT_PHONE  # noqa: E402
+from canned_replies import RETIRED_PLACEHOLDER_PHONE  # noqa: E402
 from faq_loader import load_faq_pairs, split_question_answer  # noqa: E402
 from scripts import eval_allergy  # noqa: E402
 
@@ -214,7 +214,7 @@ def test_every_reply_sends_the_guest_to_restaurant_staff_and_contains_no_phone_n
     for row in BY_EXPECT["trigger"]:
         text = reply(row["text"])
         assert any(line in text for line in allergy.STAFF_LINES), row["text"]
-        assert RESTAURANT_PHONE not in text and not allergy._PHONE_LIKE.search(text), row["text"]
+        assert RETIRED_PLACEHOLDER_PHONE not in text and not allergy._PHONE_LIKE.search(text), row["text"]
 
 
 def test_no_reply_recommends_or_claims_safety():
@@ -274,7 +274,7 @@ def test_the_guard_rejects_unsafe_text_and_a_failing_reply_is_replaced():
     assert allergy.reply_is_acceptable(allergy.STAFF_LINES[0])
     assert allergy.reply_is_acceptable(allergy.STAFF_LINES[1])
     assert not allergy.reply_is_acceptable("Please confirm with staff.")                              # not the required staff line
-    assert not allergy.reply_is_acceptable(f"{allergy.STAFF_LINES[0]} Call {RESTAURANT_PHONE}.")      # a phone number is never allowed
+    assert not allergy.reply_is_acceptable(f"{allergy.STAFF_LINES[0]} Call {RETIRED_PLACEHOLDER_PHONE}.")      # a phone number is never allowed
     assert not allergy.reply_is_acceptable(f"{allergy.STAFF_LINES[0]} Call 020 1234 5678.")
     for unsafe in ("You might enjoy Dal Tadka.", "Dal Tadka is safe for you.", "Try our nut-free options.",
                    "These dishes are free of nuts.", "I recommend the aloo gobi.", "Dal Tadka is suitable."):
@@ -294,7 +294,7 @@ def test_safety_notes():
         assert allergy.safety_note(detect_allergy(neutral)) == "", neutral
     assert allergy.safety_note(detect_allergy("I am allergic to nuts")) == ""            # handled elsewhere, never double-answered
     note = allergy.safety_note(detect_allergy("any gluten free options"))
-    assert "restaurant staff" in note and RESTAURANT_PHONE not in note and not allergy._PHONE_LIKE.search(note)
+    assert "restaurant staff" in note and RETIRED_PLACEHOLDER_PHONE not in note and not allergy._PHONE_LIKE.search(note)
     assert "kitchen" in allergy.safety_note(detect_allergy("kuch gluten free milega kya"))
 
 
@@ -364,7 +364,7 @@ def every_allergy_text():
 
 def test_no_phone_number_anywhere_in_any_allergy_text():
     for text in every_allergy_text():
-        assert RESTAURANT_PHONE not in text and "1234 5678" not in text and not allergy._PHONE_LIKE.search(text), text[:80]
+        assert RETIRED_PLACEHOLDER_PHONE not in text and "1234 5678" not in text and not allergy._PHONE_LIKE.search(text), text[:80]
 
 
 def test_retired_claims_never_appear_in_any_allergy_text():
@@ -617,4 +617,4 @@ def test_r1_to_r6_new_triggers_get_the_same_guarded_reply():
         text_out = allergy.build_reply(detect_allergy(text))
         assert allergy.reply_is_acceptable(text_out), (rule, text)
         assert any(line in text_out for line in allergy.STAFF_LINES), (rule, text)
-        assert RESTAURANT_PHONE not in text_out and not allergy._PHONE_LIKE.search(text_out), (rule, text)
+        assert RETIRED_PLACEHOLDER_PHONE not in text_out and not allergy._PHONE_LIKE.search(text_out), (rule, text)

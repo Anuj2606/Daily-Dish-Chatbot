@@ -4,12 +4,12 @@ Hara Bhara Kebab,Starters,"Spinach, green peas and potato patties pan-seared and
 Samosa Chaat,Starters,"Crushed samosas topped with chickpeas, yogurt, tamarind and mint chutney",180,vegetarian,medium,no,no
 Dahi Papdi Chaat,Starters,"Crisp papdi with chilled yogurt, sweet tamarind chutney and sev",170,vegetarian,mild,no,yes
 Chilli Crispy Corn,Starters,"Golden corn kernels tossed with bell peppers, spring onion and green chilli",240,vegan,medium,no,no
-Tomato Shorba,Starters,"Slow-cooked tomato soup with cumin and fresh coriander",150,vegan,mild,yes,yes
+Tomato Shorba,Starters,"Slow-cooked tomato soup with cumin and coriander",150,vegan,mild,yes,yes
 Chicken Tikka,Starters,"Boneless chicken marinated in yogurt, ginger-garlic and spices, grilled in the tandoor",360,non-vegetarian,medium,yes,no
 Amritsari Fish Fry,Starters,"Crisp gram-flour battered fish with ajwain and tangy chaat masala",420,non-vegetarian,medium,yes,no
-Mutton Seekh Kebab,Starters,"Minced mutton skewers with green chilli and fresh herbs, cooked in the tandoor",400,non-vegetarian,hot,yes,no
+Mutton Seekh Kebab,Starters,"Minced mutton skewers with green chilli and herbs, cooked in the tandoor",400,non-vegetarian,hot,yes,no
 Paneer Butter Masala,Mains,"Soft paneer in a rich, creamy tomato and butter gravy",340,vegetarian,mild,yes,no
-Dal Makhani,Mains,"Black lentils and kidney beans slow-cooked overnight with butter and cream",300,vegetarian,mild,yes,no
+Dal Makhani,Mains,"Black lentils and kidney beans slow-cooked with butter and cream",300,vegetarian,mild,yes,no
 Dal Tadka,Mains,"Yellow lentils tempered with garlic, cumin and ghee",240,vegetarian,mild,yes,no
 Chana Masala,Mains,"Chickpeas simmered in a tangy onion and tomato masala",250,vegan,medium,yes,no
 Palak Paneer,Mains,"Cottage cheese in a smooth spiced spinach gravy",320,vegetarian,mild,yes,no
@@ -18,16 +18,16 @@ Baingan Bharta,Mains,"Smoky roasted eggplant mashed with tomatoes, onion and spi
 Aloo Gobi,Mains,"Potato and cauliflower dry-cooked with turmeric, cumin and ginger",230,vegan,mild,yes,no
 Malai Kofta,Mains,"Soft paneer and potato dumplings in a mild creamy cashew gravy",320,vegetarian,mild,no,no
 Butter Chicken,Mains,"Tandoori chicken in a velvety tomato and butter gravy",420,non-vegetarian,mild,yes,no
-Chicken Chettinad,Mains,"South Indian chicken curry with freshly ground black pepper and roasted coconut",400,non-vegetarian,hot,yes,no
+Chicken Chettinad,Mains,"South Indian chicken curry with ground black pepper and roasted coconut",400,non-vegetarian,hot,yes,no
 Mutton Rogan Josh,Mains,"Kashmiri-style mutton curry with aromatic spices and a deep red gravy",520,non-vegetarian,medium,yes,no
-Goan Fish Curry,Mains,"Fresh fish simmered in coconut, tamarind and red chilli",460,non-vegetarian,hot,yes,no
+Goan Fish Curry,Mains,"Fish simmered in coconut, tamarind and red chilli",460,non-vegetarian,hot,yes,no
 Kerala Prawn Curry,Mains,"Prawns cooked in a tangy raw-mango and coconut milk curry with curry leaves",520,non-vegetarian,hot,yes,no
 Hyderabadi Chicken Dum Biryani,Rice,"Fragrant basmati layered with spiced chicken and slow-cooked on dum",420,non-vegetarian,medium,yes,no
 Mutton Dum Biryani,Rice,"Basmati rice and tender mutton slow-cooked with saffron and whole spices",520,non-vegetarian,medium,yes,no
-Vegetable Dum Biryani,Rice,"Seasonal vegetables and basmati rice cooked on dum with saffron and mint",320,vegetarian,medium,yes,no
+Vegetable Dum Biryani,Rice,"Vegetables and basmati rice cooked on dum with saffron and mint",320,vegetarian,medium,yes,no
 Jeera Rice,Rice,"Fluffy basmati rice tempered with cumin",160,vegan,mild,yes,yes
 Butter Naan,Breads,"Soft leavened bread baked in the tandoor and brushed with butter",70,vegetarian,mild,no,yes
-Garlic Naan,Breads,"Tandoor-baked naan topped with garlic and fresh coriander",80,vegetarian,mild,no,no
+Garlic Naan,Breads,"Tandoor-baked naan topped with garlic and coriander",80,vegetarian,mild,no,no
 Tandoori Roti,Breads,"Whole wheat flatbread baked in the tandoor",40,vegan,mild,no,yes
 Lachha Paratha,Breads,"Flaky layered whole wheat paratha cooked on the tawa",70,vegetarian,mild,no,yes
 Veg Thali,Thalis,"Dal, two sabzis, paneer, rice, roti, raita, salad and a sweet",380,vegetarian,mild,no,no
@@ -39,10 +39,10 @@ Gajar Ka Halwa,Desserts,"Slow-cooked carrot pudding with ghee, khoya and dry fru
 Pistachio Kulfi,Desserts,"Traditional dense Indian ice cream with pistachios and cardamom",150,vegetarian,mild,yes,yes
 Nariyal Ladoo,Desserts,"Coconut and jaggery ladoo made with coconut milk, a vegan sweet",120,vegan,mild,yes,yes
 Sweet Lassi,Drinks,"Thick chilled yogurt drink, lightly sweetened",120,vegetarian,mild,yes,yes
-Mango Lassi,Drinks,"Creamy yogurt drink blended with ripe Alphonso mango",140,vegetarian,mild,yes,yes
-Masala Chaas,Drinks,"Spiced buttermilk with roasted cumin and fresh mint, light and cooling",90,vegetarian,mild,yes,yes
+Mango Lassi,Drinks,"Creamy yogurt drink blended with mango",140,vegetarian,mild,yes,yes
+Masala Chaas,Drinks,"Spiced buttermilk with roasted cumin and mint, light and cooling",90,vegetarian,mild,yes,yes
 Masala Chai,Drinks,"Ginger and cardamom tea simmered with milk",70,vegetarian,mild,yes,no
-Fresh Lime Soda,Drinks,"Fresh lime with soda, sweet or salted, light and refreshing",90,vegan,mild,yes,yes
+Fresh Lime Soda,Drinks,"Lime with soda, sweet or salted, light and refreshing",90,vegan,mild,yes,yes
 Jaljeera,Drinks,"Cooling cumin, mint and tamarind drink",80,vegan,mild,yes,yes
 Kids Mini Butter Chicken Bowl,Kids,"Mild butter chicken with steamed rice, a kid-friendly favourite",260,non-vegetarian,mild,yes,no
 Kids Paneer Kathi Roll,Kids,"Soft paneer wrapped in a paratha with a mild sauce",220,vegetarian,mild,no,no

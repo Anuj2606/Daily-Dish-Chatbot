@@ -32,7 +32,7 @@ from booking_management import (
     handle_manage_message as manage_handle,
     is_manage_query,
 )
-from canned_replies import RESTAURANT_PHONE, canned_reply
+from canned_replies import CALL_US, SAMPLE_BANNER, canned_reply, with_sample_footer
 from faq_loader import clean_text, load_faq_pairs, split_question_answer
 from faq_retrieval import (
     FAQ_CLARIFY_K,
@@ -82,7 +82,7 @@ MENU_TOP_K_FILTERED = 5   # dishes shown when the user gave hard filters
 
 SUGGESTED_QUESTIONS = [
     "What are your opening hours?",
-    "Do you offer home delivery?",
+    "How far ahead can I book a table?",
     "Book a table for 4 kal raat 8 baje",
     "Show me veg starters under ₹250",
     "Recommend something spicy",
@@ -328,7 +328,7 @@ def _bookings_unavailable(error):
     st.session_state.reservation.reset()
     st.session_state.manage.reset()
     return (f"Sorry, bookings are temporarily unavailable on my side. 🙏 Please try again in a few minutes, "
-            f"or call us on **{RESTAURANT_PHONE}** and we'll help right away.")
+            f"or {CALL_US} and we'll help right away.")
 
 
 def _send_notifications():
@@ -508,6 +508,8 @@ def response_generation_agent(retrieved_data):
             source = f"Source: {labels} (shown as written)"
         else:
             source = None
+        if generated.status in ("answered", "fallback"):
+            return {"text": with_sample_footer(generated.text), "confidence": None, "source": source}
         return {"text": generated.text, "confidence": None, "source": source}
 
     if retrieved_data["type"] == "menu":
@@ -540,7 +542,7 @@ def response_generation_agent(retrieved_data):
 
     checked = " (checked by Claude)" if retrieved_data.get("verified") else ""
     return {
-        "text": answer,
+        "text": with_sample_footer(answer),
         # the cosine score says little once the FAQ has been read and confirmed
         "confidence": None if retrieved_data.get("verified") else retrieved_data["confidence"],
         "source": f"FAQ #{retrieved_data['faq_number']}: {question}{checked}".strip(": "),
@@ -578,7 +580,7 @@ def choose_faq_option(msg_index, faq_index):
     st.session_state.messages.append({"role": "user", "content": question})
     st.session_state.messages.append({
         "role": "assistant",
-        "content": answer,
+        "content": with_sample_footer(answer),
         "confidence": None,
         "source": f"FAQ #{faq_index + 1}: {question}",
         "intent": "faq (chosen from options)",
@@ -614,8 +616,8 @@ def save_feedback(msg_index):
 
 st.title("🍽️ The Daily Dish AI Chatbot")
 st.write(
-    "Namaste! 🙏 Ask about our menu, book a table, or ask about timings, "
-    "delivery, Jain / vegan options and more."
+    "Namaste! 🙏 Ask about our menu, book a table, or ask about opening hours, "
+    "booking rules and Jain / vegan options."
 )
 
 # ============================================================
@@ -624,6 +626,12 @@ st.write(
 # WHY: Many users don't know what to ask. Buttons remove the
 # "blank page" problem and show what the bot is good at.
 # A clicked button simply becomes the user's query.
+
+if not st.session_state.get("sample_banner_dismissed"):
+    st.info(SAMPLE_BANNER)
+    if st.button("Got it", key="sample_banner_ok"):
+        st.session_state.sample_banner_dismissed = True
+        st.rerun()
 
 clicked_question = None
 
