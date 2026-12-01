@@ -1,0 +1,41 @@
+dish,allergen,status,evidence,source,verified
+Malai Kofta,tree_nuts,contains,"Several creamy gravies use cashew paste, including the Malai Kofta, Paneer Butter Masala and Jain Paneer Lababdar",knowledge/allergens_and_diets.md,no
+Paneer Butter Masala,tree_nuts,contains,"Several creamy gravies use cashew paste, including the Malai Kofta, Paneer Butter Masala and Jain Paneer Lababdar",knowledge/allergens_and_diets.md,no
+Jain Paneer Lababdar,tree_nuts,contains,"Several creamy gravies use cashew paste, including the Malai Kofta, Paneer Butter Masala and Jain Paneer Lababdar",knowledge/allergens_and_diets.md,no
+Pistachio Kulfi,tree_nuts,contains,the Pistachio Kulfi contains pistachios,knowledge/allergens_and_diets.md,no
+Gajar Ka Halwa,tree_nuts,may_contain,Gajar Ka Halwa contain dry fruits,knowledge/allergens_and_diets.md,no
+Butter Naan,gluten,contains,"Our breads, thalis and some starters contain wheat flour",knowledge/allergens_and_diets.md,no
+Garlic Naan,gluten,contains,"Our breads, thalis and some starters contain wheat flour",knowledge/allergens_and_diets.md,no
+Tandoori Roti,gluten,contains,"Our breads, thalis and some starters contain wheat flour",knowledge/allergens_and_diets.md,no
+Lachha Paratha,gluten,contains,"Our breads, thalis and some starters contain wheat flour",knowledge/allergens_and_diets.md,no
+Veg Thali,gluten,contains,"Our breads, thalis and some starters contain wheat flour",knowledge/allergens_and_diets.md,no
+Non-Veg Thali,gluten,contains,"Our breads, thalis and some starters contain wheat flour",knowledge/allergens_and_diets.md,no
+Jain Thali,gluten,contains,"Our breads, thalis and some starters contain wheat flour",knowledge/allergens_and_diets.md,no
+Goan Fish Curry,fish,contains,The Goan Fish Curry and Amritsari Fish Fry contain fish,knowledge/allergens_and_diets.md,no
+Amritsari Fish Fry,fish,contains,The Goan Fish Curry and Amritsari Fish Fry contain fish,knowledge/allergens_and_diets.md,no
+Kerala Prawn Curry,shellfish,contains,The Kerala Prawn Curry contains prawns,knowledge/allergens_and_diets.md,no
+Amritsari Fish Fry,mustard,contains,mustard oil only in a few dishes such as the Amritsari Fish Fry,knowledge/about_us.md,no
+Paneer Tikka,dairy,contains,Cottage cheese,menu.csv,no
+Samosa Chaat,dairy,contains,yogurt,menu.csv,no
+Dahi Papdi Chaat,dairy,contains,yogurt,menu.csv,no
+Chicken Tikka,dairy,contains,yogurt,menu.csv,no
+Paneer Butter Masala,dairy,contains,paneer,menu.csv,no
+Dal Makhani,dairy,contains,butter and cream,menu.csv,no
+Dal Tadka,dairy,contains,ghee,menu.csv,no
+Palak Paneer,dairy,contains,Cottage cheese,menu.csv,no
+Jain Paneer Lababdar,dairy,contains,Paneer,menu.csv,no
+Malai Kofta,dairy,contains,paneer,menu.csv,no
+Butter Chicken,dairy,contains,butter,menu.csv,no
+Butter Naan,dairy,contains,butter,menu.csv,no
+Veg Thali,dairy,contains,paneer,menu.csv,no
+Non-Veg Thali,dairy,contains,Butter,menu.csv,no
+Gulab Jamun,dairy,contains,milk-solid,menu.csv,no
+Rasmalai,dairy,contains,cottage cheese,menu.csv,no
+Gajar Ka Halwa,dairy,contains,ghee,menu.csv,no
+Sweet Lassi,dairy,contains,yogurt,menu.csv,no
+Mango Lassi,dairy,contains,yogurt,menu.csv,no
+Masala Chaas,dairy,contains,buttermilk,menu.csv,no
+Masala Chai,dairy,contains,milk,menu.csv,no
+Kids Mini Butter Chicken Bowl,dairy,contains,butter,menu.csv,no
+Kids Paneer Kathi Roll,dairy,contains,paneer,menu.csv,no
+Kids Cheese Naan,dairy,contains,cheese,menu.csv,no

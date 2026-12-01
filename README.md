@@ -238,6 +238,27 @@ Goal: turn this from "retrieve a canned FAQ answer" into real Retrieval-Augmente
 * Tests: 50 new tests with a scripted model and a fake local Gemini server (request shape, key in a header not the URL, plain-mode retry, 400/401/429/5xx, safety blocks, truncation, timeouts), plus app-level tests; **no live call has been measured in the test suite**
 * With RAG off (the default) the app still uses the FAQ retriever exactly as before
 
+## 🥜 Allergy safety
+
+**The problem this fixes.** "I am allergic to cashews. Which dishes should I avoid?" used to go to the menu *recommender* and was answered "You might enjoy: Chicken Chettinad, Dal Tadka…". The intent classifier has no allergy class (it was never trained on one) and the menu parser has no idea of negation, so a question about what to *avoid* looked like a request for dishes. Measured before the fix: of 119 allergy-type messages, **0 reached anything allergy-aware** (43 went to the menu recommender, 41 to the FAQ, 15 to "please clarify", 13 to the out-of-scope reply, 7 to the complaint apology).
+
+**How it works** (`allergy.py`, all deterministic, no language model):
+* A **rule-based detector** runs *before* the booking flows and the intent classifier. It combines allergy cues ("allergic", "intolerant", "celiac", "anaphylaxis", "doctor said"…), avoidance syntax ("without", "no", "free", "bina", "nahi chahiye"…) and "does it contain…" syntax with an allergen lexicon in English, Hinglish, Devanagari, and common misspellings (fuzzy matching only for long words, so "what" can never become "wheat"). Dish names are masked first, so "Kerala Prawn Curry" is a dish, not a shellfish request. Rules, not a model, because the costs are lopsided: missing an allergy question can hurt someone, while a false trigger costs one extra safe answer
+* The **reply is a fixed template** filled from `data/allergen_matrix.csv`. It may say which dishes our records list as *containing* an allergen, and it **always** says it cannot confirm any dish is free of it, that the kitchen handles nuts, dairy, gluten and shellfish, and to tell the server or call the restaurant. It never says "safe", "free of", "suitable" or "you might enjoy", and `reply_is_acceptable` checks every reply for that before it is shown. Emergency words add "call 112"
+* **Defence in depth:** an ordinary menu / FAQ / generated answer to a message that mentions an allergen word (or asks for gluten-free food) gets a safety note appended
+* **Gluten:** an ordinary "gluten free options" question still gets the menu, with a cross-contact note ("gluten-free on our menu describes the recipe only"). Celiac disease, gluten allergy or medically framed questions go to the safety handler. The menu's `gluten_free` column is never treated as proof of medical safety
+
+**The allergen matrix is SAMPLE DATA and must be verified by the restaurant before any real-world use.** `data/allergen_matrix.csv` holds 40 facts, each with the sentence it came from (`knowledge/*.md` or a `menu.csv` description; a test checks every sentence exists in its source). There is no "free" status at all: the loader rejects it, and every dish/allergen pair that is not listed is `unknown`, which the bot treats as "ask staff". Note the sample allergens document contains a sentence suggesting "nut-free options such as Dal Tadka…"; that claim is deliberately **not** encoded and the bot never repeats it (the document itself still contains it: reword it before enabling the RAG answers for real use). To go live: have the kitchen check every row and add missing ones, then set `MATRIX_VERIFIED = True` in `allergy.py` and change the `verified` column.
+
+**Privacy.** Nothing about a guest's allergy is saved. The allergy route runs before the booking flow, so "no nuts please" typed at the "any special request?" step is answered and **not** written into the booking notes (the guest is told it was not saved and to tell their server). The feedback log receives a placeholder instead of the question text. `allergy.py` cannot write anywhere (a test checks its imports). Storing an allergy with consent and a retention period is a later design task.
+
+**Evaluation** (`python scripts/eval_allergy.py`, report in `reports/allergy_dev.md`):
+* Development set `data/allergy_dev.csv`: 183 messages (119 that must trigger in English / Hinglish / Devanagari / typos / dish-specific / emergency, 8 gluten preferences, 56 that must be left alone, many containing dish or ingredient words). Result: recall **119/119** (95% CI 96.9%–100%), allergen identified correctly 108/108, **0/56 false positives** (95% CI 0–6.4%), 0 replies failing the safety check. **This set was written by the same person who wrote the detector and was used to tune it, so treat it as an optimistic development number, not a guarantee**
+* A fresh holdout (written by someone else, at least 30 questions) is **pending**. Put it in `data/allergy_holdout.csv` (same columns, see the script header) and run `python scripts/eval_allergy.py --holdout data/allergy_holdout.csv`. Do not tune the detector on it: record any misses and add new *dev* examples instead
+* App-level tests run 30 of the dev messages and the booking / feedback / storage conditions through the real Streamlit app; a mutation check (reverting `app.py`) makes 44 of the 47 fail
+
+**Known limits.** Tests cannot prove "never": a novel allergen word, another language, or a very indirect phrasing can still slip past the detector and be answered by the ordinary path (which then at least carries the safety note if it contains a known allergen word). A bare follow-up like "peanuts?" has no cue and is not caught until conversation memory exists. A few harmless messages trigger by design ("do you use fresh milk for chai", "is the fish fresh and safe"). The reply names ingredient *categories* ("nuts") whereas a guest may have one specific allergy (cashew); the list errs on the side of more dishes. English and Hinglish replies only.
+
 ## 🛠️ Technologies Used
 
 | Technology            | Purpose              |
@@ -262,6 +283,7 @@ Daily-Dish-Chatbot/
 ├── menu_search.py / menu.csv
 ├── reservation.py / booking_management.py / storage.py
 ├── notifications.py       SMS / WhatsApp outbox, providers, sender
+├── allergy.py             allergy safety: detector, allergen matrix, deterministic replies
 ├── knowledge_base.py / kb_eval.py / knowledge/   RAG knowledge base: documents, chunking, gold-set evaluation
 ├── intent_classifier.py / canned_replies.py
 ├── faq_retrieval.py / eval_harness.py

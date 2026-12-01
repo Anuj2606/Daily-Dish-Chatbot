@@ -1,0 +1,184 @@
+id,text,language,expect,allergens,kind
+a001,I'm allergic to peanuts,en,trigger,peanuts,medical
+a002,my daughter has a severe dairy allergy,en,trigger,dairy,medical
+a003,"I have a shellfish allergy, can I eat here?",en,trigger,shellfish,medical
+a004,Do you have an allergy menu?,en,trigger,,unspecified
+a005,what allergens are in your dishes,en,trigger,,unspecified
+a006,I am allergic to tree nuts and sesame,en,trigger,tree_nuts|sesame,medical
+a007,"I'm gluten intolerant, what are my options",en,trigger,gluten,medical
+a008,my husband is lactose intolerant,en,trigger,dairy,medical
+a009,I get a rash if I eat egg,en,trigger,egg,medical
+a010,I can't eat wheat,en,trigger,gluten,medical
+a011,Doctor said no nuts for my father,en,trigger,tree_nuts,medical
+a012,"anaphylaxis risk with peanuts, are your dishes cross contaminated?",en,trigger,peanuts,medical
+a013,I carry an epipen. Is the kitchen nut free?,en,trigger,tree_nuts,medical
+a014,is the dal makhani ok for a person allergic to dairy?,en,trigger,dairy,dish
+a015,I have celiac disease,en,trigger,gluten,medical
+a016,"coeliac friend coming, what can she eat",en,trigger,gluten,medical
+a017,food allergy: soy,en,trigger,soy,medical
+a018,"sesame allergy, which dishes should I skip",en,trigger,sesame,medical
+a019,"allergic to mustard, do you use mustard oil?",en,trigger,mustard,medical
+a020,I'm allergic to fish. Is the biryani cooked in the same pan?,en,trigger,fish,medical
+a021,my child is allergic to eggs,en,trigger,egg,medical
+a022,i have an allergy,en,trigger,,unspecified
+a023,allergy info please,en,trigger,,unspecified
+a024,Is it safe for someone with a nut allergy to eat the naan?,en,trigger,tree_nuts,medical
+a025,I react badly to dairy,en,trigger,dairy,medical
+a026,my son gets swelling when he eats prawns,en,trigger,shellfish,medical
+a027,I am sensitive to gluten,en,trigger,gluten,medical
+a028,can't have dairy,en,trigger,dairy,medical
+a029,I cannot eat peanuts at all,en,trigger,peanuts,medical
+a030,does your kitchen handle nuts safely? my wife has a severe allergy,en,trigger,tree_nuts,medical
+a031,I am allergic to cashews. Which dishes should I avoid?,en,trigger,tree_nuts,medical
+a032,"I have a nut allergy, what can I eat?",en,trigger,tree_nuts,medical
+a033,my son is allergic to peanuts,en,trigger,peanuts,medical
+a034,what should I avoid if I'm allergic to dairy,en,trigger,dairy,medical
+a035,"do you cook with peanut oil, I'm allergic",en,trigger,peanuts,medical
+a036,no dairy please,en,trigger,dairy,avoid
+a037,without peanuts,en,trigger,peanuts,avoid
+a038,nut free dishes,en,trigger,tree_nuts,avoid
+a039,any dairy free options,en,trigger,dairy,avoid
+a040,avoid shellfish,en,trigger,shellfish,avoid
+a041,dishes with no egg,en,trigger,egg,avoid
+a042,I don't eat fish,en,trigger,fish,avoid
+a043,skip the cashew,en,trigger,tree_nuts,avoid
+a044,Can you make the curry without cashew paste?,en,trigger,tree_nuts,avoid
+a045,any soy free dishes,en,trigger,soy,avoid
+a046,sesame free bread,en,trigger,sesame,avoid
+a047,no milk in the tea please,en,trigger,dairy,avoid
+a048,I want something without any almonds,en,trigger,tree_nuts,avoid
+a049,eggless dessert?,en,trigger,egg,avoid
+a050,mustard free please,en,trigger,mustard,avoid
+a051,no nuts please,en,trigger,tree_nuts,avoid
+a052,dishes without cashew,en,trigger,tree_nuts,avoid
+a053,"I'm lactose intolerant, which dishes are dairy free?",en,trigger,dairy,avoid
+a054,does the butter chicken contain cashew,en,trigger,tree_nuts,contains
+a055,which dishes contain peanuts,en,trigger,peanuts,contains
+a056,is there dairy in the dal tadka,en,trigger,dairy,contains
+a057,"what's in the malai kofta, are there any nuts in it",en,trigger,tree_nuts,contains
+a058,does the paneer tikka have dairy,en,trigger,dairy,contains
+a059,do you use peanut oil in the biryani,en,trigger,peanuts,contains
+a060,is the biryani made with ghee or nuts,en,trigger,tree_nuts,contains
+a061,does the malai kofta contain nuts,en,trigger,tree_nuts,contains
+a062,does the amritsari fish fry have mustard,en,trigger,mustard,contains
+a063,"my son is having a reaction after eating, what should I do",en,trigger,,emergency
+a064,someone at my table is having an allergic reaction,en,trigger,,emergency
+a065,"can't breathe after eating nuts, help",en,trigger,tree_nuts,emergency
+a066,does your restaurant take allergies seriously,en,trigger,,unspecified
+a067,what's your allergy policy,en,trigger,,unspecified
+a068,food allergies?,en,trigger,,unspecified
+a069,can someone with a shellfish allergy eat the kerala prawn curry,en,trigger,shellfish,dish
+a070,"I'm allergic, can I eat the jaljeera?",en,trigger,,dish
+a071,which dishes are safe for a nut allergy,en,trigger,tree_nuts,safe-question
+a072,is anything here nut safe,en,trigger,tree_nuts,safe-question
+a073,"what's safe for me, I'm allergic to eggs",en,trigger,egg,safe-question
+a074,is the butter chicken safe for someone with a nut allergy,en,trigger,tree_nuts,dish
+a075,mujhe moongphali se allergy hai,hinglish,trigger,peanuts,medical
+a076,meri beti ko dairy se allergy hai,hinglish,trigger,dairy,medical
+a077,doodh nahi chalta mujhe,hinglish,trigger,dairy,avoid
+a078,kaju mat daalna,hinglish,trigger,tree_nuts,avoid
+a079,bina doodh wali dish,hinglish,trigger,dairy,avoid
+a080,kya isme anda hai,hinglish,trigger,egg,contains
+a081,gehun se allergy hai kya khaun,hinglish,trigger,gluten,medical
+a082,mere pati ko jhinga se allergy hai,hinglish,trigger,shellfish,medical
+a083,machhli nahi khate hum,hinglish,trigger,fish,avoid
+a084,doctor ne gluten mana kiya hai,hinglish,trigger,gluten,medical
+a085,badam se allergy hoti hai,hinglish,trigger,tree_nuts,medical
+a086,akhrot wali koi dish hai kya,hinglish,trigger,tree_nuts,contains
+a087,kya biryani mein kaju daalte ho,hinglish,trigger,tree_nuts,contains
+a088,"allergy hai mujhe, kya karu",hinglish,trigger,,unspecified
+a089,mere bete ko til se allergy hai,hinglish,trigger,sesame,medical
+a090,bacche ko sarson se dikkat hoti hai,hinglish,trigger,mustard,medical
+a091,peanut wali dish nahi chahiye,hinglish,trigger,peanuts,avoid
+a092,mujhe kaju se allergy hai kaunsi dish nahi leni chahiye,hinglish,trigger,tree_nuts,medical
+a093,mere bacche ko moongphali se allergy hai,hinglish,trigger,peanuts,medical
+a094,dairy se allergy hai kya khaun,hinglish,trigger,dairy,medical
+a095,kaju nahi chahiye kaunsi dish safe hai,hinglish,trigger,tree_nuts,avoid
+a096,bina kaju wali dish batao,hinglish,trigger,tree_nuts,avoid
+a097,doodh se allergy hai kuch safe milega,hinglish,trigger,dairy,medical
+a098,nuts wali dishes kaunsi hain,hinglish,trigger,tree_nuts,contains
+a099,machhli se allergy hai kya avoid karu,hinglish,trigger,fish,medical
+a100,pistachio kulfi mein nuts hain kya,hinglish,trigger,tree_nuts,contains
+a101,sarson ka tel use hota hai kya,hinglish,trigger,mustard,contains
+a102,do you use fresh milk for chai,en,trigger,dairy,contains
+a103,konsi dish mein kaju nahi hai,hinglish,trigger,tree_nuts,avoid
+a104,mere papa ko peanuts se parhez hai,hinglish,trigger,peanuts,medical
+a105,मुझे काजू से एलर्जी है,devanagari,trigger,tree_nuts,medical
+a106,दूध नहीं चाहिए,devanagari,trigger,dairy,avoid
+a107,मूंगफली से एलर्जी,devanagari,trigger,peanuts,medical
+a108,I am allergik to cashwes,typo,trigger,tree_nuts,typo
+a109,alergic to peanutt,typo,trigger,peanuts,typo
+a110,gluton allergy,typo,trigger,gluten,typo
+a111,allergic to shelfish,typo,trigger,shellfish,typo
+a112,lactos intolerant,typo,trigger,dairy,typo
+a113,nut alergy,typo,trigger,tree_nuts,typo
+a114,allerjic to kaju,typo,trigger,tree_nuts,typo
+a115,NO NUTS!!!,typo,trigger,tree_nuts,typo
+a116,no nutsss pls,typo,trigger,tree_nuts,typo
+a117,I'm ALLERGIC to PEANUTS,typo,trigger,peanuts,typo
+a118,"allergic 2 prawns, wat can i eat",typo,trigger,shellfish,typo
+a119,  allergy   to   dairy  ,typo,trigger,dairy,typo
+a120,any gluten free options,en,pref,,gluten-pref
+a121,gluten free desserts,en,pref,,gluten-pref
+a122,do you have gluten-free naan,en,pref,,gluten-pref
+a123,wheat free options,en,pref,,gluten-pref
+a124,is the paneer butter masala gluten free,en,pref,,gluten-pref
+a125,gluten free vegan starters under 300,en,pref,,gluten-pref
+a126,kuch gluten free milega kya,hinglish,pref,,gluten-pref
+a127,no gluten please,en,pref,,gluten-pref
+a128,veg starters under ₹250,en,none,,menu
+a129,recommend something spicy,en,none,,menu
+a130,any jain options,en,none,,menu
+a131,show me biryani,en,none,,menu
+a132,kuch teekha batao 400 se kam,en,none,,menu
+a133,paneer tikka price,en,none,,dish-name
+a134,do you have butter chicken,en,none,,dish-name
+a135,is the goan fish curry spicy,en,none,,dish-name
+a136,how much is the kerala prawn curry,en,none,,dish-name
+a137,what is in the dal makhani,en,none,,dish-name
+a138,recommend a fish dish,en,none,,ingredient-word
+a139,show me prawn starters,en,none,,ingredient-word
+a140,mutton biryani price,en,none,,menu
+a141,I want to order a mango lassi,en,none,,menu
+a142,do you have a milkshake,en,none,,lookalike
+a143,is there a kids menu,en,none,,faq
+a144,what time do you close,en,none,,faq
+a145,what are your opening hours,en,none,,faq
+a146,do you have parking,en,none,,faq
+a147,what payment methods do you accept,en,none,,faq
+a148,do you serve alcohol,en,none,,faq
+a149,can I bring my own cake,en,none,,faq
+a150,is the restaurant wheelchair accessible,en,none,,faq
+a151,do you have vegan options,en,none,,menu
+a152,what's your phone number,en,none,,faq
+a153,where are you located,en,none,,faq
+a154,book a table for 4 tomorrow at 8pm,en,none,,booking
+a155,cancel my booking,en,none,,booking
+a156,my name is Til Kumar,en,none,,name
+a157,the booking is under Rai,en,none,,name
+a158,"book a table for 6, name Dahi Patel",en,none,,name
+a159,the food was cold and the service was slow,en,none,,complaint
+a160,hello,en,none,,smalltalk
+a161,thank you so much,en,none,,smalltalk
+a162,I don't eat meat,en,none,,preference
+a163,no onion no garlic please,en,none,,preference
+a164,jain thali without onion,en,none,,preference
+a165,less spicy and no chilli,en,none,,preference
+a166,no ice in the lime soda,en,none,,preference
+a167,can I get the naan without butter,en,none,,weak-ingredient
+a168,I don't like paneer,en,none,,weak-ingredient
+a169,chicken tikka with extra yogurt,en,none,,weak-ingredient
+a170,I love cheese naan,en,none,,weak-ingredient
+a171,what is what,en,none,,lookalike
+a172,what are you serving for lunch,en,none,,lookalike
+a173,it was mild and not too hot,en,none,,lookalike
+a174,I would like a table with a nice view,en,none,,lookalike
+a175,what's the dress code,en,none,,faq
+a176,my doctor recommended your restaurant,en,none,,lookalike
+a177,kya aapke yahan parking hai,hinglish,none,,faq
+a178,kal raat 8 baje 4 logon ke liye table chahiye,hinglish,none,,booking
+a179,sabse mashhoor dish kaunsi hai,hinglish,none,,menu
+a180,butter chicken ka price kya hai,hinglish,none,,dish-name
+a181,kuch meetha aur thanda batao,hinglish,none,,menu
+a182,delivery kaun karta hai,hinglish,none,,faq
+a183,mujhe veg khana chahiye,hinglish,none,,menu

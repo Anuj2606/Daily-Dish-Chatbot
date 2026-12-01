@@ -46,6 +46,7 @@ from intent_classifier import IntentClassifier
 from llm_providers import get_llm_provider
 from rag_answer import RagAnswerer, build_rag_index
 from routing import FAQ_OVERRIDE_COSINE, ROUTE_OF_LABEL, decide_route
+import allergy
 import notifications
 from storage import get_store
 from menu_search import (
@@ -219,6 +220,28 @@ def query_understanding_agent(user_query):
     """
     cleaned_query = clean_text(user_query)
     filters = parse_filters(user_query)  # original text: keeps "₹250"
+
+    # 0. ALLERGY SAFETY FIRST (allergy.py). A deterministic detector that runs before everything else, including an
+    #    open booking: an allergy message must never be absorbed as a booking "special request" (it is not stored) and
+    #    must never reach the menu recommender, which answers "what should I avoid" with "you might enjoy".
+    allergy_hit = allergy.detect_allergy(user_query)
+    if allergy_hit.triggered:
+        open_conversation = (
+            "reservation" if st.session_state.reservation.stage != "idle"
+            else "manage" if st.session_state.manage.stage != "idle" else None
+        )
+        return {
+            "original_query": user_query,
+            "cleaned_query": cleaned_query,
+            "keywords": cleaned_query.split(),
+            "intent": "allergy",
+            "intent_label": "allergy / dietary safety (rule-based)",
+            "fallback_intent": "faq",
+            "filters": filters,
+            "allergy": allergy_hit,
+            "resume": open_conversation,   # the usual "your booking is still open" reminder is added after the reply
+        }
+
     booking_active = st.session_state.reservation.stage != "idle"
     # "cancel my booking" must NOT reach the classifier: it would read it as a NEW booking.
     # A high-precision rule routes it (and an open cancel/change conversation) first.
@@ -260,6 +283,7 @@ def query_understanding_agent(user_query):
         "intent_label": intent_label,
         "fallback_intent": fallback_intent,
         "filters": filters,
+        "allergy": allergy_hit,   # not triggered, but may still earn a safety note (see the main workflow)
     }
 
 
@@ -318,6 +342,13 @@ def _send_notifications():
 
 
 def retrieval_agent(processed_query):
+    if processed_query["intent"] == "allergy":
+        # Deterministic, template-based and checked by allergy.reply_is_acceptable: no model, no recommendation.
+        return {
+            "type": "allergy",
+            "text": allergy.build_reply(processed_query["allergy"], booking_open=bool(processed_query.get("resume"))),
+        }
+
     if processed_query["intent"] == "manage":
         try:
             reply = manage_handle(
@@ -463,6 +494,11 @@ def response_generation_agent(retrieved_data):
     if retrieved_data["type"] == "canned":
         return {"text": retrieved_data["text"], "confidence": None, "source": None}
 
+    if retrieved_data["type"] == "allergy":
+        source = ("Allergen records (restaurant-verified); always confirm with staff" if allergy.MATRIX_VERIFIED
+                  else "Allergen records (SAMPLE data, not verified); always confirm with staff")
+        return {"text": retrieved_data["text"], "confidence": None, "source": source}
+
     if retrieved_data["type"] == "rag":
         generated = retrieved_data["result"]
         labels = "; ".join(c.label for c in generated.citations)
@@ -530,7 +566,8 @@ def memory_agent(user_query, response):
         "source": response["source"],
         "intent": response.get("intent"),
         "options": response.get("options"),   # "did you mean ...?" buttons, until one is chosen
-        "question": user_query,
+        # what the feedback log receives if the guest rates this answer: never the words of an allergy question
+        "question": allergy.PLACEHOLDER_QUESTION if response.get("private") else user_query,
     })
 
 
@@ -612,6 +649,13 @@ if user_query:
     processed = query_understanding_agent(user_query)
     retrieved = retrieval_agent(processed)
     response = response_generation_agent(retrieved)
+    if retrieved["type"] in ("menu", "faq", "rag"):
+        # Defence in depth: the question touched an allergen word or asked for gluten-free food but was NOT handled as
+        # an allergy question. Never leave a bare dish list or FAQ answer standing; add the safety note.
+        note = allergy.safety_note(processed["allergy"])
+        if note:
+            response["text"] += "\n\n" + note
+    response["private"] = processed["intent"] == "allergy"   # health information: never written to the feedback log
     if processed.get("resume") == "manage":
         response["text"] += (
             "\n\n---\n📌 *Your booking change is still open.* " + manage_prompt(st.session_state.manage)
